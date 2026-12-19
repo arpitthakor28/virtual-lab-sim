@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Virtual Lab Simulator | Class 12 Ch 7: Alternating Current</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700;800&family=Orbitron:wght@600;700;800&display=swap');
+        :root { --bg: #f8fafc; --panel-bg: rgba(255, 255, 255, 0.94); --panel-border: #e2e8f0; }
+        html, body { height: 100%; height: 100dvh; overflow: hidden; margin: 0; background-color: var(--bg); color: #1e293b; font-family: 'Inter', system-ui, sans-serif; }
+        .math-font, .font-mono { font-family: 'JetBrains Mono', monospace; }
+        .digital-font { font-family: 'Orbitron', monospace; }
+        .font-serif-editorial { font-family: Georgia, Charter, 'Times New Roman', serif; }
+        .glass-panel { background: var(--panel-bg); backdrop-filter: blur(16px); border: 1px solid var(--panel-border); border-radius: 1.25rem; box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.05); }
+        .ambient-bg { background: radial-gradient(circle at 90% 10%, rgba(2, 132, 199, 0.05), transparent 45%), radial-gradient(circle at 10% 90%, rgba(16, 185, 129, 0.05), transparent 45%), #f8fafc; }
+        input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; background: #e2e8f0; border-radius: 4px; outline: none; cursor: pointer; }
+        input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 17px; height: 17px; background: #fff; border-radius: 50%; border: 2.5px solid #0284c7; margin-top: -5px; cursor: pointer; }
+        #reaction-canvas-container { background-color: #ffffff; border-radius: 14px; border: 1px solid #cbd5e1; position: relative; overflow: hidden; }
+        .telemetry-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 10px 14px; }
+        .topic-pill { white-space: nowrap; transition: all 0.15s ease; }
+        .topic-pill.active { background: #0284c7; color: #ffffff; border-color: #0369a1; }
+    </style>
+</head>
+<body class="h-full flex flex-col p-2 sm:p-3 gap-2 relative ambient-bg select-none">
+
+    <header class="glass-panel p-2 sm:p-2.5 px-3 sm:px-4 flex flex-col gap-1.5 shrink-0 z-20">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-600 to-amber-500 flex items-center justify-center shadow-sm shrink-0 p-1.5">
+                    <svg viewBox="0 0 36 36" class="w-full h-full text-white" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <circle cx="18" cy="18" r="14" stroke="rgba(255,255,255,0.4)"/>
+                        <path d="M8 18c3-9 7-9 10 0s7 9 10 0" stroke="#fff"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xs sm:text-base lg:text-lg font-black text-slate-900 tracking-tight leading-tight">
+                        PHYSICS LAB <span class="text-sky-600 font-semibold">• Class 12 Ch 7: Alternating Current</span>
+                    </h1>
+                    <p class="text-[9px] sm:text-[10px] text-slate-500 uppercase tracking-widest font-semibold leading-none mt-0.5">
+                        NCERT leph107 • Technical Cutaway SVG + Magnifier Loupes + Live Equations
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5 sm:gap-2 w-full sm:w-auto justify-end">
+                <button onclick="lab.openGuideModal()" class="flex-1 sm:flex-initial px-2.5 sm:px-3 py-1.5 bg-gradient-to-r from-amber-500 to-orange-600 text-white text-[11px] sm:text-xs font-black rounded-lg uppercase tracking-wider shadow-sm flex items-center justify-center gap-1 cursor-pointer"><span>📖</span> <span>Ch 7 Guide</span></button>
+                <button id="btn-voice-toggle" onclick="window.VLS_AUDIO && window.VLS_AUDIO.toggleVoice()" class="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold rounded-lg border border-slate-300 flex items-center gap-1 cursor-pointer"><span id="voice-icon">🎙️</span><span id="voice-label" class="hidden md:inline">Voice</span></button>
+                <button id="btn-sound" onclick="lab.toggleSound()" class="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold rounded-lg border border-slate-300 flex items-center gap-1 cursor-pointer"><span id="sound-icon">🔊</span> <span id="sound-label" class="hidden md:inline">Sound</span></button>
+                <div class="hidden sm:flex px-2.5 py-1 rounded-lg text-xs font-bold border border-emerald-300 bg-emerald-50 text-emerald-700 items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span id="status-text-desktop">READY</span></div>
+                <button onclick="lab.reset()" class="px-2.5 py-1 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold rounded-lg uppercase tracking-wider border border-slate-300 cursor-pointer">Reset</button>
+            </div>
+        </div>
+        <div id="topic-bar" class="flex items-center gap-1.5 overflow-x-auto pb-0.5 pt-0.5 border-t border-slate-200/70">
+            <button onclick="lab.selectTopic('acpure')" id="topic-acpure" class="topic-pill active px-2.5 py-1 rounded-lg text-[10.5px] font-bold border border-slate-200 bg-white text-slate-700 cursor-pointer">1. R, L, C Phasors &amp; RMS</button>
+            <button onclick="lab.selectTopic('lcr')" id="topic-lcr" class="topic-pill px-2.5 py-1 rounded-lg text-[10.5px] font-bold border border-slate-200 bg-white text-slate-700 cursor-pointer">2. Series LCR Impedance</button>
+            <button onclick="lab.selectTopic('resonance')" id="topic-resonance" class="topic-pill px-2.5 py-1 rounded-lg text-[10.5px] font-bold border border-slate-200 bg-white text-slate-700 cursor-pointer">3. Resonance &amp; Radio Tuning</button>
+            <button onclick="lab.selectTopic('acpower')" id="topic-acpower" class="topic-pill px-2.5 py-1 rounded-lg text-[10.5px] font-bold border border-slate-200 bg-white text-slate-700 cursor-pointer">4. Power Factor &amp; Wattless I</button>
+            <button onclick="lab.selectTopic('inductorbulb')" id="topic-inductorbulb" class="topic-pill px-2.5 py-1 rounded-lg text-[10.5px] font-bold border border-slate-200 bg-white text-slate-700 cursor-pointer">5. Lamp with L-Core / Cap</button>
+            <button onclick="lab.selectTopic('transformer')" id="topic-transformer" class="topic-pill px-2.5 py-1 rounded-lg text-[10.5px] font-bold border border-slate-200 bg-white text-slate-700 cursor-pointer">6. Step-Up/Down Transformer</button>
+        </div>
+    </header>
+
+    <div class="flex lg:hidden bg-slate-200/90 p-1 rounded-xl text-xs font-bold shrink-0">
+        <button id="tab-btn-sim" onclick="lab.setMobileTab('sim')" class="flex-1 py-1.5 rounded-lg bg-white text-sky-700 shadow-sm cursor-pointer">⚡ Apparatus</button>
+        <button id="tab-btn-ctrl" onclick="lab.setMobileTab('ctrl')" class="flex-1 py-1.5 rounded-lg text-slate-600 cursor-pointer">🎛️ Controls</button>
+        <button id="tab-btn-data" onclick="lab.setMobileTab('data')" class="flex-1 py-1.5 rounded-lg text-slate-600 cursor-pointer">📊 Telemetry</button>
+    </div>
+
+    <main class="flex-1 flex flex-col lg:flex-row gap-2.5 z-20 min-h-0 overflow-hidden">
+        <aside id="left-panel" class="glass-panel w-full lg:w-[310px] xl:w-[330px] p-3 flex flex-col gap-2 shrink-0 h-full overflow-y-auto hidden lg:flex">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-1"><h2 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-800">1. AC Parameters</h2><span class="text-[9.5px] font-mono font-bold text-sky-700 bg-sky-50 px-1.5 py-0.5 rounded border border-sky-200">SEC 7.2–7.8</span></div>
+            <div id="sliders-container" class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 space-y-2"></div>
+            <div id="toggles-container" class="grid grid-cols-2 gap-1.5"></div>
+            <div id="coach-card" class="p-2.5 rounded-xl border bg-sky-50/80 border-sky-200">
+                <div class="flex justify-between items-center mb-0.5"><span class="text-[10px] font-black uppercase tracking-wider text-sky-900">⚡ Phasor Coach</span><span class="text-[9px] font-bold font-mono px-1.5 py-0.5 rounded bg-white border border-sky-200 text-sky-800">ACTIVE</span></div>
+                <p id="coach-advice-text" class="text-[10px] leading-tight font-medium text-slate-700"></p>
+            </div>
+            <div id="presets-container" class="grid grid-cols-2 gap-1.5"></div>
+            <button id="btn-hit" onclick="lab.triggerAction()" class="w-full mt-auto py-2.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl font-extrabold uppercase tracking-wider text-xs shadow-sm cursor-pointer flex items-center justify-center gap-1.5"><span id="btn-hit-icon">❚❚</span> <span id="btn-hit-label">RUNNING (PAUSE)</span></button>
+        </aside>
+
+        <section id="center-panel" class="flex flex-col gap-1.5 relative h-full min-h-0 flex-1">
+            <div class="bg-white/95 border border-slate-200 rounded-xl px-4 py-2 text-center shadow-2xs shrink-0">
+                <h2 id="editorial-question" class="font-serif-editorial text-sm sm:text-base lg:text-lg font-bold text-slate-900 tracking-tight leading-snug">Loading physics investigation...</h2>
+                <p id="editorial-params" class="font-mono text-[10px] text-slate-500 mt-0.5"></p>
+            </div>
+            <div id="reaction-canvas-container" class="flex-1 w-full min-h-0 relative">
+                <div class="absolute top-2 left-2.5 z-10 bg-white/92 px-2 py-0.5 rounded-md border border-slate-200 text-[9.5px] font-bold uppercase tracking-wider text-slate-700 pointer-events-none flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-sky-500"></span><span>TECHNICAL CUTAWAY SVG</span></div>
+                <svg id="sim-svg" viewBox="0 0 900 480" preserveAspectRatio="xMidYMid meet" class="w-full h-full block select-none"></svg>
+            </div>
+            <div class="bg-white/95 border border-slate-200 rounded-xl px-4 py-1.5 text-center shadow-2xs shrink-0">
+                <div id="live-math-main" class="font-serif-editorial text-sm sm:text-base font-bold text-slate-900 tracking-wide"></div>
+                <p id="live-math-english" class="font-serif-editorial italic text-[11px] text-slate-500 mt-0.5"></p>
+            </div>
+            <div id="mobile-quick-strip" class="lg:hidden flex items-center gap-1.5 shrink-0"></div>
+        </section>
+
+        <aside id="right-panel" class="glass-panel w-full lg:w-[310px] xl:w-[330px] p-3 flex flex-col gap-2 shrink-0 h-full overflow-y-auto hidden lg:flex">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-1"><h2 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-800">Model Telemetry</h2><span id="tel-time" class="math-font text-[10px] font-extrabold text-sky-700 bg-sky-50 px-1.5 py-0.5 rounded border border-sky-200">t = 0.0 s</span></div>
+            <div class="grid grid-cols-2 gap-2 shrink-0">
+                <div class="telemetry-card border-l-4 border-l-sky-500 p-2"><span id="card1-label" class="text-[9px] font-bold uppercase text-sky-700 block">Metric A</span><div class="flex items-baseline gap-1 mt-0.5"><span id="card1-val" class="digital-font text-base font-black text-sky-950 truncate">0</span><span id="card1-unit" class="text-[10px] text-sky-600 font-bold"></span></div><span id="card1-sub" class="text-[8.5px] font-bold text-slate-500 block truncate">--</span></div>
+                <div class="telemetry-card border-l-4 border-l-amber-500 p-2"><span id="card2-label" class="text-[9px] font-bold uppercase text-amber-700 block">Metric B</span><div class="flex items-baseline gap-1 mt-0.5"><span id="card2-val" class="digital-font text-base font-black text-amber-950 truncate">0</span><span id="card2-unit" class="text-[10px] text-amber-600 font-bold"></span></div><span id="card2-sub" class="text-[8.5px] font-bold text-slate-500 block truncate">--</span></div>
+            </div>
+            <div class="telemetry-card shrink-0 p-2"><div id="live-grid" class="grid grid-cols-2 gap-1.5"></div></div>
+            <div class="telemetry-card shrink-0 bg-gradient-to-b from-white to-slate-50/50 p-2"><div class="flex justify-between items-center mb-1"><span class="text-[9.5px] font-bold uppercase tracking-wider text-slate-700">Synchronized Graph</span><span class="text-[8.5px] font-mono font-bold text-sky-600">Tracker Live</span></div><svg id="mini-svg" viewBox="0 0 260 135" class="w-full h-[112px] block"></svg></div>
+            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 text-slate-700 mt-auto"><h3 class="text-[9.5px] font-extrabold text-slate-800 uppercase tracking-wider border-b border-slate-200 pb-1 mb-1">NCERT Theory Note</h3><div id="insight-body" class="text-[10px] leading-relaxed space-y-1"></div></div>
+        </aside>
+    </main>
+
+    <div id="guide-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs hidden">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-2xl w-full p-5 sm:p-6 space-y-3 max-h-[88vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-2"><h3 class="font-bold text-base text-slate-900">📖 NCERT Class 12 Physics Ch 7: Alternating Current</h3><button onclick="lab.closeGuideModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold cursor-pointer">✕ Close</button></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-slate-700">
+                <div class="p-3 rounded-xl bg-sky-50 border border-sky-200"><b>1–2. Phasors &amp; LCR Impedance:</b> $V_{\text{rms}} = v_m/\sqrt{2}$. $I$ leads $V$ by $90^\circ$ in $C$ ($X_C=1/\omega C$), lags by $90^\circ$ in $L$ ($X_L=\omega L$). $Z = \sqrt{R^2 + (X_C - X_L)^2}$.</div>
+                <div class="p-3 rounded-xl bg-amber-50 border border-amber-200"><b>3–4. Resonance &amp; Power Factor:</b> At $\omega_0 = 1/\sqrt{LC}$, $X_L=X_C$, $Z=R$, peak $i_m=v_m/R$. Average power $P = VI\cos\phi$; reactive component $I\sin\phi$ is wattless.</div>
+                <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200"><b>5. L &amp; C Lamp Behaviour:</b> Inserting an iron core increases $L$ and $X_L$, dimming a series bulb (Ex. 7.5); a series capacitor blocks DC but glows on AC (Ex. 7.3).</div>
+                <div class="p-3 rounded-xl bg-rose-50 border border-rose-200"><b>6. Transformers:</b> $\frac{V_s}{V_p} = \frac{N_s}{N_p} = \frac{I_p}{I_s}$. Laminated cores minimize eddy currents; thick windings reduce $I^2R$ copper loss.</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    function svgEl(t, a = {}, txt = null) { const e = document.createElementNS(SVG_NS, t); for (const [k, v] of Object.entries(a)) e.setAttribute(k, v); if (txt !== null) e.textContent = txt; return e; }
+
+    class Ch7PhysicsLab {
+        constructor() {
+            this.topic = 'acpure'; this.playing = true; this.soundOn = true; this.time = 0;
+            this.state = {
+                acpure: { elem: 3, vRms: 220, freqHz: 50 },
+                lcr: { R: 3, XL: 8, XC: 4, vPeak: 283 },
+                resonance: { R: 100, L_mH: 1.0, C_nF: 1.0, freqScale: 1.0 },
+                acpower: { R: 3, Z: 5, Vrms: 200, compCap: false },
+                inductorbulb: { ironInserted: false, dcMode: false, capElem: false },
+                transformer: { Np: 100, Ns: 200, Vp: 220, Ip: 10 }
+            };
+            this.lastTs = performance.now();
+            this.svg = document.getElementById('sim-svg'); this.miniSvg = document.getElementById('mini-svg');
+            window.addEventListener('resize', () => this.handleResize());
+            this.handleResize(); this.selectTopic('acpure');
+            requestAnimationFrame(t => this.loop(t));
+        }
+        handleResize(){const lp=document.getElementById('left-panel'),cp=document.getElementById('center-panel'),rp=document.getElementById('right-panel');if(window.innerWidth>=1024){lp.classList.remove('hidden');cp.classList.remove('hidden');rp.classList.remove('hidden');}else this.setMobileTab(this.mobTab||'sim');}
+        setMobileTab(t){this.mobTab=t;if(window.innerWidth>=1024)return;document.getElementById('center-panel').classList.toggle('hidden',t!=='sim');document.getElementById('left-panel').classList.toggle('hidden',t!=='ctrl');document.getElementById('right-panel').classList.toggle('hidden',t!=='data');}
+        toggleSound(){this.soundOn=!this.soundOn;document.getElementById('sound-icon').textContent=this.soundOn?'🔊':'🔇';document.getElementById('sound-label').textContent=this.soundOn?'Sound':'Muted';}
+        openGuideModal(){document.getElementById('guide-modal').classList.remove('hidden');}
+        closeGuideModal(){document.getElementById('guide-modal').classList.add('hidden');}
+        triggerAction(){this.playing=!this.playing;document.getElementById('btn-hit-icon').textContent=this.playing?'❚❚':'▶';document.getElementById('btn-hit-label').textContent=this.playing?'RUNNING (PAUSE)':'PAUSED (RESUME)';document.getElementById('status-text-desktop').textContent=this.playing?'LIVE SVG':'PAUSED';}
+        reset(){this.time=0;this.playing=true;this.selectTopic(this.topic);}
+        selectTopic(t){this.topic=t;this.time=0;this.playing=true;document.querySelectorAll('.topic-pill').forEach(b=>b.classList.remove('active'));const a=document.getElementById('topic-'+t);if(a)a.classList.add('active');this.buildControls();this.updateTelemetryAndMath();this.renderMainSVG();this.renderMiniSVG();if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});}
+        mkSlider(lbl,valTxt,min,max,step,val,onFn){const w=document.createElement('div');w.innerHTML=`<div class="flex justify-between text-[10px] font-bold text-slate-700 mb-0.5"><span>${lbl}</span><span class="font-mono text-sky-700 bg-sky-50 px-1.5 rounded border border-sky-200">${valTxt}</span></div>`;const i=document.createElement('input');i.type='range';i.min=min;i.max=max;i.step=step;i.value=val;i.oninput=e=>{onFn(parseFloat(e.target.value));w.querySelector('span.font-mono').textContent=String(parseFloat(e.target.value));this.updateTelemetryAndMath();this.renderMainSVG();this.renderMiniSVG();};w.appendChild(i);return w;}
+        mkToggle(lbl,chk,fn){const w=document.createElement('label');w.className='flex items-center justify-between p-1.5 bg-slate-50 rounded-lg border border-slate-200 text-[10px] font-bold text-slate-700 cursor-pointer';w.innerHTML=`<span class="truncate pr-1">${lbl}</span><input type="checkbox" ${chk?'checked':''} class="accent-sky-600 cursor-pointer">`;w.querySelector('input').onchange=e=>{fn(e.target.checked);this.updateTelemetryAndMath();this.renderMainSVG();this.renderMiniSVG();};return w;}
+        mkPreset(t,s,fn){const b=document.createElement('button');b.className='p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-sky-50 text-left cursor-pointer';b.innerHTML=`<div class="text-[10px] font-extrabold text-slate-800">${t}</div><div class="text-[9px] text-slate-500 font-mono truncate">${s}</div>`;b.onclick=()=>{fn();this.buildControls();this.updateTelemetryAndMath();this.renderMainSVG();this.renderMiniSVG();};return b;}
+
+        buildControls(){
+            const sc=document.getElementById('sliders-container'),tc=document.getElementById('toggles-container'),pc=document.getElementById('presets-container');
+            sc.innerHTML='';tc.innerHTML='';pc.innerHTML='';const t=this.topic,st=this.state[t];
+            if(t==='acpure'){sc.appendChild(this.mkSlider('Load (1:R, 2:L Inductor, 3:C Capacitor)',`${st.elem}`,1,3,1,st.elem,v=>st.elem=v));sc.appendChild(this.mkSlider('Supply V_rms (V)',`${st.vRms} V`,110,300,10,st.vRms,v=>st.vRms=v));sc.appendChild(this.mkSlider('Frequency ν (Hz)',`${st.freqHz} Hz`,25,100,5,st.freqHz,v=>st.freqHz=v));pc.appendChild(this.mkPreset('Ex. 7.2 Inductor 25mH','X_L = 7.85Ω, I = 28A',()=>Object.assign(st,{elem:2,vRms:220,freqHz:50})));pc.appendChild(this.mkPreset('Ex. 7.4 Cap 15µF','X_C = 212Ω, I = 1.04A',()=>Object.assign(st,{elem:3,vRms:220,freqHz:50})));}
+            else if(t==='lcr'){sc.appendChild(this.mkSlider('Resistance R (Ω)',`${st.R} Ω`,1,15,1,st.R,v=>st.R=v));sc.appendChild(this.mkSlider('X_L (Ω)',`${st.XL} Ω`,1,20,1,st.XL,v=>st.XL=v));sc.appendChild(this.mkSlider('X_C (Ω)',`${st.XC} Ω`,1,20,1,st.XC,v=>st.XC=v));pc.appendChild(this.mkPreset('NCERT Ex. 7.8 LCR','R=3, XL=8, XC=4 → Z=5Ω',()=>Object.assign(st,{R:3,XL:8,XC:4,vPeak:283})));pc.appendChild(this.mkPreset('Resonant Tuned (XL=XC)','Z = R, Zero Phase φ=0',()=>Object.assign(st,{R:3,XL:6,XC:6,vPeak:283})));}
+            else if(t==='resonance'){sc.appendChild(this.mkSlider('Drive Ratio ω / ω₀',`${st.freqScale.toFixed(2)}×`,0.5,1.5,0.05,st.freqScale,v=>st.freqScale=v));sc.appendChild(this.mkSlider('Damping R (Ω)',`${st.R} Ω`,20,250,20,st.R,v=>st.R=v));pc.appendChild(this.mkPreset('Sharp Resonance ω=ω₀','Max Current i_m = v_m/R',()=>Object.assign(st,{freqScale:1.0,R:100})));pc.appendChild(this.mkPreset('Broad Damped R=220Ω','Lower Q Quality Factor',()=>Object.assign(st,{freqScale:1.0,R:220})));}
+            else if(t==='acpower'){sc.appendChild(this.mkSlider('Resistance R (Ω)',`${st.R} Ω`,1,10,1,st.R,v=>st.R=v));sc.appendChild(this.mkSlider('Impedance Z (Ω)',`${st.Z} Ω`,2,15,1,st.Z,v=>st.Z=Math.max(st.R,v)));tc.appendChild(this.mkToggle('PF Correction Capacitor',st.compCap,v=>st.compCap=v));pc.appendChild(this.mkPreset('Ex. 7.8 (cosφ = 0.6)','P = 4.8 kW',()=>Object.assign(st,{R:3,Z:5,compCap:false})));pc.appendChild(this.mkPreset('Ex. 7.7(b) PF Corrected','Cancels Wattless I_q',()=>Object.assign(st,{R:3,Z:5,compCap:true})));}
+            else if(t==='inductorbulb'){tc.appendChild(this.mkToggle('Insert Iron Core Rod',st.ironInserted,v=>st.ironInserted=v));tc.appendChild(this.mkToggle('Use DC Battery Instead of AC',st.dcMode,v=>st.dcMode=v));tc.appendChild(this.mkToggle('Swap Inductor for Capacitor',st.capElem,v=>st.capElem=v));pc.appendChild(this.mkPreset('Ex. 7.5 Core In','X_L rises → Bulb dims',()=>Object.assign(st,{ironInserted:true,dcMode:false,capElem:false})));pc.appendChild(this.mkPreset('Ex. 7.3 Cap + DC','Open Circuit → Bulb OFF',()=>Object.assign(st,{ironInserted:false,dcMode:true,capElem:true})));}
+            else{sc.appendChild(this.mkSlider('Primary Turns N_p',`${st.Np}`,50,400,50,st.Np,v=>st.Np=v));sc.appendChild(this.mkSlider('Secondary Turns N_s',`${st.Ns}`,50,600,50,st.Ns,v=>st.Ns=v));pc.appendChild(this.mkPreset('Step-Up 1:2 (220→440V)','I drops 10A → 5A',()=>Object.assign(st,{Np:100,Ns:200,Vp:220,Ip:10})));pc.appendChild(this.mkPreset('Step-Down 4:1','220V → 55V Local Grid',()=>Object.assign(st,{Np:400,Ns:100,Vp:220,Ip:5})));}
+        }
+        drawDefs(svg){const defs=svgEl('defs');const pat=svgEl('pattern',{id:'svg-hatch-steel',width:'8',height:'8',patternTransform:'rotate(45 0 0)',patternUnits:'userSpaceOnUse'});pat.appendChild(svgEl('rect',{width:8,height:8,fill:'#f1f5f9'}));pat.appendChild(svgEl('line',{x1:0,y1:0,x2:0,y2:8,stroke:'#94a3b8','stroke-width':1.2}));defs.appendChild(pat);const mkLG=(id,s)=>{const g=svgEl('linearGradient',{id,x1:'0%',y1:'0%',x2:'100%',y2:'0%'});s.forEach(([o,c])=>g.appendChild(svgEl('stop',{offset:o,'stop-color':c})));defs.appendChild(g);};mkLG('mat-steel',[['0%','#64748b'],['35%','#cbd5e1'],['55%','#ffffff'],['85%','#94a3b8'],['100%','#475569']]);mkLG('mat-copper',[['0%','#7c2d12'],['35%','#fdba74'],['55%','#ffedd5'],['85%','#c2410c'],['100%','#7c2d12']]);const flt=svgEl('filter',{id:'svg-shadow',x:'-20%',y:'-20%',width:'140%',height:'140%'});flt.appendChild(svgEl('feDropShadow',{dx:'0',dy:'4',stdDeviation:'4','flood-color':'#0f172a','flood-opacity':'0.14'}));defs.appendChild(flt);svg.appendChild(defs);}
+        drawLeader(svg,x1,y1,x2,y2,text,anchor='end'){svg.appendChild(svgEl('circle',{cx:x1,cy:y1,r:2,fill:'#64748b'}));svg.appendChild(svgEl('line',{x1,y1,x2,y2,stroke:'#94a3b8','stroke-width':0.85}));svg.appendChild(svgEl('text',{x:x2+(anchor==='end'?-5:5),y:y2+3,'text-anchor':anchor,'font-family':'Georgia, serif','font-size':10,fill:'#475569'},text));}
+        drawLoupe(svg,sx1,sy1,sx2,sy2,cx,cy,r,cap,fn){svg.appendChild(svgEl('line',{x1:sx1,y1:sy1,x2:cx-r*0.7,y2:cy-r*0.7,stroke:'#94a3b8','stroke-dasharray':'2,3'}));svg.appendChild(svgEl('line',{x1:sx2,y1:sy2,x2:cx-r*0.7,y2:cy+r*0.7,stroke:'#94a3b8','stroke-dasharray':'2,3'}));const g=svgEl('g',{transform:`translate(${cx},${cy})`});g.appendChild(svgEl('circle',{cx:0,cy:0,r,fill:'#fff',stroke:'#1e293b','stroke-width':1.8,filter:'url(#svg-shadow)'}));fn(g);g.appendChild(svgEl('text',{x:0,y:r+15,'text-anchor':'middle','font-family':'Georgia, serif','font-style':'italic','font-size':10,fill:'#475569'},cap));svg.appendChild(g);}
+
+        renderMainSVG(){
+            const svg=this.svg; svg.innerHTML=''; this.drawDefs(svg);
+            svg.appendChild(svgEl('rect',{width:900,height:480,fill:'#ffffff'}));
+            const t=this.topic, st=this.state[t], u=(this.time*0.7)%1, wt=this.time*2.6;
+
+            if(t==='acpure'||t==='lcr'||t==='acpower'){
+                // Rotating Phasor Diagram Circle + Live Sine Waves (Fig 7.4/7.11/7.15)
+                const cx=230, cy=240, R=95;
+                svg.appendChild(svgEl('circle',{cx,cy,r:R,fill:'none',stroke:'#cbd5e1','stroke-dasharray':'4,3'}));
+                svg.appendChild(svgEl('line',{x1:cx-R-15,y1:cy,x2:cx+R+15,y2:cy,stroke:'#94a3b8'}));
+                svg.appendChild(svgEl('line',{x1:cx,y1:cy-R-15,x2:cx,y2:cy+R+15,stroke:'#94a3b8'}));
+                let phi = 0;
+                if(t==='acpure') phi = st.elem===1 ? 0 : (st.elem===2 ? -Math.PI/2 : Math.PI/2);
+                else if(t==='lcr') phi = Math.atan2(st.XC - st.XL, st.R);
+                else phi = st.compCap ? 0 : -Math.acos(Math.min(1, st.R/st.Z));
+
+                const vx = cx + R * Math.cos(wt), vy = cy - R * Math.sin(wt);
+                const ix = cx + R * 0.72 * Math.cos(wt + phi), iy = cy - R * 0.72 * Math.sin(wt + phi);
+                svg.appendChild(svgEl('line',{x1:cx,y1:cy,x2:vx,y2:vy,stroke:'#0284c7','stroke-width':3}));
+                svg.appendChild(svgEl('line',{x1:cx,y1:cy,x2:ix,y2:iy,stroke:'#e11d48','stroke-width':3}));
+                svg.appendChild(svgEl('circle',{cx:vx,cy:vy,r:5,fill:'#0284c7'}));
+                svg.appendChild(svgEl('circle',{cx:ix,cy:iy,r:5,fill:'#e11d48'}));
+
+                // Synchronized waveforms on right (x=365..615)
+                let dv='M', di='M';
+                for(let i=0;i<=45;i++){
+                    const x=365+i*5.5, ph=wt - i*0.18;
+                    dv+=` ${x.toFixed(1)},${(cy - 85*Math.sin(ph)).toFixed(1)}`;
+                    di+=` ${x.toFixed(1)},${(cy - 60*Math.sin(ph + phi)).toFixed(1)}`;
+                }
+                svg.appendChild(svgEl('path',{d:dv,fill:'none',stroke:'#0284c7','stroke-width':2.4}));
+                svg.appendChild(svgEl('path',{d:di,fill:'none',stroke:'#e11d48','stroke-width':2.4,'stroke-dasharray':'5,3'}));
+                this.drawLeader(svg,vx,vy,130,105,'voltage phasor V_m (blue)','end');
+                this.drawLeader(svg,ix,iy,130,375,'current phasor I_m (red)','end');
+                this.drawLoupe(svg,cx,cy,vx,vy,755,200,68,'Impedance Triangle Z = √(R² + (Xc−XL)²)',g=>{
+                    g.appendChild(svgEl('polygon',{points:'-32,24 32,24 32,-22',fill:'rgba(2,132,199,0.14)',stroke:'#0284c7','stroke-width':2}));
+                    g.appendChild(svgEl('text',{x:0,y:36,'text-anchor':'middle','font-size':9.5,'font-weight':'800'},'R vs (Xc − XL)'));
+                });
+            } else if(t==='resonance'){
+                svg.appendChild(svgEl('line',{x1:115,y1:360,x2:565,y2:360,stroke:'#334155','stroke-width':1.8}));
+                svg.appendChild(svgEl('line',{x1:115,y1:110,x2:115,y2:360,stroke:'#334155','stroke-width':1.8}));
+                let d='M';
+                for(let i=0;i<=40;i++){
+                    const f=0.4+(i/40)*1.2, z=Math.sqrt(st.R*st.R + Math.pow((f-1/f)*320,2)), amp=21000/z;
+                    d+=` ${(120+i*11).toFixed(1)},${(355-amp).toFixed(1)}`;
+                }
+                svg.appendChild(svgEl('path',{d,fill:'none',stroke:'#0284c7','stroke-width':3}));
+                const px = 120 + ((st.freqScale - 0.4)/1.2) * 440;
+                const z0 = Math.sqrt(st.R*st.R + Math.pow((st.freqScale - 1/st.freqScale)*320, 2));
+                const py = 355 - 21000/z0;
+                svg.appendChild(svgEl('circle',{cx:px,cy:py,r:7,fill:'#e11d48',stroke:'#fff','stroke-width':2}));
+                this.drawLeader(svg,340,145,455,95,'peak resonance ω₀ = 1/√(LC)','start');
+                this.drawLoupe(svg,px,py,340,210,755,200,68,'At ω₀, V_L and V_C cancel (180° out)',g=>{g.appendChild(svgEl('line',{x1:0,y1:0,x2:0,y2:-32,stroke:'#0284c7','stroke-width':2.5}));g.appendChild(svgEl('line',{x1:0,y1:0,x2:0,y2:32,stroke:'#e11d48','stroke-width':2.5}));g.appendChild(svgEl('text',{x:10,y:-15,'font-size':9},'V_L'));g.appendChild(svgEl('text',{x:10,y:22,'font-size':9},'V_C'));});
+            } else if(t==='inductorbulb'){
+                // Fig 7.9 Bulb + Coil + Iron Core insertion
+                svg.appendChild(svgEl('rect',{x:135,y:135,width:380,height:210,fill:'none',stroke:'#1e293b','stroke-width':2.2}));
+                const dim = st.dcMode && st.capElem;
+                const glowR = dim ? 0 : (st.ironInserted && !st.capElem ? 22 : 44);
+                if(glowR > 0) svg.appendChild(svgEl('circle',{cx:230,cy:135,r:glowR,fill:'rgba(250,204,21,0.38)'}));
+                svg.appendChild(svgEl('circle',{cx:230,cy:135,r:18,fill:dim?'#cbd5e1':'#fde047',stroke:'#1e293b','stroke-width':1.6}));
+                if(!st.capElem){
+                    for(let k=0;k<6;k++) svg.appendChild(svgEl('ellipse',{cx:380+k*16,cy:135,rx:6,ry:24,fill:'none',stroke:'url(#mat-copper)','stroke-width':3.5}));
+                    if(st.ironInserted) svg.appendChild(svgEl('rect',{x:365,y:126,width:110,height:18,rx:3,fill:'url(#mat-steel)',stroke:'#1e293b'}));
+                } else {
+                    svg.appendChild(svgEl('line',{x1:410,y1:112,x2:410,y2:158,stroke:'#1e293b','stroke-width':4}));
+                    svg.appendChild(svgEl('line',{x1:430,y1:112,x2:430,y2:158,stroke:'#1e293b','stroke-width':4}));
+                }
+                this.drawLeader(svg,230,117,155,75,dim?'DC Blocked (Bulb OFF!)':'Lamp Glow Brightness','end');
+                this.drawLeader(svg,420,160,490,225,st.capElem?'Capacitor C':(st.ironInserted?'Core Inserted (Higher X_L)':'Air-Core Coil'),'start');
+                this.drawLoupe(svg,420,135,445,155,755,200,68,'Voltage Division Across Load & Coil',g=>{g.appendChild(svgEl('text',{x:0,y:4,'text-anchor':'middle','font-size':10,'font-weight':'800',fill:'#0284c7'},st.ironInserted?'X_L ↑ ⇒ I ↓':'Z = √(R²+X²)'));});
+            } else {
+                // Transformer Laminated Iron Core Fig 7.16
+                svg.appendChild(svgEl('path',{d:'M 185 125 H 495 V 355 H 185 Z M 255 185 V 295 H 425 V 185 Z',fill:'url(#svg-hatch-steel)',stroke:'#1e293b','stroke-width':1.8,'fill-rule':'evenodd'}));
+                for(let y=195;y<=285;y+=18) svg.appendChild(svgEl('rect',{x:172,y,width:95,height:10,rx:4,fill:'url(#mat-copper)',stroke:'#7c2d12'}));
+                for(let y=195;y<=285;y+=18) svg.appendChild(svgEl('rect',{x:412,y,width:95,height:10,rx:4,fill:'url(#mat-copper)',stroke:'#7c2d12'}));
+                svg.appendChild(svgEl('rect',{x:220,y:148,width:240,height:184,fill:'none',stroke:'#0284c7','stroke-width':2.2,'stroke-dasharray':'6,4'}));
+                svg.appendChild(svgEl('circle',{cx:220+((u*800)%240),cy:148,r:4,fill:'#fde047',stroke:'#0284c7'}));
+                this.drawLeader(svg,220,185,125,95,`primary N_p = ${st.Np} turns`,'end');
+                this.drawLeader(svg,460,185,545,95,`secondary N_s = ${st.Ns} turns`,'start');
+                this.drawLoupe(svg,220,240,260,260,755,200,68,'Laminated Silicon-Steel Core Sheets',g=>{for(let x=-28;x<=28;x+=8)g.appendChild(svgEl('line',{x1:x,y1:-32,x2:x,y2:32,stroke:'#64748b','stroke-width':2}));g.appendChild(svgEl('text',{x:0,y:44,'text-anchor':'middle','font-size':9},'cuts eddy current loops'));});
+            }
+        }
+
+        updateTelemetryAndMath(){
+            const t=this.topic,st=this.state[t];
+            const eq=document.getElementById('editorial-question'),ep=document.getElementById('editorial-params'),mm=document.getElementById('live-math-main'),me=document.getElementById('live-math-english');
+            const c1l=document.getElementById('card1-label'),c1v=document.getElementById('card1-val'),c1u=document.getElementById('card1-unit'),c1s=document.getElementById('card1-sub');
+            const c2l=document.getElementById('card2-label'),c2v=document.getElementById('card2-val'),c2u=document.getElementById('card2-unit'),c2s=document.getElementById('card2-sub');
+            const lg=document.getElementById('live-grid'),adv=document.getElementById('coach-advice-text'),ins=document.getElementById('insight-body');
+            document.getElementById('tel-time').textContent=`t = ${this.time.toFixed(2)} s`;
+
+            if(t==='acpure'){
+                const vp = st.vRms * Math.SQRT2, w = 2*Math.PI*st.freqHz, react = st.elem===1 ? 484 : (st.elem===2 ? w*0.025 : 1/(w*15e-6));
+                const irms = st.vRms / react;
+                eq.textContent='Why is average AC power zero in pure inductors and capacitors, yet non-zero in resistors?';
+                ep.textContent=`V_rms=${st.vRms}V (V_peak=${vp.toFixed(0)}V) • ν=${st.freqHz} Hz`;
+                mm.innerHTML=st.elem===1?`In Phase (φ = 0°): P = V_rms I_rms`:`90° Quadrature (cos 90° = 0): <span class="text-sky-600">P_avg = 0 W</span> (X = ${react.toFixed(1)} Ω)`;
+                me.textContent='energy alternates symmetrically into and out of L/C magnetic/electric fields over each cycle';
+                c1l.textContent='RMS Current';c1v.textContent=irms.toFixed(2);c1u.textContent='A';c1s.textContent='I_rms = V_rms / X';
+                c2l.textContent='Phase Shift φ';c2v.textContent=st.elem===1?'0°':(st.elem===2?'−90°':'+90°');c2u.textContent='';c2s.textContent=st.elem===2?'I lags V':'I leads V';
+                lg.innerHTML=`<div class="bg-slate-50 p-1.5 rounded text-[10px]"><b>V_peak:</b> ${vp.toFixed(0)} V</div><div class="bg-slate-50 p-1.5 rounded text-[10px]"><b>I_peak:</b> ${(irms*1.414).toFixed(2)} A</div>`;
+                adv.textContent='Doubling frequency doubles X_L (halves I_L) yet halves X_C (doubles I_C)!';
+                ins.innerHTML='<p>RMS values equal DC equivalents delivering identical average Joule heating $P = I^2R$.</p>';
+            } else if(t==='lcr'){
+                const Z=Math.sqrt(st.R*st.R+Math.pow(st.XC-st.XL,2)), phi=Math.atan2(st.XC-st.XL,st.R)*180/Math.PI, irms=(st.vPeak/Math.SQRT2)/Z;
+                eq.textContent='How can individual voltages across R, L and C add algebraically to MORE than the AC source voltage?';
+                ep.textContent=`R=${st.R}Ω, X_L=${st.XL}Ω, X_C=${st.XC}Ω ⇒ Z=${Z.toFixed(2)} Ω`;
+                mm.innerHTML=`V_source = √[V_R² + (V_C − V_L)²] = 200 V   |   Z = <span class="text-sky-600">${Z.toFixed(2)} Ω</span> (φ = ${phi.toFixed(1)}°)`;
+                me.textContent='V_L and V_C are 180° opposite and 90° out of phase with V_R, requiring vector Pythagorean addition';
+                c1l.textContent='Impedance Z';c1v.textContent=Z.toFixed(2);c1u.textContent='Ω';c1s.textContent='Ex. 7.8 = 5.00 Ω';
+                c2l.textContent='RMS Current';c2v.textContent=irms.toFixed(1);c2u.textContent='A';c2s.textContent='Ex. 7.8 = 40.0 A';
+                lg.innerHTML=`<div class="bg-slate-50 p-1.5 rounded text-[10px]"><b>cos φ:</b> ${(st.R/Z).toFixed(2)}</div><div class="bg-slate-50 p-1.5 rounded text-[10px]"><b>Nature:</b> ${st.XC>st.XL?'Capacitive':'Inductive'}</div>`;
+                adv.textContent='At Ex. 7.6, VR(151V) + VC(160.3V) = 311.3V, yet √(151² + 160.3²) = 220 V exact!';
+                ins.innerHTML='<p>Phasor triangle gives $\\tan\\phi = (X_C - X_L)/R$ cleanly.</p>';
+            } else if(t==='resonance'){
+                const Z=Math.sqrt(st.R*st.R+Math.pow((st.freqScale-1/st.freqScale)*320,2)), im=100/Z;
+                eq.textContent='How does tuning a radio capacitor C isolate a single station frequency out of thousands?';
+                ep.textContent=`ω / ω₀ = ${st.freqScale.toFixed(2)}  •  R = ${st.R} Ω  •  Z = ${Z.toFixed(1)} Ω`;
+                mm.innerHTML=`ω₀ = 1 / √(LC)  ⇒  i_m = <span class="text-sky-600">${im.toFixed(2)} A</span>  (Peak at ω/ω₀ = 1.00)`;
+                me.textContent='when driving ω matches natural frequency ω₀, X_L cancels X_C identically leaving minimum Z = R';
+                c1l.textContent='Current Peak i_m';c1v.textContent=im.toFixed(2);c1u.textContent='A';c1s.textContent='v_m = 100 V';
+                c2l.textContent='Impedance Z';c2v.textContent=Z.toFixed(1);c2u.textContent='Ω';c2s.textContent=st.freqScale===1?'Minimum Z = R':'Off-resonance Z > R';
+                lg.innerHTML='<div class="bg-slate-50 p-1.5 rounded text-[10px]"><b>Needs Both:</b> L &amp; C</div><div class="bg-slate-50 p-1.5 rounded text-[10px]"><b>App:</b> Metal Detector</div>';
+                adv.textContent='Airport metal detectors (Ex. 7.10) trigger alarms when metal shifts coil inductance L off resonance!';
+                ins.innerHTML='<p>High quality factor $Q = \\frac{1}{R}\\sqrt{L/C}$ yields sharper station selectivity.</p>';
+            } else if(t==='acpower'){
+                const pf=st.compCap?1.0:st.R/st.Z, I=st.Vrms/(st.compCap?st.R:st.Z), P=st.Vrms*I*pf;
+                eq.textContent='How can adding a parallel capacitor cut utility cable losses without reducing useful load power?';
+                ep.textContent=`Power Factor cosφ = ${pf.toFixed(2)}  •  P = ${(P/1e3).toFixed(2)} kW`;
+                mm.innerHTML=`P = V I cosφ = <span class="text-sky-600">${(P/1e3).toFixed(2)} kW</span>  (cos φ = R/Z = ${pf.toFixed(2)})`;
+                me.textContent='capacitor supplies leading wattless current cancelling the inductor’s lagging reactive current, reducing total line I';
+                c1l.textContent='Power Factor';c1v.textContent=pf.toFixed(2);c1u.textContent='cos φ';c1s.textContent='Ex. 7.8 = 0.60';
+                c2l.textContent='Active Power P';c2v.textContent=(P/1e3).toFixed(2);c2u.textContent='kW';c2s.textContent='Only R dissipates heat';
+                lg.innerHTML='<div class="bg-slate-50 p-1.5 rounded text-[10px]"><b>Wattless:</b> I sinφ</div><div class="bg-slate-50 p-1.5 rounded text-[10px]"><b>Corrected:</b> cosφ → 1</div>';
+                adv.textContent='Toggle PF Correction Capacitor to observe reactive cancellation (Ex. 7.7(b))!';
+                ins.innerHTML='<p>Inductors and capacitors never consume net cycle energy.</p>';
+            } else if(t==='inductorbulb'){
+                eq.textContent='Why does inserting an iron rod inside a coil dim the bulb on AC, while a capacitor blocks DC completely?';
+                ep.textContent=`Source: ${st.dcMode?'DC Battery':'AC Mains'}  •  Element: ${st.capElem?'Capacitor C':'Coil L'}  •  Core: ${st.ironInserted?'Iron IN':'Air'}`;
+                mm.innerHTML=st.dcMode&&st.capElem?`DC (ω = 0) ⇒ X_C = 1/(ωC) → <span class="text-rose-600">∞ (Bulb OFF!)</span>`:`AC Voltage Divided Across Bulb &amp; Reactive Element`;
+                me.textContent='magnetizing soft iron raises inductance L and reactance ωL, stealing voltage from the filament bulb';
+                c1l.textContent='Bulb State';c1v.textContent=(st.dcMode&&st.capElem)?'OFF':(st.ironInserted?'DIMMED':'BRIGHT');c1u.textContent='';c1s.textContent='Ex. 7.3 &amp; Ex. 7.5';
+                c2l.textContent='Reactance Trend';c2v.textContent=st.ironInserted?'X_L ↑':(st.capElem?'1/ωC':'Base');c2u.textContent='';c2s.textContent='Impedes AC current';
+                lg.innerHTML='<div class="bg-slate-50 p-1.5 rounded text-[10px]"><b>DC + L:</b> Steady I</div><div class="bg-slate-50 p-1.5 rounded text-[10px]"><b>DC + C:</b> Open Ckt</div>';
+                adv.textContent='Capacitors let AC charge/discharge surge each half-cycle but halt steady DC after charging once.';
+                ins.innerHTML='<p>Classic CBSE reasoning question: Examples 7.3 &amp; 7.5 cleanly explained by $X_L=\\omega L$ and $X_C=1/(\\omega C)$.</p>';
+            } else {
+                const Vs = st.Vp * (st.Ns / st.Np), Is = st.Ip * (st.Np / st.Ns);
+                eq.textContent='How does a step-up transformer double voltage without creating energy out of thin air?';
+                ep.textContent=`V_p=${st.Vp}V, I_p=${st.Ip}A  •  Turns N_p=${st.Np} : N_s=${st.Ns}`;
+                mm.innerHTML=`V_s = ${Vs.toFixed(0)} V  |  I_s = <span class="text-sky-600">${Is.toFixed(2)} A</span>  (P_in = P_out = ${(st.Vp*st.Ip).toFixed(0)} W)`;
+                me.textContent='power conservation forces current to scale inversely to voltage across the mutual core flux';
+                c1l.textContent='Secondary V_s';c1v.textContent=Vs.toFixed(0);c1u.textContent='V';c1s.textContent=st.Ns>st.Np?'Step-Up Mode':'Step-Down Mode';
+                c2l.textContent='Secondary I_s';c2v.textContent=Is.toFixed(2);c2u.textContent='A';c2s.textContent='I_s = I_p (N_p/N_s)';
+                lg.innerHTML='<div class="bg-slate-50 p-1.5 rounded text-[10px]"><b>Input P:</b> '+(st.Vp*st.Ip)+' W</div><div class="bg-slate-50 p-1.5 rounded text-[10px]"><b>Core:</b> Laminated</div>';
+                adv.textContent='Transformers work ONLY with AC (or changing flux)—steady DC gives zero secondary output!';
+                ins.innerHTML='<p>Four practical loss channels: flux leakage, winding resistance, eddy currents, and core hysteresis.</p>';
+            }
+        }
+        renderMiniSVG(){
+            const m=this.miniSvg; m.innerHTML=''; m.appendChild(svgEl('rect',{width:260,height:135,rx:8,fill:'#fff'}));
+            m.appendChild(svgEl('line',{x1:28,y1:112,x2:245,y2:112,stroke:'#cbd5e1'})); m.appendChild(svgEl('line',{x1:28,y1:16,x2:28,y2:112,stroke:'#cbd5e1'}));
+            let d='M', tx=130, ty=60, u=(this.time*0.35)%1;
+            if(this.topic==='resonance'){
+                const st=this.state.resonance;
+                for(let i=0;i<=28;i++){const f=0.4+(i/28)*1.2, z=Math.sqrt(st.R*st.R+Math.pow((f-1/f)*320,2)); d+=` ${(30+(i/28)*208).toFixed(1)},${(110-(8200/z)).toFixed(1)}`;}
+                const z0=Math.sqrt(st.R*st.R+Math.pow((st.freqScale-1/st.freqScale)*320,2));
+                tx=30+((st.freqScale-0.4)/1.2)*208; ty=110-(8200/z0);
+                m.appendChild(svgEl('text',{x:140,y:126,'text-anchor':'middle','font-size':9,fill:'#475569','font-weight':'700'},'Resonance Curve i_m vs ω/ω₀'));
+            } else {
+                for(let i=0;i<=26;i++){const f=i/26, x=30+f*208, y=64-36*Math.sin(f*Math.PI*2); d+=` ${x.toFixed(1)},${y.toFixed(1)}`;}
+                tx=30+u*208; ty=64-36*Math.sin(u*Math.PI*2);
+                m.appendChild(svgEl('text',{x:140,y:126,'text-anchor':'middle','font-size':9,fill:'#475569','font-weight':'700'},'AC Waveform v(t) & i(t) Tracker'));
+            }
+            m.appendChild(svgEl('path',{d,fill:'none',stroke:'#0284c7','stroke-width':2.2}));
+            m.appendChild(svgEl('circle',{id:'graph-tracker',cx:tx,cy:ty,r:4.5,fill:'#e11d48',stroke:'#fff','stroke-width':1.5}));
+        }
+        loop(ts){const dt=Math.min(0.05,(ts-this.lastTs)/1000);this.lastTs=ts;if(this.playing){this.time+=dt;this.renderMainSVG();this.renderMiniSVG();if(Math.floor(this.time*10)!==Math.floor((this.time-dt)*10))this.updateTelemetryAndMath();}requestAnimationFrame(t=>this.loop(t));}
+    }
+    const lab=window.lab=window.sim=new Ch7PhysicsLab();
+    window.addEventListener('DOMContentLoaded',()=>{if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});});
+    </script>
+
+    <script id="vls-audio-voice-engine">
+    (function(){
+      const synth=window.speechSynthesis||null;let audioCtx=null,voiceEnabled=false,lastTick=0;
+      function getInst(){return window.sim||window.lab||null;}
+      function isSoundActive(){const i=getInst();return i?!!i.soundOn:true;}
+      function ensureCtx(){try{if(!audioCtx){const AC=window.AudioContext||window.webkitAudioContext;if(AC)audioCtx=new AC();}if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume();return audioCtx;}catch(e){return null;}}
+      function playNote(f,d,v,t,dl){if(!isSoundActive())return;const ctx=ensureCtx();if(!ctx)return;const t0=ctx.currentTime+(dl||0),o=ctx.createOscillator(),g=ctx.createGain();o.type=t||'sine';o.frequency.setValueAtTime(Math.max(60,Math.min(2400,f)),t0);g.gain.setValueAtTime(0.0001,t0);g.gain.linearRampToValueAtTime(v||0.08,t0+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t0+(d||0.09));o.connect(g);g.connect(ctx.destination);o.start(t0);o.stop(t0+(d||0.09)+0.015);}
+      function updateVoiceBtn(s){const b=document.getElementById('btn-voice-toggle'),i=document.getElementById('voice-icon'),l=document.getElementById('voice-label');if(!b)return;if(voiceEnabled){b.className='px-2.5 py-1.5 bg-emerald-50 text-emerald-800 text-xs font-bold rounded-lg border border-emerald-400 flex items-center gap-1 cursor-pointer';if(i)i.textContent=s?'🔊':'🎙️';if(l)l.textContent=s?'Speaking...':'Voice ON';}else{b.className='px-2.5 py-1.5 bg-white text-slate-700 text-xs font-bold rounded-lg border border-slate-300 flex items-center gap-1 cursor-pointer';if(i)i.textContent='🎙️';if(l)l.textContent='Voice';}}
+      function speakText(txt){if(!voiceEnabled||!synth||!txt)return;try{synth.cancel();const u=new SpeechSynthesisUtterance(txt);u.rate=1.02;u.onstart=()=>updateVoiceBtn(true);u.onend=()=>updateVoiceBtn(false);synth.speak(u);}catch(e){}}
+      function buildNarration(){const a=document.querySelector('#topic-bar .topic-pill.active'),q=document.getElementById('editorial-question')?.textContent?.trim()||'',e=document.getElementById('live-math-english')?.textContent?.trim()||'';return [a?a.textContent.trim()+'.':'',q,e].filter(Boolean).join(' ');}
+      window.VLS_AUDIO={toggleVoice(){voiceEnabled=!voiceEnabled;ensureCtx();if(voiceEnabled){playNote(523,0.1,0.07,'triangle',0);updateVoiceBtn(false);speakText(buildNarration());}else{if(synth)synth.cancel();updateVoiceBtn(false);}},playChime(){playNote(523,0.11,0.07,'triangle',0);playNote(659,0.12,0.07,'triangle',0.06);},playSliderTick(r){const n=performance.now();if(n-lastTick<65)return;lastTick=n;playNote(300+(isFinite(r)?r:0.5)*480,0.04,0.045,'triangle',0);}};
+      window.addEventListener('pointerdown',ensureCtx,{once:true});
+      document.addEventListener('input',e=>{if(e.target&&e.target.type==='range'){const min=+e.target.min||0,max=+e.target.max||100,val=+e.target.value||0;window.VLS_AUDIO.playSliderTick(max>min?(val-min)/(max-min):0.5);}});
+      document.addEventListener('change',e=>{if(e.target&&e.target.type==='checkbox')playNote(e.target.checked?620:420,0.07,0.06,'sine',0);});
+      const inst=getInst();if(inst){const os=inst.selectTopic.bind(inst);inst.selectTopic=function(t){os(t);window.VLS_AUDIO.playChime();if(voiceEnabled)setTimeout(()=>speakText(buildNarration()),60);};}
+    })();
+    </script>
+</body>
+</html>

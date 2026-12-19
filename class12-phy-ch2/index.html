@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Virtual Lab Simulator | Class 12 Ch 2: Electrostatic Potential & Capacitance</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700;800&family=Orbitron:wght@600;700;800&display=swap');
+        :root { --bg: #f8fafc; --panel-bg: rgba(255, 255, 255, 0.94); --panel-border: #e2e8f0; --accent: #0284c7; }
+        html, body { height: 100%; height: 100dvh; overflow: hidden; margin: 0; background-color: var(--bg); color: #1e293b; font-family: 'Inter', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+        .math-font, .font-mono { font-family: 'JetBrains Mono', monospace; }
+        .digital-font, .font-display { font-family: 'Orbitron', monospace; }
+        .font-serif-editorial { font-family: Georgia, Charter, 'Times New Roman', serif; }
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .glass-panel { background: var(--panel-bg); backdrop-filter: blur(16px); border: 1px solid var(--panel-border); border-radius: 1.25rem; box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.05); }
+        .ambient-bg { background: radial-gradient(circle at 90% 10%, rgba(2, 132, 199, 0.05), transparent 45%), radial-gradient(circle at 10% 90%, rgba(16, 185, 129, 0.05), transparent 45%), #f8fafc; }
+        input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; background: #e2e8f0; border-radius: 4px; outline: none; cursor: pointer; }
+        input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 17px; height: 17px; background: #ffffff; border-radius: 50%; cursor: pointer; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16); border: 2.5px solid var(--accent); margin-top: -5px; transition: transform 0.15s ease; }
+        input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.18); }
+        .slider-cyan::-webkit-slider-thumb { border-color: #0284c7; } .slider-cyan::-webkit-slider-runnable-track { background: linear-gradient(90deg, #bae6fd, #0284c7); border-radius: 4px; }
+        .slider-amber::-webkit-slider-thumb { border-color: #d97706; } .slider-amber::-webkit-slider-runnable-track { background: linear-gradient(90deg, #fde68a, #d97706); border-radius: 4px; }
+        .slider-rose::-webkit-slider-thumb { border-color: #e11d48; } .slider-rose::-webkit-slider-runnable-track { background: linear-gradient(90deg, #fecdd3, #e11d48); border-radius: 4px; }
+        .slider-emerald::-webkit-slider-thumb { border-color: #059669; } .slider-emerald::-webkit-slider-runnable-track { background: linear-gradient(90deg, #a7f3d0, #059669); border-radius: 4px; }
+        .toggle-checkbox:checked + .toggle-label { background-color: #0284c7; border-color: #0369a1; }
+        .toggle-checkbox:checked + .toggle-label .toggle-dot { transform: translateX(100%); background-color: #fff; }
+        #reaction-canvas-container { background-color: #ffffff; border-radius: 14px; border: 1px solid #cbd5e1; box-shadow: 0 8px 25px -8px rgba(0, 0, 0, 0.08); position: relative; overflow: hidden; }
+        .telemetry-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 10px 14px; }
+        .topic-pill { white-space: nowrap; transition: all 0.15s ease; }
+        .topic-pill.active { background: #0284c7; color: #ffffff; border-color: #0369a1; box-shadow: 0 2px 8px rgba(2, 132, 199, 0.25); }
+        .btn-lab { transition: all 0.2s ease; display: flex; justify-content: center; align-items: center; gap: 6px; }
+        .btn-lab:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 5px 14px rgba(0,0,0,0.1); }
+        .katex { font-size: 0.94em !important; }
+    </style>
+</head>
+<body class="h-full flex flex-col p-2 sm:p-3 gap-2 relative ambient-bg select-none">
+
+    <!-- HEADER WITH 8 STATION SWITCHER -->
+    <header class="glass-panel p-2 sm:p-2.5 px-3 sm:px-4 flex flex-col gap-1.5 shrink-0 z-20">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+            <div class="flex items-center gap-2.5 w-full sm:w-auto justify-between sm:justify-start">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-600 to-slate-800 flex items-center justify-center shadow-sm shrink-0 p-1.5">
+                        <svg viewBox="0 0 36 36" class="w-full h-full text-white" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <line x1="4" y1="18" x2="14" y2="18"/><line x1="22" y1="18" x2="32" y2="18"/>
+                            <line x1="14" y1="8" x2="14" y2="28" stroke-width="3"/><line x1="22" y1="8" x2="22" y2="28" stroke-width="3"/>
+                            <path d="M16 12h4M16 24h4" stroke="#fde047" stroke-width="1.5"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-xs sm:text-base lg:text-lg font-black text-slate-900 tracking-tight leading-tight flex items-center gap-1.5">
+                            PHYSICS LAB <span class="text-sky-600 font-semibold">• Class 12 Ch 2: Electrostatic Potential & Capacitance</span>
+                        </h1>
+                        <p class="text-[9px] sm:text-[10px] text-slate-500 uppercase tracking-widest font-semibold leading-none mt-0.5">
+                            NCERT leph102 • Technical Cutaway SVG + Magnifier Loupes + Live Equations
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 sm:gap-2 w-full sm:w-auto justify-end">
+                <button onclick="lab.openGuideModal()" class="flex-1 sm:flex-initial px-2.5 sm:px-3 py-1.5 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white text-[11px] sm:text-xs font-black rounded-lg uppercase tracking-wider transition shadow-sm flex items-center justify-center gap-1 cursor-pointer">
+                    <span>📖</span> <span>Ch 2 Guide</span>
+                </button>
+                <button id="btn-voice-toggle" onclick="window.VLS_AUDIO && window.VLS_AUDIO.toggleVoice()" title="Toggle Voice Narration" class="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold rounded-lg transition shadow-xs border border-slate-300 flex items-center gap-1 cursor-pointer"><span id="voice-icon">🎙️</span><span id="voice-label" class="hidden md:inline">Voice</span></button>
+            <button id="btn-sound" onclick="lab.toggleSound()" class="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold rounded-lg border border-slate-300 flex items-center gap-1 cursor-pointer">
+                    <span id="sound-icon">🔊</span> <span id="sound-label" class="hidden md:inline">Sound</span>
+                </button>
+                <div class="hidden sm:flex px-2.5 py-1 rounded-lg text-xs font-bold border border-emerald-300 bg-emerald-50 text-emerald-700 items-center gap-1.5 whitespace-nowrap">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span id="status-text-desktop">READY</span>
+                </div>
+                <button onclick="lab.reset()" class="px-2.5 py-1 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold rounded-lg uppercase tracking-wider border border-slate-300 cursor-pointer">Reset</button>
+            </div>
+        </div>
+
+        <div id="topic-bar" class="flex items-center gap-1.5 overflow-x-auto pb-0.5 pt-0.5 border-t border-slate-200/70">
+            <button onclick="lab.selectTopic('equipotential')" id="topic-equipotential" class="topic-pill active px-2.5 py-1 rounded-lg text-[10.5px] font-bold border border-slate-200 bg-white text-slate-700 cursor-pointer">1. Equipotential Mapper</button>
+            <button onclick="lab.selectTopic('workenergy')" id="topic-workenergy" class="topic-pill px-2.5 py-1 rounded-lg text-[10.5px] font-bold border border-slate-200 bg-white text-slate-700 cursor-pointer">2. Path & Potential Energy</button>
+            <button onclick="lab.selectTopic('dipole')" id="topic-dipole" class="topic-pill px-2.5 py-1 rounded-lg text-[10.5px] font-bold border border-slate-200 bg-white text-slate-700 cursor-pointer">3. Dipole Potential & Torque</button>
+            <button onclick="lab.selectTopic('conductor')" id="topic-conductor" class="topic-pill px-2.5 py-1 rounded-lg text-[10.5px] font-bold border border-slate-200 bg-white text-slate-700 cursor-pointer">4. Conductors & Shielding</button>
+            <button onclick="lab.selectTopic('dielectric')" id="topic-dielectric" class="topic-pill px-2.5 py-1 rounded-lg text-[10.5px] font-bold border border-slate-200 bg-white text-slate-700 cursor-pointer">5. Dielectrics & Polarisation</button>
+            <button onclick="lab.selectTopic('capacitor')" id="topic-capacitor" class="topic-pill px-2.5 py-1 rounded-lg text-[10.5px] font-bold border border-slate-200 bg-white text-slate-700 cursor-pointer">6. Parallel Plate & Slab</button>
+            <button onclick="lab.selectTopic('network')" id="topic-network" class="topic-pill px-2.5 py-1 rounded-lg text-[10.5px] font-bold border border-slate-200 bg-white text-slate-700 cursor-pointer">7. Series & Parallel Networks</button>
+            <button onclick="lab.selectTopic('storage')" id="topic-storage" class="topic-pill px-2.5 py-1 rounded-lg text-[10.5px] font-bold border border-slate-200 bg-white text-slate-700 cursor-pointer">8. Energy & Charge-Sharing</button>
+        </div>
+    </header>
+
+    <!-- MOBILE TABS -->
+    <div class="flex lg:hidden bg-slate-200/90 p-1 rounded-xl text-xs font-bold shrink-0">
+        <button id="tab-btn-sim" onclick="lab.setMobileTab('sim')" class="flex-1 py-1.5 rounded-lg bg-white text-sky-700 shadow-sm cursor-pointer">⚡ Apparatus</button>
+        <button id="tab-btn-ctrl" onclick="lab.setMobileTab('ctrl')" class="flex-1 py-1.5 rounded-lg text-slate-600 cursor-pointer">🎛️ Controls</button>
+        <button id="tab-btn-data" onclick="lab.setMobileTab('data')" class="flex-1 py-1.5 rounded-lg text-slate-600 cursor-pointer">📊 Telemetry</button>
+    </div>
+
+    <!-- MAIN 3-COLUMN WORKSPACE -->
+    <main class="flex-1 flex flex-col lg:flex-row gap-2.5 z-20 min-h-0 overflow-hidden">
+
+        <!-- LEFT SIDEBAR -->
+        <aside id="left-panel" class="glass-panel w-full lg:w-[310px] xl:w-[330px] p-3 flex flex-col gap-2 shrink-0 h-full overflow-y-auto hidden lg:flex">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-1">
+                <h2 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-800">1. Apparatus Parameters</h2>
+                <span id="topic-badge" class="text-[9.5px] font-mono font-bold text-sky-700 bg-sky-50 px-1.5 py-0.5 rounded border border-sky-200">SEC 2.3–2.6</span>
+            </div>
+            <div id="sliders-container" class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 space-y-2"></div>
+
+            <h2 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-800 border-b border-slate-200 pb-1">2. Experimental Conditions</h2>
+            <div id="toggles-container" class="grid grid-cols-2 gap-1.5"></div>
+
+            <div class="flex items-center justify-between border-b border-slate-200 pb-1">
+                <h2 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-800">3. Lab Coach & NCERT Presets</h2>
+            </div>
+            <div id="coach-card" class="p-2.5 rounded-xl border bg-sky-50/80 border-sky-200">
+                <div class="flex justify-between items-center mb-0.5">
+                    <span id="coach-status-title" class="text-[10px] font-black uppercase tracking-wider text-sky-900">⚡ Electrostatics Coach</span>
+                    <span id="coach-tag" class="text-[9px] font-bold font-mono px-1.5 py-0.5 rounded bg-white border border-sky-200 text-sky-800">ACTIVE</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden my-1">
+                    <div id="coach-progress-bar" class="h-full rounded-full bg-sky-600 transition-all duration-300" style="width:55%"></div>
+                </div>
+                <p id="coach-advice-text" class="text-[10px] leading-tight font-medium text-slate-700"></p>
+            </div>
+
+            <div id="presets-container" class="grid grid-cols-2 gap-1.5"></div>
+
+            <button id="btn-hit" onclick="lab.triggerAction()" class="btn-lab w-full mt-auto py-2.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl font-extrabold uppercase tracking-wider text-xs shadow-sm cursor-pointer">
+                <span id="btn-hit-icon">▶</span> <span id="btn-hit-label">PAUSE / STEP</span>
+            </button>
+        </aside>
+
+        <!-- CENTER STAGE: TECHNICAL-SVG ARCHITECTURE -->
+        <section id="center-panel" class="flex flex-col gap-1.5 relative h-full min-h-0 flex-1">
+            <!-- Pillar 1: Editorial Serif Question Header -->
+            <div class="bg-white/95 border border-slate-200 rounded-xl px-4 py-2 text-center shadow-2xs shrink-0">
+                <h2 id="editorial-question" class="font-serif-editorial text-sm sm:text-base lg:text-lg font-bold text-slate-900 tracking-tight leading-snug">
+                    Loading physics question...
+                </h2>
+                <p id="editorial-params" class="font-mono text-[10px] text-slate-500 mt-0.5"></p>
+            </div>
+
+            <!-- Cutaway Technical SVG Viewport -->
+            <div id="reaction-canvas-container" class="flex-1 w-full min-h-0 relative">
+                <div class="absolute top-2 left-2.5 z-10 bg-white/92 px-2 py-0.5 rounded-md border border-slate-200 text-[9.5px] font-bold uppercase tracking-wider text-slate-700 pointer-events-none flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+                    <span id="stage-badge-text">TECHNICAL CUTAWAY SVG</span>
+                </div>
+                <div id="stage-legend" class="hidden sm:flex absolute top-2 right-2.5 z-10 bg-white/92 px-2 py-0.5 rounded-md border border-slate-200 text-[9.5px] font-semibold text-slate-600 pointer-events-none items-center gap-2.5"></div>
+                <svg id="sim-svg" viewBox="0 0 900 480" preserveAspectRatio="xMidYMid meet" class="w-full h-full block select-none"></svg>
+            </div>
+
+            <!-- Pillar 6: Live Mathematical Equation Callout Banner -->
+            <div class="bg-white/95 border border-slate-200 rounded-xl px-4 py-1.5 text-center shadow-2xs shrink-0">
+                <div id="live-math-main" class="font-serif-editorial text-sm sm:text-base font-bold text-slate-900 tracking-wide"></div>
+                <p id="live-math-english" class="font-serif-editorial italic text-[11px] text-slate-500 mt-0.5"></p>
+            </div>
+
+            <div id="mobile-quick-strip" class="lg:hidden flex items-center gap-1.5 shrink-0"></div>
+        </section>
+
+        <!-- RIGHT SIDEBAR -->
+        <aside id="right-panel" class="glass-panel w-full lg:w-[310px] xl:w-[330px] p-3 flex flex-col gap-2 shrink-0 h-full overflow-y-auto hidden lg:flex">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-1">
+                <h2 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-800">Model Telemetry</h2>
+                <span id="tel-time" class="math-font text-[10px] font-extrabold text-sky-700 bg-sky-50 px-1.5 py-0.5 rounded border border-sky-200">t = 0.0 s</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 shrink-0">
+                <div class="telemetry-card border-l-4 border-l-sky-500 p-2">
+                    <span id="card1-label" class="text-[9px] font-bold uppercase text-sky-700 block">Metric A</span>
+                    <div class="flex items-baseline gap-1 mt-0.5">
+                        <span id="card1-val" class="digital-font text-base font-black text-sky-950 truncate">0</span>
+                        <span id="card1-unit" class="text-[10px] text-sky-600 font-bold"></span>
+                    </div>
+                    <span id="card1-sub" class="text-[8.5px] font-bold text-slate-500 block truncate">--</span>
+                </div>
+                <div class="telemetry-card border-l-4 border-l-amber-500 p-2">
+                    <span id="card2-label" class="text-[9px] font-bold uppercase text-amber-700 block">Metric B</span>
+                    <div class="flex items-baseline gap-1 mt-0.5">
+                        <span id="card2-val" class="digital-font text-base font-black text-amber-950 truncate">0</span>
+                        <span id="card2-unit" class="text-[10px] text-amber-600 font-bold"></span>
+                    </div>
+                    <span id="card2-sub" class="text-[8.5px] font-bold text-slate-500 block truncate">--</span>
+                </div>
+            </div>
+
+            <div class="telemetry-card shrink-0 p-2">
+                <div id="live-grid" class="grid grid-cols-2 gap-1.5"></div>
+            </div>
+
+            <!-- Pillar 7: Synchronized Multi-Phase SVG Graph with #graph-tracker -->
+            <div class="telemetry-card shrink-0 bg-gradient-to-b from-white to-slate-50/50 p-2">
+                <div class="flex justify-between items-center mb-1">
+                    <span id="mini-title" class="text-[9.5px] font-bold uppercase tracking-wider text-slate-700">Synchronized Graph</span>
+                    <span id="mini-sub" class="text-[8.5px] font-mono font-bold text-sky-600">Tracker Live</span>
+                </div>
+                <svg id="mini-svg" viewBox="0 0 260 135" class="w-full h-[112px] block"></svg>
+            </div>
+
+            <!-- Insight -->
+            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 text-slate-700 mt-auto">
+                <h3 class="text-[9.5px] font-extrabold text-slate-800 uppercase tracking-wider border-b border-slate-200 pb-1 mb-1">NCERT Theory Note</h3>
+                <div id="insight-body" class="text-[10px] leading-relaxed space-y-1"></div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- CHAPTER GUIDE MODAL -->
+    <div id="guide-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs hidden">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-2xl w-full p-5 sm:p-6 space-y-3 max-h-[88vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                <h3 class="font-bold text-base text-slate-900">📖 NCERT Class 12 Physics Ch 2: Electrostatic Potential & Capacitance</h3>
+                <button onclick="lab.closeGuideModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold cursor-pointer">✕ Close</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-slate-700">
+                <div class="p-3 rounded-xl bg-sky-50 border border-sky-200"><b>1–2. Potential & Work:</b> $V(r) = \frac{Q}{4\pi\varepsilon_0 r}$; conservative field makes $W_{RP} = q(V_P - V_R)$ path-independent; $1\text{ eV} = 1.6\times 10^{-19}\text{ J}$.</div>
+                <div class="p-3 rounded-xl bg-amber-50 border border-amber-200"><b>3–4. Dipole & Conductors:</b> $V = \frac{p\cos\theta}{4\pi\varepsilon_0 r^2}$, $U = -\mathbf{p}\cdot\mathbf{E}$. Inside conductors/cavities $E = 0$, constant $V$, surface $E = \sigma/\varepsilon_0$.</div>
+                <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200"><b>5–6. Dielectrics & Capacitor:</b> $\mathbf{P} = \varepsilon_0 \chi_e \mathbf{E}$ reduces internal field to $E_0/K$; $C = \frac{K\varepsilon_0 A}{d}$; partial slab $t$ gives $C = \frac{\varepsilon_0 A}{d - t + t/K}$.</div>
+                <div class="p-3 rounded-xl bg-rose-50 border border-rose-200"><b>7–8. Networks & Energy:</b> Series $1/C = \sum 1/C_i$ (same $Q$), Parallel $C = \sum C_i$ (same $V$). $U = \frac{1}{2}CV^2$, $u = \frac{1}{2}\varepsilon_0 E^2$; charge-sharing drops total energy via heat/EM sparks.</div>
+            </div>
+        </div>
+    </div>
+
+    </div>
+        </div>
+    </div>
+
+    <script>
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const K_ELEC = 9e9, EPS0 = 8.854e-12;
+    function svgEl(t, a = {}, txt = null) {
+        const e = document.createElementNS(SVG_NS, t);
+        for (const [k, v] of Object.entries(a)) e.setAttribute(k, v);
+        if (txt !== null) e.textContent = txt;
+        return e;
+    }
+
+class Ch2PhysicsLab {
+        constructor() {
+            this.topic = 'equipotential';
+            this.playing = true;
+            this.soundOn = true;
+            this.time = 0;
+            this.audioCtx = null;
+            this.state = {
+                equipotential: { mode: 2, q1nC: 30, q2nC: -20, probeCm: 9, showNormalArrows: true, showContours: true },
+                workenergy: { mode: 1, pathType: 2, qTest_nC: 2, sideCm: 10, showComponents: true, showGrid: true },
+                dipole: { rCm: 25, thetaDeg: 60, fieldMV: 1.0, torqueMode: false, showCones: true, showExact: true },
+                conductor: { mode: 1, sigmaUc: 4.0, extField: 60, rProbeCm: 15, showCavity: true, showFieldLines: true },
+                dielectric: { isPolar: 1, extE: 75, kVal: 5.0, tempK: 300, showBoundCharge: true, showDipoleVec: true },
+                capacitor: { areaM2: 6, sepMm: 3, kDielectric: 6, slabFrac: 0.75, batteryConn: false, showFringing: true },
+                network: { topo: 3, cValUf: 10, volts: 500, c4Uf: 10, showCharges: true, showLoopV: true },
+                storage: { capPf: 900, volts: 100, shareSwitch: true, cap2Pf: 900, showDensity: true, showSpark: true }
+            };
+
+            this.meta = {
+                equipotential: {
+                    badge: 'SEC 2.3 & 2.6 • FIG. 2.4, 2.7, 2.9–2.12',
+                    q: 'Why can electric field lines never cross an equipotential surface at a slant?',
+                    p: 'Typical: q₁ = +30 nC, q₂ = −20 nC (15 cm apart), ε₀ = 8.854×10⁻¹² F/m • 1/r potential vs 1/r² field'
+                },
+                workenergy: {
+                    badge: 'SEC 2.1, 2.7–2.8 • FIG. 2.2, 2.13–2.15',
+                    q: 'Take a straight radial path or a winding detour — why does electrostatic work stay identical?',
+                    p: 'Path-independent conservative force ΔU = W_RP • Example 2.4 square ABCD + eV conversion'
+                },
+                dipole: {
+                    badge: 'SEC 2.4 & 2.8.3 • FIG. 2.5, 2.16 • EX. 2.6',
+                    q: 'Near a dipole’s equator both charges are close — yet why does V vanish identically to zero?',
+                    p: 'Dipole separation 2a ≪ r • V(r,θ) = p cosθ / (4πε₀ r²) • Aligning torque τ = p × E'
+                },
+                conductor: {
+                    badge: 'SEC 2.9 • FIG. 2.17–2.19 • EX. 2.7',
+                    q: 'Lightning strikes outside — why do instruments inside a hollow metal cage feel zero field?',
+                    p: 'Inside conductor/cavity E = 0, V = constant • Surface E = (σ/ε₀) n̂ • Shielding & Example 2.7'
+                },
+                dielectric: {
+                    badge: 'SEC 2.10 • FIG. 2.20–2.23',
+                    q: 'A conductor cancels an external field completely inside. Why does a dielectric only weaken it by K?',
+                    p: 'Bound surface charge densities ±σ_p • P = ε₀ χ_e E • Polar (HCl, H₂O) vs Non-Polar (H₂, CO₂)'
+                },
+                capacitor: {
+                    badge: 'SEC 2.11–2.13 • FIG. 2.25 • EX. 2.8, EXER. 2.8–2.9',
+                    q: 'Slide a mica slab into a capacitor: does plate voltage drop, or does extra charge rush in?',
+                    p: 'Air breakdown 3×10⁶ V/m • Full slab (K C₀) vs partial slab (t = ¾ d) • Battery ON vs OFF'
+                },
+                network: {
+                    badge: 'SEC 2.14 • FIG. 2.26–2.29 • EX. 2.9',
+                    q: 'Why does connecting identical capacitors in series yield LESS capacitance than a single one?',
+                    p: 'Series: same ±Q, V = ΣV_i • Parallel: same V, Q = ΣQ_i • Mixed bridge Example 2.9 (10 μF, 500 V)'
+                },
+                storage: {
+                    badge: 'SEC 2.15 • FIG. 2.30–2.31 • EX. 2.10, EXER. 2.11',
+                    q: 'Connect a charged capacitor to an identical empty one: charge is conserved, so where did HALF the energy go?',
+                    p: 'U = ½CV² = ½QV = Q²/2C • Field density u = ½ε₀E² • Transient current heat & EM radiation'
+                }
+            };
+
+            this.svg = document.getElementById('sim-svg');
+            this.miniSvg = document.getElementById('mini-svg');
+            this.selectTopic('equipotential');
+            this.lastTs = performance.now();
+            requestAnimationFrame((ts) => this.loop(ts));
+        }
+
+        playTone(freq = 540, dur = 0.07) {
+            if (!this.soundOn) return;
+            try {
+                if (!this.audioCtx) this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (this.audioCtx.state === 'suspended') this.audioCtx.resume();
+                const osc = this.audioCtx.createOscillator(), g = this.audioCtx.createGain();
+                osc.frequency.setValueAtTime(freq, this.audioCtx.currentTime);
+                g.gain.setValueAtTime(0.03, this.audioCtx.currentTime);
+                g.gain.exponentialRampToValueAtTime(0.001, this.audioCtx.currentTime + dur);
+                osc.connect(g); g.connect(this.audioCtx.destination);
+                osc.start(); osc.stop(this.audioCtx.currentTime + dur);
+            } catch (e) {}
+        }
+
+        toggleSound() {
+            this.soundOn = !this.soundOn;
+            document.getElementById('sound-icon').textContent = this.soundOn ? '🔊' : '🔇';
+            document.getElementById('sound-label').textContent = this.soundOn ? 'Sound' : 'Muted';
+        }
+
+        openGuideModal() {
+            const m = document.getElementById('guide-modal');
+            m.classList.remove('hidden');
+            if (window.renderMathInElement) renderMathInElement(m, { delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}] });
+        }
+        closeGuideModal() { document.getElementById('guide-modal').classList.add('hidden'); }
+
+        setMobileTab(tab) {
+            ['left-panel','center-panel','right-panel'].forEach(id => document.getElementById(id).classList.add('hidden'));
+            ['tab-btn-sim','tab-btn-ctrl','tab-btn-data'].forEach(id => {
+                const b = document.getElementById(id);
+                b.classList.remove('bg-white','text-sky-700','shadow-sm'); b.classList.add('text-slate-600');
+            });
+            if (tab === 'sim') { document.getElementById('center-panel').classList.remove('hidden'); document.getElementById('tab-btn-sim').classList.add('bg-white','text-sky-700','shadow-sm'); }
+            if (tab === 'ctrl') { const el = document.getElementById('left-panel'); el.classList.remove('hidden'); el.classList.add('flex'); document.getElementById('tab-btn-ctrl').classList.add('bg-white','text-sky-700','shadow-sm'); }
+            if (tab === 'data') { const el = document.getElementById('right-panel'); el.classList.remove('hidden'); el.classList.add('flex'); document.getElementById('tab-btn-data').classList.add('bg-white','text-sky-700','shadow-sm'); }
+        }
+
+        triggerAction() {
+            if (this.topic === 'capacitor') { this.state.capacitor.batteryConn = !this.state.capacitor.batteryConn; this.buildControls(); }
+            else if (this.topic === 'storage') { this.state.storage.shareSwitch = !this.state.storage.shareSwitch; this.buildControls(); }
+            else if (this.topic === 'dipole') { this.state.dipole.torqueMode = !this.state.dipole.torqueMode; this.buildControls(); }
+            else { this.playing = !this.playing; }
+            this.playTone(620, 0.06);
+            this.updateAll();
+        }
+
+        selectTopic(t) {
+            this.topic = t;
+            document.querySelectorAll('.topic-pill').forEach(b => b.classList.remove('active'));
+            document.getElementById('topic-' + t).classList.add('active');
+            document.getElementById('topic-badge').textContent = this.meta[t].badge;
+            document.getElementById('editorial-question').textContent = this.meta[t].q;
+            document.getElementById('editorial-params').textContent = this.meta[t].p;
+
+            const lbl = document.getElementById('btn-hit-label');
+            lbl.textContent = t === 'capacitor' ? 'TOGGLE BATTERY SWITCH' : t === 'storage' ? 'TOGGLE SHARE SWITCH' : t === 'dipole' ? 'TOGGLE TORQUE RIG' : (this.playing ? 'PAUSE SIM' : 'RESUME SIM');
+            this.buildControls();
+            this.buildPresets();
+            this.updateAll();
+        }
+
+        reset() {
+            this.time = 0;
+            this.state.equipotential = { mode:2, q1nC:30, q2nC:-20, probeCm:9, showNormalArrows:true, showContours:true };
+            this.state.workenergy = { mode:1, pathType:2, qTest_nC:2, sideCm:10, showComponents:true, showGrid:true };
+            this.state.dipole = { rCm:25, thetaDeg:60, fieldMV:1.0, torqueMode:false, showCones:true, showExact:true };
+            this.state.conductor = { mode:1, sigmaUc:4.0, extField:60, rProbeCm:15, showCavity:true, showFieldLines:true };
+            this.state.dielectric = { isPolar:1, extE:75, kVal:5.0, tempK:300, showBoundCharge:true, showDipoleVec:true };
+            this.state.capacitor = { areaM2:6, sepMm:3, kDielectric:6, slabFrac:0.75, batteryConn:false, showFringing:true };
+            this.state.network = { topo:3, cValUf:10, volts:500, c4Uf:10, showCharges:true, showLoopV:true };
+            this.state.storage = { capPf:900, volts:100, shareSwitch:true, cap2Pf:900, showDensity:true, showSpark:true };
+            this.buildControls();
+            this.updateAll();
+        }
+
+        getControlSpecs() {
+            const s = this.state[this.topic];
+            if (this.topic === 'equipotential') return {
+                sliders: [
+                    { key:'mode', label:'Config (1=Single, 2=Ex2.2 Pair, 3=Uniform, 4=Dipole)', min:1, max:4, step:1, unit:'', cls:'' },
+                    { key:'q1nC', label:'Charge q₁ (nC)', min:5, max:60, step:5, unit:'nC', cls:'slider-rose' },
+                    { key:'q2nC', label:'Charge q₂ (nC)', min:-50, max:40, step:5, unit:'nC', cls:'slider-cyan' },
+                    { key:'probeCm', label:'Probe Position x (cm)', min:-15, max:55, step:1, unit:'cm', cls:'slider-amber' }
+                ],
+                toggles: [{ key:'showNormalArrows', label:'E ⊥ Normals' }, { key:'showContours', label:'Equipotentials' }]
+            };
+            if (this.topic === 'workenergy') return {
+                sliders: [
+                    { key:'mode', label:'Mode (1=Path R→P, 2=Square ABCD Ex2.4)', min:1, max:2, step:1, unit:'', cls:'' },
+                    { key:'pathType', label:'Path (1=Straight, 2=Arc, 3=Detour)', min:1, max:3, step:1, unit:'', cls:'slider-emerald' },
+                    { key:'qTest_nC', label:'Test Charge q (nC)', min:1, max:10, step:1, unit:'nC', cls:'slider-amber' },
+                    { key:'sideCm', label:'Distance / Square Side d', min:5, max:25, step:1, unit:'cm', cls:'slider-cyan' }
+                ],
+                toggles: [{ key:'showComponents', label:'Δr∥ & Δr⊥ Vector' }, { key:'showGrid', label:'Coordinate Grid' }]
+            };
+            if (this.topic === 'dipole') return {
+                sliders: [
+                    { key:'rCm', label:'Observation Radius r', min:10, max:60, step:2, unit:'cm', cls:'' },
+                    { key:'thetaDeg', label:'Angle θ relative to p', min:0, max:180, step:5, unit:'°', cls:'slider-amber' },
+                    { key:'fieldMV', label:'External Field E (MV/m)', min:0.2, max:3.0, step:0.2, unit:'MV/m', cls:'slider-rose' }
+                ],
+                toggles: [{ key:'torqueMode', label:'Uniform E Torque' }, { key:'showCones', label:'Iso-Potential Angle' }]
+            };
+            if (this.topic === 'conductor') return {
+                sliders: [
+                    { key:'mode', label:'Rig (1=Cavity Shield, 2=Shell Eq2.19, 3=Ex2.7 Real)', min:1, max:3, step:1, unit:'', cls:'' },
+                    { key:'sigmaUc', label:'Surface Density σ (μC/m²)', min:1, max:12, step:0.5, unit:'μC/m²', cls:'slider-rose' },
+                    { key:'rProbeCm', label:'Probe Radius r (Shell R=12cm)', min:2, max:24, step:1, unit:'cm', cls:'slider-cyan' }
+                ],
+                toggles: [{ key:'showCavity', label:'Charge-Free Cavity' }, { key:'showFieldLines', label:'Normal Field E' }]
+            };
+            if (this.topic === 'dielectric') return {
+                sliders: [
+                    { key:'isPolar', label:'Molecule (0=Non-Polar O₂/H₂, 1=Polar HCl/H₂O)', min:0, max:1, step:1, unit:'', cls:'' },
+                    { key:'extE', label:'External Field E₀ (kV/m)', min:0, max:120, step:5, unit:'kV/m', cls:'slider-amber' },
+                    { key:'kVal', label:'Dielectric Constant K', min:1.5, max:10, step:0.5, unit:'', cls:'slider-emerald' }
+                ],
+                toggles: [{ key:'showBoundCharge', label:'Bound ±σ_p' }, { key:'showDipoleVec', label:'Dipole Vectors p' }]
+            };
+            if (this.topic === 'capacitor') return {
+                sliders: [
+                    { key:'areaM2', label:'Plate Area A (×10⁻³ m²)', min:2, max:12, step:1, unit:'×10⁻³ m²', cls:'' },
+                    { key:'sepMm', label:'Plate Separation d (mm)', min:1, max:10, step:0.5, unit:'mm', cls:'slider-amber' },
+                    { key:'kDielectric', label:'Dielectric Constant K', min:1, max:10, step:0.5, unit:'', cls:'slider-emerald' },
+                    { key:'slabFrac', label:'Slab Thickness t/d (Ex2.8 = 0.75)', min:0, max:1, step:0.05, unit:'', cls:'slider-rose' }
+                ],
+                toggles: [{ key:'batteryConn', label:'Battery Connected' }, { key:'showFringing', label:'Edge Fringing' }]
+            };
+            if (this.topic === 'network') return {
+                sliders: [
+                    { key:'topo', label:'Network (1=Series, 2=Parallel, 3=Ex2.9 Bridge)', min:1, max:3, step:1, unit:'', cls:'' },
+                    { key:'cValUf', label:'C₁=C₂=C₃ Capacitance (μF)', min:2, max:20, step:1, unit:'μF', cls:'slider-cyan' },
+                    { key:'c4Uf', label:'Branch C₄ Capacitance (μF)', min:2, max:20, step:1, unit:'μF', cls:'slider-emerald' },
+                    { key:'volts', label:'Supply Voltage V', min:50, max:500, step:50, unit:'V', cls:'slider-amber' }
+                ],
+                toggles: [{ key:'showCharges', label:'Plate ±Q_i' }, { key:'showLoopV', label:'Branch V_i' }]
+            };
+            return {
+                sliders: [
+                    { key:'capPf', label:'Primary Capacitor C₁ (pF)', min:200, max:1200, step:100, unit:'pF', cls:'' },
+                    { key:'cap2Pf', label:'Secondary Uncharged C₂ (pF)', min:200, max:1200, step:100, unit:'pF', cls:'slider-emerald' },
+                    { key:'volts', label:'Charging Battery V₀', min:50, max:300, step:25, unit:'V', cls:'slider-amber' }
+                ],
+                toggles: [{ key:'shareSwitch', label:'Close Share Switch' }, { key:'showSpark', label:'Spark Loss ΔU' }]
+            };
+        }
+
+        buildControls() {
+            const spec = this.getControlSpecs(), s = this.state[this.topic];
+            const sc = document.getElementById('sliders-container'); sc.innerHTML = '';
+            spec.sliders.forEach(sl => {
+                const d = document.createElement('div');
+                d.innerHTML = `<div class="flex justify-between text-[10.5px] font-bold text-slate-700 mb-0.5"><span>${sl.label}</span><span id="val-${sl.key}" class="font-mono text-sky-700">${s[sl.key]} ${sl.unit}</span></div><input type="range" min="${sl.min}" max="${sl.max}" step="${sl.step}" value="${s[sl.key]}" class="${sl.cls}">`;
+                d.querySelector('input').addEventListener('input', (e) => {
+                    s[sl.key] = parseFloat(e.target.value);
+                    document.getElementById('val-' + sl.key).textContent = `${s[sl.key]} ${sl.unit}`;
+                    this.updateAll();
+                });
+                sc.appendChild(d);
+            });
+            const tc = document.getElementById('toggles-container'); tc.innerHTML = '';
+            spec.toggles.forEach(tg => {
+                const id = 'tgl-' + tg.key, d = document.createElement('div');
+                d.className = 'flex items-center justify-between bg-slate-50 px-2 py-1 rounded-lg border border-slate-200';
+                d.innerHTML = `<span class="text-[10px] font-bold text-slate-700 truncate">${tg.label}</span><div class="relative inline-block w-8 h-4 shrink-0"><input type="checkbox" id="${id}" class="toggle-checkbox sr-only" ${s[tg.key]?'checked':''}><label for="${id}" class="toggle-label block overflow-hidden h-4 rounded-full bg-slate-300 border border-slate-400 cursor-pointer"><span class="toggle-dot block w-3 h-3 mt-0.5 ml-0.5 rounded-full bg-white shadow transition-transform"></span></label></div>`;
+                d.querySelector('input').addEventListener('change', (e) => { s[tg.key] = e.target.checked; this.updateAll(); });
+                tc.appendChild(d);
+            });
+        }
+
+        buildPresets() {
+            const pc = document.getElementById('presets-container'), mqs = document.getElementById('mobile-quick-strip');
+            const map = {
+                equipotential: [
+                    { name:'Ex 2.2 (x=9 cm)', fn:()=>{ Object.assign(this.state.equipotential,{mode:2,q1nC:30,q2nC:-20,probeCm:9}); } },
+                    { name:'Ex 2.2 (x=45 cm)', fn:()=>{ Object.assign(this.state.equipotential,{mode:2,q1nC:30,q2nC:-20,probeCm:45}); } },
+                    { name:'Uniform E Planes', fn:()=>{ this.state.equipotential.mode=3; } },
+                    { name:'Dipole Surfaces', fn:()=>{ this.state.equipotential.mode=4; } }
+                ],
+                workenergy: [
+                    { name:'Straight Path (R→P)', fn:()=>{ Object.assign(this.state.workenergy,{mode:1,pathType:1}); } },
+                    { name:'Winding Detour (Equal!)', fn:()=>{ Object.assign(this.state.workenergy,{mode:1,pathType:3}); } },
+                    { name:'Ex 2.4 Square ABCD', fn:()=>{ Object.assign(this.state.workenergy,{mode:2,sideCm:10}); } },
+                    { name:'High Test Charge (10 nC)', fn:()=>{ this.state.workenergy.qTest_nC=10; } }
+                ],
+                dipole: [
+                    { name:'Axial (θ = 0°)', fn:()=>{ Object.assign(this.state.dipole,{thetaDeg:0,torqueMode:false}); } },
+                    { name:'Equatorial (θ = 90°)', fn:()=>{ Object.assign(this.state.dipole,{thetaDeg:90,torqueMode:false}); } },
+                    { name:'Reverse Axis (180°)', fn:()=>{ Object.assign(this.state.dipole,{thetaDeg:180,torqueMode:false}); } },
+                    { name:'Ex 2.6 Torque (60°)', fn:()=>{ Object.assign(this.state.dipole,{thetaDeg:60,torqueMode:true}); } }
+                ],
+                conductor: [
+                    { name:'Cavity Shielding (E=0)', fn:()=>{ this.state.conductor.mode=1; } },
+                    { name:'Shell Inside (r=6<12cm)', fn:()=>{ Object.assign(this.state.conductor,{mode:2,rProbeCm:6}); } },
+                    { name:'Shell Outside (r=18cm)', fn:()=>{ Object.assign(this.state.conductor,{mode:2,rProbeCm:18}); } },
+                    { name:'Ex 2.7 Real Applications', fn:()=>{ this.state.conductor.mode=3; } }
+                ],
+                dielectric: [
+                    { name:'Non-Polar (E=0)', fn:()=>{ Object.assign(this.state.dielectric,{isPolar:0,extE:0}); } },
+                    { name:'Non-Polar Stretched', fn:()=>{ Object.assign(this.state.dielectric,{isPolar:0,extE:95}); } },
+                    { name:'Polar H₂O Aligned', fn:()=>{ Object.assign(this.state.dielectric,{isPolar:1,extE:100,kVal:8}); } },
+                    { name:'High-K Ceramic (K=10)', fn:()=>{ Object.assign(this.state.dielectric,{kVal:10,extE:80}); } }
+                ],
+                capacitor: [
+                    { name:'Exer 2.8 Air (100V)', fn:()=>{ Object.assign(this.state.capacitor,{areaM2:6,sepMm:3,slabFrac:0,batteryConn:true}); } },
+                    { name:'Ex 2.8 Partial Slab (3/4 d)', fn:()=>{ Object.assign(this.state.capacitor,{kDielectric:6,slabFrac:0.75,batteryConn:false}); } },
+                    { name:'Exer 2.9a Battery ON', fn:()=>{ Object.assign(this.state.capacitor,{kDielectric:6,slabFrac:1.0,batteryConn:true}); } },
+                    { name:'Exer 2.9b Battery OFF', fn:()=>{ Object.assign(this.state.capacitor,{kDielectric:6,slabFrac:1.0,batteryConn:false}); } }
+                ],
+                network: [
+                    { name:'Exer 2.6 Series (3×9pF)', fn:()=>{ Object.assign(this.state.network,{topo:1,cValUf:9,volts:120}); } },
+                    { name:'Exer 2.7 Parallel', fn:()=>{ Object.assign(this.state.network,{topo:2,cValUf:3,volts:100}); } },
+                    { name:'Ex 2.9 Bridge (500V)', fn:()=>{ Object.assign(this.state.network,{topo:3,cValUf:10,c4Uf:10,volts:500}); } },
+                    { name:'Asymmetric C₄ = 20 μF', fn:()=>{ Object.assign(this.state.network,{topo:3,cValUf:10,c4Uf:20,volts:300}); } }
+                ],
+                storage: [
+                    { name:'Ex 2.10 Isolated (900pF)', fn:()=>{ Object.assign(this.state.storage,{capPf:900,cap2Pf:900,volts:100,shareSwitch:false}); } },
+                    { name:'Ex 2.10 Shared (50% Loss)', fn:()=>{ Object.assign(this.state.storage,{capPf:900,cap2Pf:900,volts:100,shareSwitch:true}); } },
+                    { name:'Exer 2.11 (600pF, 200V)', fn:()=>{ Object.assign(this.state.storage,{capPf:600,cap2Pf:600,volts:200,shareSwitch:true}); } },
+                    { name:'Unequal C₂ = 300 pF', fn:()=>{ Object.assign(this.state.storage,{capPf:900,cap2Pf:300,volts:100,shareSwitch:true}); } }
+                ]
+            };
+            const list = map[this.topic]; pc.innerHTML = ''; mqs.innerHTML = '';
+            list.forEach(p => {
+                const b = document.createElement('button');
+                b.className = 'px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-sky-50 border border-slate-200 text-[10px] font-bold text-slate-700 text-left truncate cursor-pointer';
+                b.textContent = p.name;
+                b.onclick = () => { p.fn(); this.buildControls(); this.updateAll(); this.playTone(620,0.05); };
+                pc.appendChild(b);
+                const mb = b.cloneNode(true); mb.className = 'flex-1 px-2 py-1 rounded-lg bg-white border border-slate-300 text-[10px] font-bold truncate'; mb.onclick = b.onclick;
+                mqs.appendChild(mb);
+            });
+        }
+
+        updateAll() {
+            this.updateTelemetryAndMath();
+            this.renderMainSVG();
+            this.renderMiniSVG();
+        }
+
+        updateTelemetryAndMath() {
+            const t = this.topic, s = this.state[t];
+            document.getElementById('tel-time').textContent = `t = ${this.time.toFixed(1)} s`;
+            let c1={}, c2={}, grid=[], eqHtml='', engText='', coachT='', coachP=50, coachM='', ins='', leg='';
+
+            if (t === 'equipotential') {
+                const r1 = Math.max(0.01, Math.abs(s.probeCm) / 100);
+                const r2 = Math.max(0.01, Math.abs(15 - s.probeCm) / 100);
+                const V1 = K_ELEC * (s.q1nC * 1e-9) / r1;
+                const V2 = s.mode === 2 ? K_ELEC * (s.q2nC * 1e-9) / r2 : 0;
+                const Vtot = V1 + V2;
+                const E1 = K_ELEC * Math.abs(s.q1nC * 1e-9) / (r1 * r1);
+                c1 = { l:'Net Potential V(x)', v: Math.round(Vtot), u:'V', s:`at x = ${s.probeCm} cm` };
+                c2 = { l:'E-Field (q₁ term)', v: (E1/1000).toFixed(1), u:'kV/m', s:'1/r² faster than 1/r' };
+                grid = [{k:'V(q₁)',v:`${Math.round(V1)} V`},{k:'V(q₂)',v:`${Math.round(V2)} V`},{k:'Rule',v:'E ⊥ Surface'},{k:'Ex 2.2 Zeros',v:'9 cm & 45 cm'}];
+                eqHtml = `V = k·q₁/r₁ + k·q₂/r₂ = <span class="text-sky-600">${Math.round(V1)} V</span> + <span class="text-rose-600">${Math.round(V2)} V</span> = <span class="text-emerald-700">${Math.round(Vtot)} V</span>`;
+                engText = `potential decays as 1/r while electric field decays steeper as 1/r²; at 9 cm & 45 cm the opposite potentials cancel to zero`;
+                coachT = Math.abs(Vtot) < 80 ? 'Zero-Potential Crossing Found!' : 'Equipotential Gradient Probe';
+                coachP = Math.min(100, Math.round((s.probeCm + 15) / 0.7));
+                coachM = Math.abs(Vtot) < 80 ? 'V = 0 here, yet E ≠ 0 because the two fields point in the SAME direction toward −q₂!' : 'Slide probe to x = 9 cm or 45 cm in Ex 2.2 to find V = 0!';
+                ins = `<p><b>Zero Work Along Surface:</b> Since $V_A = V_B$, moving a charge along an equipotential requires $W = 0$, proving $\\mathbf{E}$ must have zero tangential component ($\\mathbf{E} \\perp$ surface).</p>`;
+                leg = '<span>● +q₁</span><span>● −q₂</span><span>┈ Equipotential</span>';
+            } else if (t === 'workenergy') {
+                const U2 = -K_ELEC * (s.qTest_nC*1e-9) * (s.qTest_nC*1e-9) / (s.sideCm / 100) * (4 - Math.SQRT2);
+                const eV = Math.abs(U2) / 1.6e-19;
+                c1 = { l: s.mode===2?'Square Work (Ex 2.4)':'Path Work W_RP', v: (U2*1e6).toFixed(2), u:'μJ', s:'Identical for all paths!' };
+                c2 = { l:'Energy in MeV', v: (eV/1e6).toFixed(2), u:'MeV', s:'1 eV = 1.6×10⁻¹⁹ J' };
+                grid = [{k:'Path #',v:['Straight','Arc','Winding'][s.pathType-1]},{k:'Center V_E',v:'0 V (W=0)'},{k:'Side d',v:`${s.sideCm} cm`},{k:'Force Type',v:'Conservative'}];
+                eqHtml = s.mode === 2 ? `U = −q²(4 − √2) / (4πε₀d) = <span class="text-emerald-700">${(U2*1e6).toFixed(2)} μJ</span>` : `W_RP = ∫ F_ext·dr = q(V_P − V_R) = <span class="text-sky-600">Path-Independent</span>`;
+                engText = `all work along perpendicular steps Δr⊥ is zero; only radial distance change stores reversible electrostatic potential energy`;
+                coachT = 'Conservative Field Verified'; coachP = s.pathType * 33;
+                coachM = 'Whether straight, arched, or winding, W_RP depends ONLY on endpoints R & P (Fig. 2.2)!';
+                ins = `<p><b>Example 2.4 & eV Unit:</b> Square ABCD ($+q,-q,+q,-q$) has $U = \\frac{-q^2}{4\\pi\\varepsilon_0 d}(4-\\sqrt{2})$ and $V_{\\text{center}}=0$. Particle physics uses $1\\text{ eV} = 1.6\\times 10^{-19}\\text{ J}$.</p>`;
+                leg = '<span>→ Path R→P</span><span>⊥ Zero-work step</span>';
+            } else if (t === 'dipole') {
+                const rad = s.thetaDeg * Math.PI / 180;
+                const pCm = 6e-9 * 0.02; // 6 nC * 2 cm
+                const rM = s.rCm / 100;
+                const Vdip = K_ELEC * pCm * Math.cos(rad) / (rM * rM);
+                const Urot = -6e-6 * s.fieldMV * 1e6 * Math.cos(rad); // Example 2.6 mole scale 6e-6 Cm
+                c1 = { l:'Dipole Potential V', v: Vdip.toFixed(1), u:'V', s: s.thetaDeg===90?'ZERO on Equator!':`θ = ${s.thetaDeg}°` };
+                c2 = { l:'Alignment U(θ)', v: Urot.toFixed(2), u:'J', s:`Ex 2.6 (1 mol @ E=${s.fieldMV} MV/m)` };
+                grid = [{k:'Axial (0°)',v:'Max +V (∝1/r²)'},{k:'Equator (90°)',v:'V = 0 V'},{k:'Torque τ',v:`${(6e-6*s.fieldMV*1e6*Math.sin(rad)).toFixed(2)} N·m`},{k:'Decay Law',v:'V ∝ 1/r² (vs 1/r)'}];
+                eqHtml = s.torqueMode ? `U(θ) = −pE cos(${s.thetaDeg}°) = <span class="text-rose-600">${Urot.toFixed(2)} J</span>` : `V = (p cos ${s.thetaDeg}°) / (4πε₀ r²) = <span class="text-sky-600">${Vdip.toFixed(1)} V</span>`;
+                engText = `dipole potential falls faster as 1/r² and vanishes cleanly along the 90° equatorial plane where r₁ equals r₂`;
+                coachT = s.thetaDeg===90 ? 'Equatorial Zero-Potential Plane!' : `Dipole Angle θ = ${s.thetaDeg}°`;
+                coachP = Math.round((s.thetaDeg / 180) * 100);
+                coachM = s.torqueMode ? 'In Example 2.6, rotating a polarized mole from 0° to 60° changes U from −6 J to −3 J (3 J released as heat)!' : 'At θ = 90°, distances to +q and −q are equal so V = 0!';
+                ins = `<p><b>Dipole Potential & Torque:</b> $V = \\frac{p\\cos\\theta}{4\\pi\\varepsilon_0 r^2}$ ($\\theta=\\pi/2 \\Rightarrow V=0$). In uniform $\\mathbf{E}$, $\\boldsymbol{\\tau} = \\mathbf{p}\\times\\mathbf{E}$ and $U = -\\mathbf{p}\\cdot\\mathbf{E}$.</p>`;
+                leg = '<span>● +q / −q</span><span>↔ 2a separation</span>';
+            } else if (t === 'conductor') {
+                const R = 12; // cm
+                const Q = 1.6e-7; // Ex 2.4
+                const rM = s.rProbeCm / 100;
+                const Ein = s.rProbeCm < R ? 0 : K_ELEC * Q / (rM * rM);
+                const Esurf = (s.sigmaUc * 1e-6) / EPS0;
+                c1 = { l:'Internal Cavity Field', v:'0.00', u:'N/C', s:'100% Electro-shielded' };
+                c2 = { l: s.mode===2?'Shell E(r)':'Surface E = σ/ε₀', v: ((s.mode===2?Ein:Esurf)/1e5).toFixed(2), u:'×10⁵ N/C', s: s.mode===2 && s.rProbeCm<R?'Inside R: E = 0':'Normal outward n̂' };
+                grid = [{k:'Interior E',v:'0 (Always)'},{k:'Interior V',v:'Constant V₀'},{k:'Excess Charge',v:'Outer surface only'},{k:'Ex 2.7 Shield',v:'Bird/Tyres/Chains'}];
+                eqHtml = s.mode === 2 ? `E(${s.rProbeCm} cm) = <span class="text-emerald-700">${s.rProbeCm<R?'0 N/C (Inside Cavity)':'kQ/r² = '+(Ein/1e5).toFixed(2)+'×10⁵ N/C'}</span>` : `E_surface = (σ / ε₀) n̂ = <span class="text-sky-600">${(Esurf/1e5).toFixed(2)} × 10⁵ N/C</span>`;
+                engText = `mobile free electrons redistribute instantly to cancel any internal field, creating a Faraday-shielded zero-field cavity`;
+                coachT = 'Electrostatic Shielding Active (E_in = 0)'; coachP = Math.round((s.rProbeCm/24)*100);
+                coachM = 'Inside any charge-free cavity or conducting shell, E = 0 regardless of external storms — protecting electronics & passengers!';
+                ins = `<p><b>Conductors (Sec 2.9):</b> $E_{\\text{in}}=0$, $V=V_0$ constant, excess charge resides on outer surface with normal $E = \\sigma/\\varepsilon_0$. Aircraft tyres conduct static charge safely (Ex. 2.7).</p>`;
+                leg = '<span>E_in = 0</span><span>E_out ⊥ surface</span>';
+            } else if (t === 'dielectric') {
+                const Eint = s.extE / s.kVal;
+                const sigmaP = EPS0 * (s.extE * 1e3) * (1 - 1 / s.kVal) * 1e6; // uC/m2
+                c1 = { l:'Reduced Internal E', v: Eint.toFixed(1), u:'kV/m', s:`E₀/K (${s.extE}/${s.kVal})` };
+                c2 = { l:'Bound Surface ±σ_p', v: sigmaP.toFixed(2), u:'μC/m²', s:`K = ${s.kVal} (χ_e = ${(s.kVal-1).toFixed(1)})` };
+                grid = [{k:'Molecule Type',v:s.isPolar?'Polar (HCl, H₂O)':'Non-Polar (O₂, CO₂)'},{k:'Bulk Vol Charge',v:'0 (Cancels!)'},{k:'Conductor Limit',v:'K → ∞ (E_in = 0)'},{k:'Susceptibility',v:`χ_e = ${(s.kVal-1).toFixed(1)}`}];
+                eqHtml = `E_net = E₀ − σ_p/ε₀ = E₀ / K = <span class="text-sky-600">${s.extE}</span> / <span class="text-emerald-700">${s.kVal}</span> = <span class="text-rose-600">${Eint.toFixed(1)} kV/m</span>`;
+                engText = `internal molecular dipoles cancel inside the bulk volume while leaving unneutralised surface charges ±σ_p that oppose E₀`;
+                coachT = s.isPolar ? 'Polar Molecules Re-orient with E₀' : 'Non-Polar Molecules Stretch into Dipoles';
+                coachP = Math.round((s.extE / 120) * 100);
+                coachM = 'Unlike conductors (which cancel E completely), dielectrics only bind surface charges ±σ_p and reduce E₀ by factor K!';
+                ins = `<p><b>Dielectrics (Sec 2.10):</b> Polarisation $\\mathbf{P} = \\varepsilon_0\\chi_e\\mathbf{E}$ leaves bound surface charges $\\pm\\sigma_p$ (zero net volume charge inside), cutting internal field to $E_0/K$.</p>`;
+                leg = '<span>−σ_p left face</span><span>+σ_p right face</span>';
+            } else if (t === 'capacitor') {
+                const A = s.areaM2 * 1e-3, d = s.sepMm * 1e-3;
+                const C0 = EPS0 * A / d; // F
+                const f = s.slabFrac, K = s.kDielectric;
+                const C = C0 / ((1 - f) + f / K);
+                const V0 = 100;
+                const Q = s.batteryConn ? C * V0 : C0 * V0;
+                const V = s.batteryConn ? V0 : Q / C;
+                const Eair = V / (d * ((1 - f) + f / K));
+                const breakdown = Eair > 3e6;
+                c1 = { l:'Capacitance C', v: (C*1e12).toFixed(1), u:'pF', s:`Air C₀ = ${(C0*1e12).toFixed(1)} pF` };
+                c2 = { l: s.batteryConn?'Plate Charge Q':'Plate Voltage V', v: s.batteryConn?(Q*1e9).toFixed(2):V.toFixed(1), u: s.batteryConn?'nC':'V', s: s.batteryConn?'V fixed at 100V':'Q fixed' };
+                grid = [{k:'Air Field E₀',v:`${(Eair/1e3).toFixed(1)} kV/m`},{k:'Battery Mode',v:s.batteryConn?'Connected (V const)':'Isolated (Q const)'},{k:'Slab Ratio t/d',v:`${(f*100).toFixed(0)}%`},{k:'Dielectric Limit',v:breakdown?'⚠ BREAKDOWN!':'Safe (<3 MV/m)'}];
+                eqHtml = `C = ε₀A / [d(1 − t/d + t/Kd)] = <span class="text-sky-600">${(C*1e12).toFixed(1)} pF</span> (${(C/C0).toFixed(2)}× C₀)`;
+                engText = s.batteryConn ? `battery keeps V = 100 V constant, pumping extra charge Q up by ${(C/C0).toFixed(2)}× as the dielectric enters` : `plates are isolated so charge Q stays trapped while voltage drops to V₀/${(C/C0).toFixed(2)}`;
+                coachT = breakdown ? '⚠ Exceeds Air Breakdown (3×10⁶ V/m)!' : (s.batteryConn ? 'Battery Connected: V Fixed, Q Rises' : 'Isolated Plates: Q Fixed, V Drops');
+                coachP = Math.round(f * 100);
+                coachM = Math.abs(f - 0.75) < 0.03 ? 'NCERT Example 2.8 exact match: t = 3d/4 gives C = 4K/(K+3) C₀!' : 'Toggle Battery Switch to verify Exercise 2.9a vs 2.9b!';
+                ins = `<p><b>Example 2.8 & Exer 2.9:</b> Partial slab thickness $t$ gives $C = \\frac{\\varepsilon_0 A}{d - t + t/K}$. Battery ON holds $V$ fixed ($Q, U \\times K$); Battery OFF holds $Q$ fixed ($V, U \\div K$).</p>`;
+                leg = '<span>±Q Plates</span><span>Dielectric Slab K</span>';
+            } else if (t === 'network') {
+                const c = s.cValUf, c4 = s.c4Uf, V = s.volts;
+                let Ceq = 0, qMain = 0, qBranch = 0;
+                if (s.topo === 1) { Ceq = c / 3; qMain = Ceq * V; }
+                else if (s.topo === 2) { Ceq = 2*c + c4; qMain = Ceq * V; }
+                else { const Cs = c / 3; Ceq = Cs + c4; qMain = Cs * V; qBranch = c4 * V; }
+                c1 = { l:'Equivalent C_eq', v: Ceq.toFixed(2), u:'μF', s: ['Series (C/3)','Parallel (ΣC)','Ex 2.9 Bridge'][s.topo-1] };
+                c2 = { l: s.topo===3?'Series Q / C₄ Q\'':'Total Charge Q', v: s.topo===3?`${(qMain/1e3).toFixed(2)}/${(qBranch/1e3).toFixed(2)}`:(qMain/1e3).toFixed(2), u:'mC', s:`at ${V} V supply` };
+                grid = [{k:'Series Charge',v:'Same ±Q on each'},{k:'Parallel V',v:'Same V on each'},{k:'Ex 2.9 Check',v:`${Ceq.toFixed(1)} μF @ ${V}V`},{k:'Stored Energy',v:`${(0.5*Ceq*1e-6*V*V).toFixed(2)} J`}];
+                eqHtml = s.topo===1 ? `1/C_eq = 3/C → C_eq = <span class="text-sky-600">${Ceq.toFixed(2)} μF</span>` : s.topo===2 ? `C_eq = C₁ + C₂ + C₄ = <span class="text-emerald-700">${Ceq.toFixed(2)} μF</span>` : `C_eq = (C/3) + C₄ = <span class="text-sky-600">${(c/3).toFixed(2)}</span> + <span class="text-emerald-700">${c4}</span> = <span class="text-rose-600">${Ceq.toFixed(2)} μF</span>`;
+                engText = s.topo===3 ? `C₁, C₂, C₃ share Q = ${(qMain/1e3).toFixed(2)} mC in series, while C₄ directly across ${V} V holds Q' = ${(qBranch/1e3).toFixed(2)} mC` : `series splits voltage with equal charge Q; parallel shares voltage with additive charge`;
+                coachT = s.topo===3 ? 'Example 2.9 Bridge Verified!' : ['Series Combination','Parallel Combination'][s.topo-1];
+                coachP = Math.round((Ceq / 50) * 100);
+                coachM = s.topo===3 && c===10 && c4===10 && V===500 ? 'Exact Example 2.9 values: C_eq = 13.3 μF, Q = 1.67 mC, Q\' = 5.0 mC!' : 'Inspect isolated series islands and Kirchhoff voltage drops across each branch.';
+                ins = `<p><b>Capacitor Networks (Sec 2.14):</b> Series: $Q$ equal, $\\frac{1}{C}=\\sum\\frac{1}{C_i}$. Parallel: $V$ equal, $C=\\sum C_i$. Example 2.9 yields $13.3\\,\\mu\\text{F}$.</p>`;
+                leg = '<span>Series ±Q</span><span>Parallel V</span>';
+            } else {
+                const C1 = s.capPf * 1e-12, C2 = s.cap2Pf * 1e-12, V0 = s.volts;
+                const Q0 = C1 * V0, U0 = 0.5 * C1 * V0 * V0;
+                const Vf = s.shareSwitch ? Q0 / (C1 + C2) : V0;
+                const Uf = s.shareSwitch ? 0.5 * (C1 + C2) * Vf * Vf : U0;
+                const dU = U0 - Uf;
+                c1 = { l:'Stored Energy U', v: (Uf*1e6).toFixed(2), u:'μJ', s: s.shareSwitch?`Initial: ${(U0*1e6).toFixed(2)} μJ`:'Before sharing' };
+                c2 = { l:'Spark / Heat Loss ΔU', v: (dU*1e6).toFixed(2), u:'μJ', s: s.shareSwitch?`${Math.round((dU/U0)*100)}% lost as heat/EM`:`Common V = ${Vf.toFixed(1)} V` };
+                grid = [{k:'Total Charge Q',v:`${(Q0*1e9).toFixed(2)} nC`},{k:'Final Voltage V\'',v:`${Vf.toFixed(1)} V`},{k:'Initial U₀',v:`${(U0*1e6).toFixed(2)} μJ`},{k:'Field Energy',v:'u = ½ ε₀ E²'}];
+                eqHtml = s.shareSwitch ? `ΔU = ½ · [C₁C₂/(C₁+C₂)] · V₀² = <span class="text-rose-600">${(dU*1e6).toFixed(2)} μJ lost</span>` : `U₀ = ½ C₁ V₀² = ½ Q₀ V₀ = <span class="text-sky-600">${(U0*1e6).toFixed(2)} μJ</span>`;
+                engText = s.shareSwitch ? `charge is conserved (Q = ${(Q0*1e9).toFixed(1)} nC), but transient current radiates heat & EM energy dropping total U` : `close the transfer switch to connect C₁ to uncharged C₂ and observe energy dissipation`;
+                coachT = s.shareSwitch ? `${Math.round((dU/U0)*100)}% Energy Dissipated in Transient!` : 'Charged Capacitor Isolated';
+                coachP = s.shareSwitch ? 100 : 40;
+                coachM = s.shareSwitch ? 'Notice Q stays 100% conserved while ΔU radiates away as spark heat & electromagnetic waves (Ex. 2.10)!' : 'Toggle Share Switch to test NCERT Example 2.10 & Exercise 2.11!';
+                ins = `<p><b>Energy Storage (Sec 2.15):</b> $U = \\frac{1}{2}CV^2 = \\frac{1}{2}QV = \\frac{Q^2}{2C}$, field density $u = \\frac{1}{2}\\varepsilon_0 E^2$. Connecting to an identical uncharged capacitor halves energy!</p>`;
+                leg = '<span>Stored U</span><span>Spark Heat ΔU</span>';
+            }
+
+            document.getElementById('card1-label').textContent = c1.l;
+            document.getElementById('card1-val').textContent = c1.v;
+            document.getElementById('card1-unit').textContent = c1.u;
+            document.getElementById('card1-sub').textContent = c1.s;
+            document.getElementById('card2-label').textContent = c2.l;
+            document.getElementById('card2-val').textContent = c2.v;
+            document.getElementById('card2-unit').textContent = c2.u;
+            document.getElementById('card2-sub').textContent = c2.s;
+            document.getElementById('live-grid').innerHTML = grid.map(g => `<div class="bg-slate-50 p-1.5 rounded-lg border border-slate-200"><div class="text-[9px] text-slate-500 font-bold">${g.k}</div><div class="text-[10.5px] font-mono font-bold text-slate-800 truncate">${g.v}</div></div>`).join('');
+            document.getElementById('live-math-main').innerHTML = eqHtml;
+            document.getElementById('live-math-english').textContent = engText;
+            document.getElementById('coach-status-title').textContent = coachT;
+            document.getElementById('coach-progress-bar').style.width = coachP + '%';
+            document.getElementById('coach-advice-text').textContent = coachM;
+            document.getElementById('stage-legend').innerHTML = leg;
+            const insEl = document.getElementById('insight-body');
+            insEl.innerHTML = ins;
+            if (window.renderMathInElement) renderMathInElement(insEl, { delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}] });
+        }
+
+        addDefs(svg) {
+            const defs = svgEl('defs');
+            // Cross-hatch steel cutaway
+            const pat = svgEl('pattern', { id:'svg-hatch-steel', width:'8', height:'8', patternTransform:'rotate(45 0 0)', patternUnits:'userSpaceOnUse' });
+            pat.appendChild(svgEl('line', { x1:0, y1:0, x2:0, y2:8, stroke:'#cbd5e1', 'stroke-width':1.3 }));
+            defs.appendChild(pat);
+            // Machined steel
+            const steel = svgEl('linearGradient', { id:'mat-steel', x1:'0%', y1:'0%', x2:'0%', y2:'100%' });
+            [['0%','#475569'],['25%','#cbd5e1'],['50%','#ffffff'],['75%','#94a3b8'],['100%','#334155']].forEach(([o,c])=>steel.appendChild(svgEl('stop',{offset:o,'stop-color':c})));
+            defs.appendChild(steel);
+            // Polished brass
+            const brass = svgEl('linearGradient', { id:'mat-brass', x1:'0%', y1:'0%', x2:'100%', y2:'100%' });
+            [['0%','#78350f'],['25%','#d97706'],['48%','#fef08a'],['70%','#ca8a04'],['100%','#78350f']].forEach(([o,c])=>brass.appendChild(svgEl('stop',{offset:o,'stop-color':c})));
+            defs.appendChild(brass);
+            // Chrome column
+            const chrome = svgEl('linearGradient', { id:'mat-chrome', x1:'0%', y1:'0%', x2:'100%', y2:'0%' });
+            [['0%','#475569'],['30%','#94a3b8'],['50%','#ffffff'],['75%','#cbd5e1'],['100%','#334155']].forEach(([o,c])=>chrome.appendChild(svgEl('stop',{offset:o,'stop-color':c})));
+            defs.appendChild(chrome);
+            // 3D sphere + and -
+            const sphPos = svgEl('radialGradient', { id:'mat-pos', cx:'35%', cy:'32%' });
+            [['0%','#ffffff'],['30%','#fb7185'],['75%','#e11d48'],['100%','#881337']].forEach(([o,c])=>sphPos.appendChild(svgEl('stop',{offset:o,'stop-color':c})));
+            defs.appendChild(sphPos);
+            const sphNeg = svgEl('radialGradient', { id:'mat-neg', cx:'35%', cy:'32%' });
+            [['0%','#ffffff'],['30%','#38bdf8'],['75%','#0284c7'],['100%','#0c4a6e']].forEach(([o,c])=>sphNeg.appendChild(svgEl('stop',{offset:o,'stop-color':c})));
+            defs.appendChild(sphNeg);
+            // Loupe shadow
+            const flt = svgEl('filter', { id:'svg-shadow', x:'-20%', y:'-20%', width:'140%', height:'140%' });
+            flt.appendChild(svgEl('feDropShadow', { dx:'0', dy:'4', stdDeviation:'5', 'flood-color':'#0f172a', 'flood-opacity':'0.16' }));
+            defs.appendChild(flt);
+            svg.appendChild(defs);
+        }
+
+        drawLeader(svg, x1, y1, x2, y2, text, anchor = 'end') {
+            svg.appendChild(svgEl('circle', { cx:x1, cy:y1, r:2, fill:'#94a3b8' }));
+            svg.appendChild(svgEl('line', { x1, y1, x2, y2, stroke:'#94a3b8', 'stroke-width':0.85 }));
+            svg.appendChild(svgEl('text', { x: x2 + (anchor==='end'?-5:5), y:y2+3, 'text-anchor':anchor, 'font-family':'Georgia, serif', 'font-size':10, fill:'#475569' }, text));
+        }
+
+        drawLoupe(svg, srcX1, srcY1, srcX2, srcY2, cx, cy, r, caption, drawFn) {
+            svg.appendChild(svgEl('line', { x1:srcX1, y1:srcY1, x2:cx-r*0.7, y2:cy-r*0.7, stroke:'#94a3b8', 'stroke-width':1, 'stroke-dasharray':'2,3' }));
+            svg.appendChild(svgEl('line', { x1:srcX2, y1:srcY2, x2:cx-r*0.7, y2:cy+r*0.7, stroke:'#94a3b8', 'stroke-width':1, 'stroke-dasharray':'2,3' }));
+            const g = svgEl('g', { transform:`translate(${cx},${cy})` });
+            g.appendChild(svgEl('circle', { cx:0, cy:0, r, fill:'#ffffff', stroke:'#1e293b', 'stroke-width':1.8, filter:'url(#svg-shadow)' }));
+            drawFn(g);
+            g.appendChild(svgEl('text', { x:0, y:r+16, 'text-anchor':'middle', 'font-family':'Georgia, serif', 'font-style':'italic', 'font-size':10.5, fill:'#475569' }, caption));
+            svg.appendChild(g);
+        }
+
+        renderMainSVG() {
+            const svg = this.svg; svg.innerHTML = '';
+            this.addDefs(svg);
+            svg.appendChild(svgEl('rect', { width:900, height:480, fill:'#ffffff' }));
+
+            if (this.topic === 'equipotential') this.drawEquipotential(svg);
+            else if (this.topic === 'workenergy') this.drawWorkEnergy(svg);
+            else if (this.topic === 'dipole') this.drawDipole(svg);
+            else if (this.topic === 'conductor') this.drawConductor(svg);
+            else if (this.topic === 'dielectric') this.drawDielectric(svg);
+            else if (this.topic === 'capacitor') this.drawCapacitor(svg);
+            else if (this.topic === 'network') this.drawNetwork(svg);
+            else this.drawStorage(svg);
+        }
+
+        drawEquipotential(svg) {
+            const s = this.state.equipotential;
+            // Optical bench rail with cross-hatched base
+            svg.appendChild(svgEl('rect', { x:45, y:365, width:610, height:32, fill:'url(#svg-hatch-steel)', stroke:'#1e293b', 'stroke-width':1.4 }));
+            svg.appendChild(svgEl('rect', { x:45, y:355, width:610, height:10, fill:'url(#mat-steel)', stroke:'#1e293b', 'stroke-width':1.2 }));
+            // Bench cm ruler ticks (-15 to +55 cm)
+            const xOf = (cm) => 170 + cm * 8.2;
+            for (let cm = -10; cm <= 55; cm += 5) {
+                const tx = xOf(cm);
+                svg.appendChild(svgEl('line', { x1:tx, y1:355, x2:tx, y2:364, stroke:'#0f172a', 'stroke-width': cm%15===0?1.6:0.8 }));
+                if (cm % 15 === 0) svg.appendChild(svgEl('text', { x:tx, y:383, 'text-anchor':'middle', 'font-family':'JetBrains Mono', 'font-size':9.5, fill:'#334155' }, `${cm}cm`));
+            }
+
+            const q1x = xOf(0), q2x = xOf(15), cy = 205;
+            const waveP = (this.time * 0.65) % 1;
+            if (s.mode === 3) {
+                for (let px = 140; px <= 540; px += 80) {
+                    svg.appendChild(svgEl('polygon', { points:`${px},115 ${px+28},90 ${px+28},315 ${px},340`, fill:'rgba(186,230,253,0.35)', stroke:'#0284c7', 'stroke-width':1.5 }));
+                }
+                for (let py = 145; py <= 275; py += 45) {
+                    svg.appendChild(svgEl('line', { x1:85, y1:py, x2:590, y2:py, stroke:'#e11d48', 'stroke-width':1.6, 'stroke-dasharray':'6,3' }));
+                    svg.appendChild(svgEl('circle', { cx: 85 + waveP * 505, cy:py, r:3.5, fill:'#e11d48' }));
+                }
+                this.drawLeader(svg, 380, 115, 380, 62, 'equipotential planes ⊥ E', 'start');
+            } else {
+                if (s.showContours) {
+                    [45, 85, 130].forEach(r => svg.appendChild(svgEl('circle', { cx:q1x, cy, r, fill:'none', stroke:'#0284c7', 'stroke-width':1.4, 'stroke-dasharray':'4,3' })));
+                    svg.appendChild(svgEl('circle', { cx:q1x, cy, r: 22 + waveP * 112, fill:'none', stroke:'#38bdf8', 'stroke-width':1.6, opacity: 1 - waveP }));
+                    if (s.mode !== 1) [38, 72].forEach(r => svg.appendChild(svgEl('circle', { cx:q2x, cy, r, fill:'none', stroke:'#e11d48', 'stroke-width':1.4, 'stroke-dasharray':'4,3' })));
+                }
+                if (s.showNormalArrows) {
+                    for (let k = 0; k < 8; k++) {
+                        const a = (k * Math.PI) / 4;
+                        svg.appendChild(svgEl('line', { x1:q1x+22*Math.cos(a), y1:cy+22*Math.sin(a), x2:q1x+72*Math.cos(a), y2:cy+72*Math.sin(a), stroke:'#94a3b8', 'stroke-width':1.1 }));
+                        const dr = 24 + waveP * 48;
+                        svg.appendChild(svgEl('circle', { cx:q1x+dr*Math.cos(a), cy:cy+dr*Math.sin(a), r:2.2, fill:'#0284c7', opacity: 1 - waveP * 0.7 }));
+                    }
+                }
+                svg.appendChild(svgEl('circle', { cx:q1x, cy, r:17, fill:'url(#mat-pos)', stroke:'#1e293b', 'stroke-width':1.4 }));
+                svg.appendChild(svgEl('text', { x:q1x, y:cy+4, 'text-anchor':'middle', fill:'#fff', 'font-size':11, 'font-weight':'800' }, '+q₁'));
+                this.drawLeader(svg, q1x, cy-17, q1x-35, 85, `source +${s.q1nC} nC at 0 cm`, 'end');
+
+                if (s.mode !== 1) {
+                    svg.appendChild(svgEl('circle', { cx:q2x, cy, r:14, fill: s.q2nC<0?'url(#mat-neg)':'url(#mat-pos)', stroke:'#1e293b', 'stroke-width':1.4 }));
+                    svg.appendChild(svgEl('text', { x:q2x, y:cy+4, 'text-anchor':'middle', fill:'#fff', 'font-size':10, 'font-weight':'800' }, s.q2nC<0?'−q₂':'+q₂'));
+                    this.drawLeader(svg, q2x, cy-14, q2x+35, 85, `second charge at 15 cm`, 'start');
+                }
+            }
+
+            // Sliding brass probe along optical bench with smooth corona
+            const px = xOf(s.probeCm);
+            svg.appendChild(svgEl('rect', { x:px-6, y:cy+10, width:12, height:145, fill:'url(#mat-brass)', stroke:'#78350f', 'stroke-width':1.2 }));
+            svg.appendChild(svgEl('circle', { cx:px, cy, r:10 + 3*Math.sin(this.time*4), fill:'rgba(253,224,71,0.3)' }));
+            svg.appendChild(svgEl('circle', { cx:px, cy, r:7, fill:'#fde047', stroke:'#1e293b', 'stroke-width':1.4 }));
+            this.drawLeader(svg, px, cy+35, px+28, 305, `sliding probe (${s.probeCm} cm)`, 'start');
+
+            // Pillar 4: Circular Detail Magnifier Loupe (Fig 2.12 E = -dV/dl)
+            this.drawLoupe(svg, q1x+42, cy-42, q1x+82, cy-22, 765, 210, 70, 'E = −δV / δl (normal to surface)', (g) => {
+                g.appendChild(svgEl('path', { d:'M -48 -28 Q 0 -42 48 -28', fill:'none', stroke:'#0284c7', 'stroke-width':2.2 }));
+                g.appendChild(svgEl('path', { d:'M -48 22 Q 0 8 48 22', fill:'none', stroke:'#0284c7', 'stroke-width':2.2 }));
+                g.appendChild(svgEl('line', { x1:0, y1:14, x2:0, y2:-28, stroke:'#e11d48', 'stroke-width':2.2 }));
+                g.appendChild(svgEl('polygon', { points:'0,-34 -4,-24 4,-24', fill:'#e11d48' }));
+                g.appendChild(svgEl('circle', { cx:0, cy: 14 - waveP * 40, r:3.2, fill:'#fde047', stroke:'#e11d48' }));
+                g.appendChild(svgEl('text', { x:10, y:-18, 'font-family':'Georgia, serif', 'font-size':10, fill:'#e11d48', 'font-weight':'700' }, 'E ⊥'));
+                g.appendChild(svgEl('text', { x:22, y:4, 'font-family':'JetBrains Mono', 'font-size':9, fill:'#475569' }, 'δl'));
+            });
+        }
+
+        drawWorkEnergy(svg) {
+            const s = this.state.workenergy;
+            if (s.mode === 2) {
+                const cx = 310, cy = 240, d = 170;
+                const pts = [[cx-d/2,cy-d/2,'+q (A)','mat-pos'],[cx+d/2,cy-d/2,'−q (B)','mat-neg'],[cx+d/2,cy+d/2,'+q (C)','mat-pos'],[cx-d/2,cy+d/2,'−q (D)','mat-neg']];
+                svg.appendChild(svgEl('rect', { x:cx-d/2, y:cy-d/2, width:d, height:d, fill:'rgba(241,245,249,0.7)', stroke:'#1e293b', 'stroke-width':1.5, 'stroke-dasharray':'5,4' }));
+                svg.appendChild(svgEl('line', { x1:cx-d/2, y1:cy-d/2, x2:cx+d/2, y2:cy+d/2, stroke:'#cbd5e1', 'stroke-width':1.1 }));
+                svg.appendChild(svgEl('line', { x1:cx+d/2, y1:cy-d/2, x2:cx-d/2, y2:cy+d/2, stroke:'#cbd5e1', 'stroke-width':1.1 }));
+                const pu = (this.time * 0.45) % 1;
+                pts.forEach(([x,y,lbl,mat]) => {
+                    svg.appendChild(svgEl('circle', { cx:x, cy:y, r:16, fill:`url(#${mat})`, stroke:'#1e293b', 'stroke-width':1.4 }));
+                    svg.appendChild(svgEl('text', { x, y:y+4, 'text-anchor':'middle', fill:'#fff', 'font-size':10, 'font-weight':'800' }, lbl.split(' ')[0]));
+                    svg.appendChild(svgEl('circle', { cx: x + (cx - x)*pu, cy: y + (cy - y)*pu, r:2.5, fill:'#94a3b8', opacity: 0.7*(1-pu) }));
+                });
+                svg.appendChild(svgEl('circle', { cx, cy, r:10 + 2*Math.sin(this.time*4), fill:'rgba(253,224,71,0.35)' }));
+                svg.appendChild(svgEl('circle', { cx, cy, r:10, fill:'url(#mat-brass)', stroke:'#1e293b', 'stroke-width':1.4 }));
+                this.drawLeader(svg, cx-d/2, cy-d/2, cx-d/2-25, cy-d/2-20, 'corner A (+q)', 'end');
+                this.drawLeader(svg, cx, cy, cx+45, cy-40, 'q₀ at E (V_E = 0, extra W = 0)', 'start');
+            } else {
+                svg.appendChild(svgEl('circle', { cx:145, cy:245, r:20, fill:'url(#mat-pos)', stroke:'#1e293b', 'stroke-width':1.5 }));
+                svg.appendChild(svgEl('text', { x:145, y:249, 'text-anchor':'middle', fill:'#fff', 'font-size':12, 'font-weight':'800' }, '+Q'));
+                this.drawLeader(svg, 145, 225, 130, 170, 'fixed source charge', 'end');
+                const Rx = 560, Ry = 155, Px = 285, Py = 275;
+                const pathDs = [`M ${Rx} ${Ry} L ${Px} ${Py}`, `M ${Rx} ${Ry} Q 420 95 ${Px} ${Py}`, `M ${Rx} ${Ry} C 520 350 380 80 ${Px} ${Py}`];
+                pathDs.forEach((pd, i) => svg.appendChild(svgEl('path', { d:pd, fill:'none', stroke: (i+1)===s.pathType?'#0284c7':'#cbd5e1', 'stroke-width': (i+1)===s.pathType?3:1.4, 'stroke-dasharray': (i+1)===s.pathType?'none':'4,4' })));
+                const u = (this.time * 0.35) % 1;
+                const bx = Rx + (Px - Rx) * u, by = Ry + (Py - Ry) * u - (s.pathType===2?Math.sin(u*Math.PI)*75:(s.pathType===3?Math.sin(u*Math.PI*2)*90:0));
+                svg.appendChild(svgEl('circle', { cx:bx, cy:by, r:13, fill:'rgba(217,119,6,0.22)' }));
+                svg.appendChild(svgEl('circle', { cx:bx, cy:by, r:9, fill:'url(#mat-brass)', stroke:'#1e293b', 'stroke-width':1.4 }));
+                this.drawLeader(svg, Rx, Ry, Rx+30, Ry-28, 'start R', 'start');
+                this.drawLeader(svg, Px, Py, Px-25, Py+35, 'destination P', 'end');
+            }
+            this.drawLoupe(svg, 410, 210, 440, 230, 765, 215, 70, 'dr = dr∥ + dr⊥ (Ex. 2.1)', (g) => {
+                g.appendChild(svgEl('line', { x1:-38, y1:25, x2:38, y2:-25, stroke:'#0284c7', 'stroke-width':2.5 }));
+                g.appendChild(svgEl('line', { x1:-38, y1:25, x2:38, y2:25, stroke:'#059669', 'stroke-width':2 }));
+                g.appendChild(svgEl('line', { x1:38, y1:25, x2:38, y2:-25, stroke:'#94a3b8', 'stroke-width':1.8, 'stroke-dasharray':'3,2' }));
+                const lu = (this.time * 0.7) % 1;
+                g.appendChild(svgEl('circle', { cx:-38 + lu*76, cy:25 - lu*50, r:3.5, fill:'#d97706' }));
+                g.appendChild(svgEl('text', { x:0, y:42, 'text-anchor':'middle', 'font-size':9.5, fill:'#059669', 'font-weight':'700' }, 'radial Δr∥ (work)'));
+                g.appendChild(svgEl('text', { x:0, y:-34, 'text-anchor':'middle', 'font-size':9.5, fill:'#64748b' }, 'tangent Δr⊥ → W=0'));
+            });
+        }
+
+        drawDipole(svg) {
+            const s = this.state.dipole;
+            const cx = 310, cy = 240;
+            const dynTheta = s.torqueMode ? (s.thetaDeg * Math.cos(this.time * 2.2) * Math.PI / 180) : (s.thetaDeg * Math.PI / 180);
+            if (s.torqueMode) {
+                svg.appendChild(svgEl('rect', { x:95, y:75, width:430, height:18, fill:'url(#mat-steel)', stroke:'#1e293b', 'stroke-width':1.5 }));
+                svg.appendChild(svgEl('rect', { x:95, y:385, width:430, height:18, fill:'url(#mat-steel)', stroke:'#1e293b', 'stroke-width':1.5 }));
+                const fp = (this.time * 0.7) % 1;
+                for (let x = 140; x <= 480; x += 68) {
+                    svg.appendChild(svgEl('line', { x1:x, y1:100, x2:x, y2:375, stroke:'#bae6fd', 'stroke-width':1.5, 'stroke-dasharray':'5,4' }));
+                    svg.appendChild(svgEl('circle', { cx:x, cy:100+fp*275, r:2.5, fill:'#0284c7', opacity:0.6 }));
+                }
+                const dx = 65 * Math.sin(dynTheta), dy = -65 * Math.cos(dynTheta);
+                svg.appendChild(svgEl('line', { x1:cx-dx, y1:cy-dy, x2:cx+dx, y2:cy+dy, stroke:'url(#mat-brass)', 'stroke-width':7 }));
+                svg.appendChild(svgEl('circle', { cx:cx+dx, cy:cy+dy, r:14, fill:'url(#mat-pos)', stroke:'#1e293b', 'stroke-width':1.4 }));
+                svg.appendChild(svgEl('circle', { cx:cx-dx, cy:cy-dy, r:14, fill:'url(#mat-neg)', stroke:'#1e293b', 'stroke-width':1.4 }));
+                this.drawLeader(svg, cx+dx, cy+dy, cx+dx+35, cy+dy-25, 'oscillating +q in uniform E', 'start');
+            } else {
+                const rad = s.thetaDeg * Math.PI / 180;
+                svg.appendChild(svgEl('rect', { x:cx-5, y:cy-42, width:10, height:84, fill:'url(#mat-chrome)', stroke:'#1e293b' }));
+                svg.appendChild(svgEl('circle', { cx, cy:cy-42, r:14, fill:'url(#mat-pos)', stroke:'#1e293b', 'stroke-width':1.4 }));
+                svg.appendChild(svgEl('circle', { cx, cy:cy+42, r:14, fill:'url(#mat-neg)', stroke:'#1e293b', 'stroke-width':1.4 }));
+                this.drawLeader(svg, cx, cy-42, cx-38, cy-68, 'dipole +q (+a)', 'end');
+                const rPx = 85 + s.rCm * 2.2;
+                const px = cx + rPx * Math.sin(rad), py = cy - rPx * Math.cos(rad);
+                svg.appendChild(svgEl('line', { x1:cx, y1:cy, x2:px, y2:py, stroke:'#0f172a', 'stroke-width':1.8 }));
+                svg.appendChild(svgEl('line', { x1:cx, y1:cy-42, x2:px, y2:py, stroke:'#e11d48', 'stroke-width':1.2, 'stroke-dasharray':'4,3' }));
+                svg.appendChild(svgEl('line', { x1:cx, y1:cy+42, x2:px, y2:py, stroke:'#0284c7', 'stroke-width':1.2, 'stroke-dasharray':'4,3' }));
+                svg.appendChild(svgEl('circle', { cx:px, cy:py, r:12 + 3*Math.sin(this.time*4), fill:'rgba(253,224,71,0.35)' }));
+                svg.appendChild(svgEl('circle', { cx:px, cy:py, r:8, fill:'#fde047', stroke:'#1e293b', 'stroke-width':1.4 }));
+                this.drawLeader(svg, px, py, px+25, py-15, `P(r=${s.rCm}cm, θ=${s.thetaDeg}°)`, 'start');
+            }
+            this.drawLoupe(svg, cx, cy-20, cx+25, cy+20, 765, 220, 68, 'path diff ≈ 2a cosθ', (g) => {
+                g.appendChild(svgEl('line', { x1:-25, y1:35, x2:-25, y2:-35, stroke:'#1e293b', 'stroke-width':3 }));
+                g.appendChild(svgEl('circle', { cx:-25, cy:-35, r:7, fill:'url(#mat-pos)', stroke:'#1e293b' }));
+                g.appendChild(svgEl('circle', { cx:-25, cy:35, r:7, fill:'url(#mat-neg)', stroke:'#1e293b' }));
+                g.appendChild(svgEl('line', { x1:-25, y1:-35, x2:40, y2:-45, stroke:'#e11d48', 'stroke-width':1.4 }));
+                g.appendChild(svgEl('line', { x1:-25, y1:35, x2:40, y2:12, stroke:'#0284c7', 'stroke-width':1.4 }));
+                g.appendChild(svgEl('text', { x:18, y:44, 'text-anchor':'middle', 'font-size':9.5, fill:'#334155', 'font-weight':'700' }, 'r₂ − r₁ = 2a cosθ'));
+            });
+        }
+
+        drawConductor(svg) {
+            const s = this.state.conductor;
+            const shP = (this.time * 0.8) % 1;
+            if (s.mode === 3) {
+                const cards = [
+                    { y:90, t:'Aircraft Special Conductive Tyres', d:'Dissipates landing friction static safely to runway earth (no spark).', c:'#0284c7' },
+                    { y:195, t:'Fuel Tanker Metallic Ground Chain', d:'Conducts static charge to road continuously to prevent fuel ignition.', c:'#d97706' },
+                    { y:300, t:'Bird on High-Voltage Line vs Grounded Person', d:'Bird’s two feet sit at equal potential (ΔV = 0); person to earth creates fatal ΔV!', c:'#059669' }
+                ];
+                cards.forEach((cd, idx) => {
+                    svg.appendChild(svgEl('rect', { x:55, y:cd.y, width:540, height:82, rx:12, fill:'#f8fafc', stroke:cd.c, 'stroke-width':2 }));
+                    svg.appendChild(svgEl('text', { x:75, y:cd.y+30, fill:cd.c, 'font-size':13, 'font-weight':'800' }, cd.t));
+                    svg.appendChild(svgEl('text', { x:75, y:cd.y+54, fill:'#334155', 'font-size':11 }, cd.d));
+                    svg.appendChild(svgEl('circle', { cx: 565, cy:cd.y+25, r: 4 + 2*Math.sin(this.time*4 + idx), fill:cd.c }));
+                });
+            } else if (s.mode === 2) {
+                const cx = 315, cy = 240, Rpx = 110;
+                svg.appendChild(svgEl('circle', { cx, cy, r:Rpx, fill:'url(#svg-hatch-steel)', stroke:'#1e293b', 'stroke-width':2.5 }));
+                svg.appendChild(svgEl('circle', { cx, cy, r:Rpx-16, fill:'#ffffff', stroke:'#1e293b', 'stroke-width':1.4 }));
+                for (let k = 0; k < 12; k++) {
+                    const a = (k * Math.PI) / 6 + this.time * 0.15;
+                    svg.appendChild(svgEl('text', { x:cx+(Rpx+12)*Math.cos(a), y:cy+(Rpx+12)*Math.sin(a)+4, 'text-anchor':'middle', fill:'#e11d48', 'font-size':12, 'font-weight':'800' }, '+'));
+                }
+                const prPx = (s.rProbeCm / 12) * Rpx;
+                svg.appendChild(svgEl('circle', { cx, cy, r:prPx, fill:'none', stroke:'#0284c7', 'stroke-width':1.8, 'stroke-dasharray':'5,4' }));
+                svg.appendChild(svgEl('circle', { cx:cx+prPx, cy, r:7, fill:'url(#mat-brass)', stroke:'#1e293b' }));
+                this.drawLeader(svg, cx+prPx, cy, cx+prPx+25, cy-40, `probe r = ${s.rProbeCm} cm (R=12)`, 'start');
+            } else {
+                // External field lines bending around outer shield
+                for (let fy = 125; fy <= 355; fy += 46) {
+                    svg.appendChild(svgEl('line', { x1:45, y1:fy, x2:135, y2:fy, stroke:'#cbd5e1', 'stroke-width':1.4 }));
+                    svg.appendChild(svgEl('circle', { cx:45 + shP * 85, cy:fy, r:2.8, fill:'#e11d48', opacity:1-shP*0.5 }));
+                }
+                svg.appendChild(svgEl('path', { d:'M 135 235 C 135 120 495 100 505 245 C 510 375 135 375 135 235 Z', fill:'url(#svg-hatch-steel)', stroke:'#1e293b', 'stroke-width':2.2 }));
+                if (s.showCavity) {
+                    svg.appendChild(svgEl('path', { d:'M 235 235 C 235 180 390 175 390 240 C 390 300 235 295 235 235 Z', fill:'#ffffff', stroke:'#1e293b', 'stroke-width':1.8 }));
+                    svg.appendChild(svgEl('text', { x:312, y:242, 'text-anchor':'middle', 'font-size':12.5, 'font-weight':'800', fill:'#059669' }, 'Cavity: E = 0, σ = 0'));
+                }
+                this.drawLeader(svg, 315, 130, 315, 78, 'outer surface holds all ±σ; V = V₀ constant', 'start');
+            }
+            this.drawLoupe(svg, 450, 170, 480, 210, 765, 220, 68, 'Gaussian pillbox (Fig. 2.17)', (g) => {
+                g.appendChild(svgEl('rect', { x:-55, y:0, width:110, height:45, fill:'url(#svg-hatch-steel)' }));
+                g.appendChild(svgEl('line', { x1:-55, y1:0, x2:55, y2:0, stroke:'#1e293b', 'stroke-width':2 }));
+                g.appendChild(svgEl('rect', { x:-18, y:-24, width:36, height:44, fill:'rgba(186,230,253,0.45)', stroke:'#0284c7', 'stroke-width':1.8 }));
+                g.appendChild(svgEl('line', { x1:0, y1:0, x2:0, y2:-44, stroke:'#e11d48', 'stroke-width':2.5 }));
+                g.appendChild(svgEl('circle', { cx:0, cy: -shP*42, r:2.8, fill:'#fde047', stroke:'#e11d48' }));
+                g.appendChild(svgEl('text', { x:8, y:-34, fill:'#e11d48', 'font-size':10, 'font-weight':'800' }, 'E = σ/ε₀'));
+                g.appendChild(svgEl('text', { x:0, y:34, 'text-anchor':'middle', fill:'#475569', 'font-size':9.5 }, 'E_in = 0'));
+            });
+        }
+
+        drawDielectric(svg) {
+            const s = this.state.dielectric;
+            svg.appendChild(svgEl('rect', { x:75, y:85, width:24, height:310, fill:'url(#mat-steel)', stroke:'#1e293b', 'stroke-width':1.5 }));
+            svg.appendChild(svgEl('rect', { x:545, y:85, width:24, height:310, fill:'url(#mat-steel)', stroke:'#1e293b', 'stroke-width':1.5 }));
+            this.drawLeader(svg, 87, 85, 65, 58, 'charged plate (+σ)', 'end');
+            svg.appendChild(svgEl('rect', { x:185, y:105, width:275, height:270, rx:8, fill:'rgba(186,230,253,0.35)', stroke:'#1e293b', 'stroke-width':1.8 }));
+            const align = Math.min(1, s.extE / 90);
+            for (let r = 0; r < 4; r++) {
+                for (let c = 0; c < 4; c++) {
+                    const mx = 225 + c * 65, my = 148 + r * 60;
+                    const ang = (1 - align) * Math.sin(r * 3 + c * 5 + this.time * 2.2) * 1.4 + 0.06 * Math.sin(this.time * 3 + r + c);
+                    const grp = svgEl('g', { transform:`translate(${mx},${my}) rotate(${ang * 57.3})` });
+                    if (s.isPolar || s.extE > 5) {
+                        const stretch = s.isPolar ? 14 : 4 + align * 11;
+                        grp.appendChild(svgEl('rect', { x:-stretch-6, y:-10, width:(stretch+6)*2, height:20, rx:10, fill:'#ffffff', stroke:'#0284c7', 'stroke-width':1.3 }));
+                        grp.appendChild(svgEl('text', { x:-stretch, y:3.5, 'text-anchor':'middle', fill:'#0284c7', 'font-size':10, 'font-weight':'800' }, '−'));
+                        grp.appendChild(svgEl('text', { x:stretch, y:3.5, 'text-anchor':'middle', fill:'#e11d48', 'font-size':10, 'font-weight':'800' }, '+'));
+                    } else {
+                        grp.appendChild(svgEl('circle', { cx:0, cy:0, r:12, fill:'#ffffff', stroke:'#0284c7', 'stroke-width':1.3 }));
+                        grp.appendChild(svgEl('text', { x:0, y:3.5, 'text-anchor':'middle', fill:'#334155', 'font-size':10, 'font-weight':'700' }, '±'));
+                    }
+                    svg.appendChild(grp);
+                }
+            }
+            if (s.showBoundCharge && s.extE > 5) {
+                for (let y = 135; y <= 345; y += 35) {
+                    svg.appendChild(svgEl('text', { x:196, y, fill:'#0284c7', 'font-size':13, 'font-weight':'900' }, '−'));
+                    svg.appendChild(svgEl('text', { x:446, y, fill:'#e11d48', 'font-size':13, 'font-weight':'900' }, '+'));
+                }
+                this.drawLeader(svg, 185, 130, 145, 72, 'bound −σ_p surface layer', 'end');
+                this.drawLeader(svg, 460, 130, 495, 72, 'bound +σ_p surface layer', 'start');
+            }
+            this.drawLoupe(svg, 260, 200, 315, 225, 765, 220, 68, 'bulk cancels → ρ_vol = 0', (g) => {
+                g.appendChild(svgEl('rect', { x:-48, y:-16, width:42, height:32, rx:16, fill:'#e0f2fe', stroke:'#0284c7' }));
+                g.appendChild(svgEl('rect', { x:6, y:-16, width:42, height:32, rx:16, fill:'#e0f2fe', stroke:'#0284c7' }));
+                g.appendChild(svgEl('text', { x:-18, y:4, 'text-anchor':'middle', fill:'#e11d48', 'font-size':13, 'font-weight':'900' }, '+'));
+                g.appendChild(svgEl('text', { x:18, y:4, 'text-anchor':'middle', fill:'#0284c7', 'font-size':13, 'font-weight':'900' }, '−'));
+                g.appendChild(svgEl('text', { x:0, y:36, 'text-anchor':'middle', 'font-size':9.5, fill:'#334155' }, 'adjacent + & − cancel!'));
+            });
+        }
+
+        drawCapacitor(svg) {
+            const s = this.state.capacitor;
+            const dPx = 70 + s.sepMm * 14;
+            const topY = 235 - dPx/2, botY = 235 + dPx/2;
+            const plateW = 240 + s.areaM2 * 14;
+            const x0 = 330 - plateW/2;
+
+            svg.appendChild(svgEl('rect', { x:324, y:45, width:12, height:topY-45, fill:'url(#mat-chrome)', stroke:'#1e293b' }));
+            this.drawLeader(svg, 330, 60, 275, 58, 'micrometer screw shaft', 'end');
+            svg.appendChild(svgEl('rect', { x:x0, y:topY-16, width:plateW, height:16, fill:'url(#mat-steel)', stroke:'#1e293b', 'stroke-width':1.5 }));
+            svg.appendChild(svgEl('rect', { x:x0, y:botY, width:plateW, height:16, fill:'url(#mat-steel)', stroke:'#1e293b', 'stroke-width':1.5 }));
+
+            if (s.slabFrac > 0.02) {
+                const slabH = dPx * s.slabFrac;
+                svg.appendChild(svgEl('rect', { x:x0+8, y:botY - slabH, width:plateW-16, height:slabH, fill:'rgba(254,240,138,0.65)', stroke:'#b45309', 'stroke-width':1.5 }));
+                this.drawLeader(svg, x0+plateW-20, botY - slabH/2, x0+plateW+18, botY - slabH/2, `mica slab t=${(s.slabFrac*s.sepMm).toFixed(1)}mm (K=${s.kDielectric})`, 'start');
+            }
+            const fp = (this.time * 0.7) % 1;
+            for (let x = x0 + 35; x < x0 + plateW - 25; x += 48) {
+                svg.appendChild(svgEl('line', { x1:x, y1:topY+2, x2:x, y2:botY-2, stroke:'#0284c7', 'stroke-width':1.4 }));
+                svg.appendChild(svgEl('circle', { cx:x, cy:topY + fp*(botY-topY), r:2.4, fill:'#0284c7', opacity:0.7 }));
+            }
+            svg.appendChild(svgEl('rect', { x:55, y:195, width:42, height:80, rx:6, fill: s.batteryConn?'#dcfce7':'#f1f5f9', stroke:'#1e293b', 'stroke-width':1.5 }));
+            svg.appendChild(svgEl('text', { x:76, y:239, 'text-anchor':'middle', 'font-size':11, 'font-weight':'800', fill: s.batteryConn?'#047857':'#64748b' }, s.batteryConn?'100V ON':'OPEN'));
+            svg.appendChild(svgEl('line', { x1:76, y1:195, x2:76, y2:topY-8, stroke:'#1e293b', 'stroke-width':1.8 }));
+            svg.appendChild(svgEl('line', { x1:76, y1:topY-8, x2:s.batteryConn?x0:x0-40, y2:topY-8, stroke:'#1e293b', 'stroke-width':1.8 }));
+            if (s.batteryConn) {
+                svg.appendChild(svgEl('circle', { cx: 76 + fp*(x0-76), cy:topY-8, r:3.5, fill:'#f59e0b' }));
+            }
+
+            this.drawLoupe(svg, x0+plateW*0.35, botY-dPx*s.slabFrac, x0+plateW*0.45, botY, 765, 220, 68, 'air gap vs dielectric E', (g) => {
+                g.appendChild(svgEl('rect', { x:-50, y:0, width:100, height:38, fill:'rgba(254,240,138,0.7)', stroke:'#b45309' }));
+                g.appendChild(svgEl('line', { x1:-15, y1:-42, x2:-15, y2:-4, stroke:'#e11d48', 'stroke-width':2.5 }));
+                g.appendChild(svgEl('line', { x1:-15, y1:4, x2:-15, y2:34, stroke:'#0284c7', 'stroke-width':1.5, 'stroke-dasharray':'3,2' }));
+                g.appendChild(svgEl('text', { x:18, y:-18, fill:'#e11d48', 'font-size':10, 'font-weight':'800' }, 'Air: E₀'));
+                g.appendChild(svgEl('text', { x:18, y:22, fill:'#0284c7', 'font-size':10, 'font-weight':'800' }, 'Slab: E₀/K'));
+            });
+        }
+
+        drawNetwork(svg) {
+            const s = this.state.network;
+            const np = (this.time * 0.55) % 1;
+            const drawCap = (x, y, lbl, sub, vert = false) => {
+                if (vert) {
+                    svg.appendChild(svgEl('line', { x1:x-18, y1:y-6, x2:x+18, y2:y-6, stroke:'#1e293b', 'stroke-width':3.5 }));
+                    svg.appendChild(svgEl('line', { x1:x-18, y1:y+6, x2:x+18, y2:y+6, stroke:'#1e293b', 'stroke-width':3.5 }));
+                    svg.appendChild(svgEl('text', { x:x+26, y:y-2, 'font-size':11, 'font-weight':'800', fill:'#0f172a' }, lbl));
+                    svg.appendChild(svgEl('text', { x:x+26, y:y+12, 'font-size':9.5, 'font-family':'JetBrains Mono', fill:'#0284c7' }, sub));
+                } else {
+                    svg.appendChild(svgEl('line', { x1:x-6, y1:y-18, x2:x-6, y2:y+18, stroke:'#1e293b', 'stroke-width':3.5 }));
+                    svg.appendChild(svgEl('line', { x1:x+6, y1:y-18, x2:x+6, y2:y+18, stroke:'#1e293b', 'stroke-width':3.5 }));
+                    svg.appendChild(svgEl('text', { x, y:y-26, 'text-anchor':'middle', 'font-size':11, 'font-weight':'800', fill:'#0f172a' }, lbl));
+                    svg.appendChild(svgEl('text', { x, y:y+33, 'text-anchor':'middle', 'font-size':9.5, 'font-family':'JetBrains Mono', fill:'#0284c7' }, sub));
+                }
+            };
+            if (s.topo === 3) {
+                svg.appendChild(svgEl('rect', { x:155, y:105, width:350, height:235, fill:'none', stroke:'#1e293b', 'stroke-width':2 }));
+                svg.appendChild(svgEl('circle', { cx: 155 + np*350, cy:105, r:4, fill:'#f59e0b' }));
+                svg.appendChild(svgEl('circle', { cx: 155 + np*350, cy:340, r:4, fill:'#10b981' }));
+                svg.appendChild(svgEl('rect', { x:147, y:212, width:16, height:20, fill:'#ffffff' }));
+                svg.appendChild(svgEl('rect', { x:497, y:212, width:16, height:20, fill:'#ffffff' }));
+                svg.appendChild(svgEl('rect', { x:320, y:97, width:20, height:16, fill:'#ffffff' }));
+                svg.appendChild(svgEl('rect', { x:320, y:332, width:20, height:16, fill:'#ffffff' }));
+                const Qs = ((s.cValUf/3)*s.volts/1000).toFixed(2), Q4 = (s.c4Uf*s.volts/1000).toFixed(2);
+                drawCap(155, 222, `C₁=${s.cValUf}μF`, `Q=${Qs}mC`, true);
+                drawCap(330, 105, `C₂=${s.cValUf}μF`, `Q=${Qs}mC`, false);
+                drawCap(505, 222, `C₃=${s.cValUf}μF`, `Q=${Qs}mC`, true);
+                drawCap(330, 340, `C₄=${s.c4Uf}μF`, `Q'=${Q4}mC`, false);
+                this.drawLeader(svg, 505, 105, 540, 72, 'series loop branch (equal Q)', 'start');
+                svg.appendChild(svgEl('text', { x:330, y:415, 'text-anchor':'middle', 'font-size':13, 'font-weight':'800', fill:'#d97706' }, `${s.volts} V DC Supply across A–D`));
+            } else if (s.topo === 1) {
+                svg.appendChild(svgEl('line', { x1:100, y1:230, x2:560, y2:230, stroke:'#1e293b', 'stroke-width':2 }));
+                svg.appendChild(svgEl('circle', { cx: 100 + np*460, cy:230, r:4, fill:'#0284c7' }));
+                [210, 330, 450].forEach((x,i) => {
+                    svg.appendChild(svgEl('rect', { x:x-8, y:220, width:16, height:20, fill:'#fff' }));
+                    drawCap(x, 230, `C${i+1}=${s.cValUf}μF`, `V=${(s.volts/3).toFixed(1)}V`, false);
+                });
+            } else {
+                svg.appendChild(svgEl('rect', { x:180, y:125, width:300, height:210, fill:'none', stroke:'#1e293b', 'stroke-width':2 }));
+                svg.appendChild(svgEl('line', { x1:180, y1:230, x2:480, y2:230, stroke:'#1e293b', 'stroke-width':2 }));
+                [125, 230, 335].forEach((y,i) => {
+                    svg.appendChild(svgEl('circle', { cx: 180 + np*300, cy:y, r:3.5, fill:'#059669' }));
+                    svg.appendChild(svgEl('rect', { x:320, y:y-10, width:20, height:20, fill:'#fff' }));
+                    drawCap(330, y, `C${i+1}=${i===2?s.c4Uf:s.cValUf}μF`, `V=${s.volts}V`, false);
+                });
+            }
+            this.drawLoupe(svg, 215, 222, 270, 222, 765, 220, 68, 'isolated series island (Q_net = 0)', (g) => {
+                g.appendChild(svgEl('line', { x1:-40, y1:0, x2:40, y2:0, stroke:'#1e293b', 'stroke-width':3 }));
+                g.appendChild(svgEl('line', { x1:-40, y1:-22, x2:-40, y2:22, stroke:'#1e293b', 'stroke-width':4 }));
+                g.appendChild(svgEl('line', { x1:40, y1:-22, x2:40, y2:22, stroke:'#1e293b', 'stroke-width':4 }));
+                g.appendChild(svgEl('text', { x:-30, y:-14, fill:'#0284c7', 'font-size':12, 'font-weight':'800' }, '−Q'));
+                g.appendChild(svgEl('text', { x:26, y:-14, fill:'#e11d48', 'font-size':12, 'font-weight':'800' }, '+Q'));
+                g.appendChild(svgEl('text', { x:0, y:32, 'text-anchor':'middle', 'font-size':9.5, fill:'#334155' }, 'charge cannot escape!'));
+            });
+        }
+
+        drawStorage(svg) {
+            const s = this.state.storage;
+            const sp = (this.time * 0.75) % 1;
+            svg.appendChild(svgEl('rect', { x:105, y:150, width:145, height:180, rx:10, fill:'#f8fafc', stroke:'#1e293b', 'stroke-width':1.8 }));
+            svg.appendChild(svgEl('text', { x:177, y:175, 'text-anchor':'middle', 'font-size':12, 'font-weight':'800', fill:'#0f172a' }, `C₁ = ${s.capPf} pF`));
+            svg.appendChild(svgEl('line', { x1:150, y1:200, x2:150, y2:295, stroke:'#0284c7', 'stroke-width':5 }));
+            svg.appendChild(svgEl('line', { x1:205, y1:200, x2:205, y2:295, stroke:'#e11d48', 'stroke-width':5 }));
+            svg.appendChild(svgEl('circle', { cx: 150 + sp*55, cy:245, r:4, fill:'#f59e0b' }));
+
+            svg.appendChild(svgEl('rect', { x:375, y:150, width:145, height:180, rx:10, fill:'#f8fafc', stroke:'#1e293b', 'stroke-width':1.8 }));
+            svg.appendChild(svgEl('text', { x:447, y:175, 'text-anchor':'middle', 'font-size':12, 'font-weight':'800', fill:'#0f172a' }, `C₂ = ${s.cap2Pf} pF`));
+            svg.appendChild(svgEl('line', { x1:420, y1:200, x2:420, y2:295, stroke: s.shareSwitch?'#0284c7':'#94a3b8', 'stroke-width':5 }));
+            svg.appendChild(svgEl('line', { x1:475, y1:200, x2:475, y2:295, stroke: s.shareSwitch?'#e11d48':'#94a3b8', 'stroke-width':5 }));
+
+            // Top Brass Knife Switch
+            svg.appendChild(svgEl('line', { x1:205, y1:135, x2:275, y2:135, stroke:'#1e293b', 'stroke-width':2.5 }));
+            svg.appendChild(svgEl('line', { x1:345, y1:135, x2:420, y2:135, stroke:'#1e293b', 'stroke-width':2.5 }));
+            svg.appendChild(svgEl('line', { x1:275, y1:135, x2: s.shareSwitch?345:325, y2: s.shareSwitch?135:95, stroke:'url(#mat-brass)', 'stroke-width':6, 'stroke-linecap':'round' }));
+            this.drawLeader(svg, 310, 125, 250, 72, 'brass charge-sharing switch', 'end');
+            if (s.shareSwitch) svg.appendChild(svgEl('circle', { cx: 205 + sp*215, cy:135, r:4.5, fill:'#e11d48' }));
+
+            this.drawLoupe(svg, 310, 125, 345, 145, 765, 220, 68, 'transient spark radiates ΔU', (g) => {
+                g.appendChild(svgEl('line', { x1:-50, y1:0, x2:50, y2:0, stroke:'#1e293b', 'stroke-width':3 }));
+                if (s.shareSwitch && s.showSpark) {
+                    const pulse = 1 + 0.18 * Math.sin(this.time * 12);
+                    g.appendChild(svgEl('polygon', { points:`0,${-24*pulse} 7,-7 ${24*pulse},0 7,7 0,${24*pulse} -7,7 ${-24*pulse},0 -7,-7`, fill:'#fde047', stroke:'#e11d48', 'stroke-width':1.5 }));
+                    g.appendChild(svgEl('text', { x:0, y:38, 'text-anchor':'middle', fill:'#e11d48', 'font-size':9.5, 'font-weight':'800' }, 'Heat + EM Spark Loss!'));
+                } else {
+                    g.appendChild(svgEl('text', { x:0, y:26, 'text-anchor':'middle', fill:'#64748b', 'font-size':9.5 }, 'Switch Open (No Transfer)'));
+                }
+            });
+        }
+
+        renderMiniSVG() {
+            const m = this.miniSvg; m.innerHTML = '';
+            m.appendChild(svgEl('rect', { x:2, y:2, width:256, height:131, rx:8, fill:'#f8fafc', stroke:'#e2e8f0' }));
+            // Axes
+            m.appendChild(svgEl('line', { x1:30, y1:112, x2:245, y2:112, stroke:'#64748b', 'stroke-width':1.4 }));
+            m.appendChild(svgEl('line', { x1:30, y1:16, x2:30, y2:112, stroke:'#64748b', 'stroke-width':1.4 }));
+
+            if (this.topic === 'equipotential') {
+                // Fig 2.4: 1/r (blue) vs 1/r^2 (black)
+                let pV = 'M', pE = 'M';
+                for (let i = 1; i <= 20; i++) {
+                    const x = 35 + i * 10;
+                    const r = 0.25 + i * 0.22;
+                    pV += ` ${x},${Math.max(18, 110 - 28 / r)}`;
+                    pE += ` ${x},${Math.max(18, 110 - 14 / (r * r))}`;
+                }
+                m.appendChild(svgEl('path', { d:pV, fill:'none', stroke:'#0284c7', 'stroke-width':2.2 }));
+                m.appendChild(svgEl('path', { d:pE, fill:'none', stroke:'#1e293b', 'stroke-width':1.8, 'stroke-dasharray':'3,2' }));
+                const tx = 35 + Math.min(200, Math.max(10, Math.abs(this.state.equipotential.probeCm) * 3.8));
+                m.appendChild(svgEl('circle', { id:'graph-tracker', cx:tx, cy:62, r:4.5, fill:'#e11d48', stroke:'#fff', 'stroke-width':1.5 }));
+                m.appendChild(svgEl('text', { x:140, y:126, 'text-anchor':'middle', 'font-size':9, fill:'#475569', 'font-weight':'700' }, 'Fig. 2.4: V (1/r) vs E (1/r²)'));
+            } else if (this.topic === 'dipole') {
+                let pd = 'M';
+                for (let deg = 0; deg <= 180; deg += 10) {
+                    const x = 32 + (deg / 180) * 208;
+                    const y = 64 - 40 * Math.cos(deg * Math.PI / 180);
+                    pd += ` ${x},${y}`;
+                }
+                m.appendChild(svgEl('line', { x1:30, y1:64, x2:245, y2:64, stroke:'#cbd5e1', 'stroke-dasharray':'3,3' }));
+                m.appendChild(svgEl('path', { d:pd, fill:'none', stroke:'#0284c7', 'stroke-width':2.4 }));
+                const tx = 32 + (this.state.dipole.thetaDeg / 180) * 208;
+                const ty = 64 - 40 * Math.cos(this.state.dipole.thetaDeg * Math.PI / 180);
+                m.appendChild(svgEl('circle', { id:'graph-tracker', cx:tx, cy:ty, r:4.5, fill:'#e11d48', stroke:'#fff', 'stroke-width':1.5 }));
+                m.appendChild(svgEl('text', { x:140, y:126, 'text-anchor':'middle', 'font-size':9, fill:'#475569', 'font-weight':'700' }, 'V(θ) ∝ cosθ (0 at 90°)'));
+            } else if (this.topic === 'capacitor') {
+                let pc = 'M';
+                const K = this.state.capacitor.kDielectric;
+                for (let f = 0; f <= 1.01; f += 0.05) {
+                    const ratio = 1 / ((1 - f) + f / K);
+                    const x = 32 + f * 205;
+                    const y = 110 - (ratio / Math.max(2, K)) * 88;
+                    pc += ` ${x},${y}`;
+                }
+                m.appendChild(svgEl('path', { d:pc, fill:'none', stroke:'#059669', 'stroke-width':2.4 }));
+                const cf = this.state.capacitor.slabFrac;
+                const cr = 1 / ((1 - cf) + cf / K);
+                m.appendChild(svgEl('circle', { id:'graph-tracker', cx:32+cf*205, cy:110-(cr/Math.max(2,K))*88, r:4.5, fill:'#d97706', stroke:'#fff', 'stroke-width':1.5 }));
+                m.appendChild(svgEl('text', { x:140, y:126, 'text-anchor':'middle', 'font-size':9, fill:'#475569', 'font-weight':'700' }, 'C/C₀ vs Slab Thickness t/d'));
+            } else {
+                // Linear V-Q / E(r) phase graph with animated #graph-tracker dot
+                m.appendChild(svgEl('polygon', { points:'30,112 225,25 225,112', fill:'rgba(2,132,199,0.12)' }));
+                m.appendChild(svgEl('line', { x1:30, y1:112, x2:225, y2:25, stroke:'#0284c7', 'stroke-width':2.4 }));
+                const u = (this.time * 0.35) % 1;
+                m.appendChild(svgEl('circle', { id:'graph-tracker', cx:30 + u*195, cy:112 - u*87, r:4.5, fill:'#e11d48', stroke:'#fff', 'stroke-width':1.5 }));
+                m.appendChild(svgEl('text', { x:140, y:126, 'text-anchor':'middle', 'font-size':9, fill:'#475569', 'font-weight':'700' }, 'Live Phase Tracker (U = ½QV)'));
+            }
+        }
+
+        loop(ts) {
+            const dt = Math.min(0.05, (ts - this.lastTs) / 1000);
+            this.lastTs = ts;
+            if (this.playing) {
+                this.time += dt;
+                this.renderMainSVG();
+                this.renderMiniSVG();
+                if (Math.floor(this.time * 10) !== Math.floor((this.time - dt) * 10)) this.updateTelemetryAndMath();
+            }
+            requestAnimationFrame((t) => this.loop(t));
+        }
+    }
+
+    const lab = window.lab = window.sim = new Ch2PhysicsLab();
+    window.addEventListener('DOMContentLoaded', () => {
+        if (window.renderMathInElement) renderMathInElement(document.body, { delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}] });
+    });
+    </script>
+<script id="vls-audio-voice-engine">
+(function() {
+  const synth = window.speechSynthesis || null;
+  let audioCtx = null;
+  let voiceEnabled = false;
+  let lastTick = 0;
+
+  function getInst() { return window.sim || window.lab || null; }
+
+  function isSoundActive() {
+    const inst = getInst();
+    if (!inst) return true;
+    if (typeof inst.soundEnabled === 'boolean') return inst.soundEnabled;
+    if (typeof inst.soundOn === 'boolean') return inst.soundOn;
+    return true;
+  }
+
+  function ensureCtx() {
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      const inst = getInst();
+      if (inst && !inst.audioCtx && audioCtx) inst.audioCtx = audioCtx;
+      return audioCtx;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function playNote(freq, dur, vol, type, delay) {
+    if (!isSoundActive()) return;
+    const ctx = ensureCtx();
+    if (!ctx) return;
+    const t0 = ctx.currentTime + (delay || 0);
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(Math.max(60, Math.min(2400, freq)), t0);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(vol || 0.08, t0 + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + (dur || 0.09));
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(t0);
+    osc.stop(t0 + (dur || 0.09) + 0.015);
+  }
+
+  function playNoiseBurst(dur, vol) {
+    if (!isSoundActive()) return;
+    const ctx = ensureCtx();
+    if (!ctx) return;
+    const len = Math.max(200, Math.floor(ctx.sampleRate * (dur || 0.06)));
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.35));
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const flt = ctx.createBiquadFilter();
+    flt.type = 'bandpass';
+    flt.frequency.value = 1800;
+    const g = ctx.createGain();
+    g.gain.value = vol || 0.12;
+    src.connect(flt);
+    flt.connect(g);
+    g.connect(ctx.destination);
+    src.start();
+  }
+
+  function updateVoiceBtn(speaking) {
+    const btn = document.getElementById('btn-voice-toggle');
+    const icon = document.getElementById('voice-icon');
+    const lbl = document.getElementById('voice-label');
+    if (!btn) return;
+    if (voiceEnabled) {
+      btn.className = 'px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold rounded-lg transition shadow-xs border border-emerald-400 flex items-center gap-1 cursor-pointer';
+      if (icon) icon.textContent = speaking ? '🔊' : '🎙️';
+      if (lbl) lbl.textContent = speaking ? 'Speaking...' : 'Voice ON';
+    } else {
+      btn.className = 'px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold rounded-lg transition shadow-xs border border-slate-300 flex items-center gap-1 cursor-pointer';
+      if (icon) icon.textContent = '🎙️';
+      if (lbl) lbl.textContent = 'Voice';
+    }
+  }
+
+  function pickVoice() {
+    if (!synth || !synth.getVoices) return null;
+    const vs = synth.getVoices();
+    if (!vs || !vs.length) return null;
+    return vs.find(v => /en-IN/i.test(v.lang)) ||
+           vs.find(v => /en-(GB|US)/i.test(v.lang) && /natural|google|microsoft/i.test(v.name)) ||
+           vs.find(v => /^en/i.test(v.lang)) || vs[0];
+  }
+
+  function speakText(text) {
+    if (!voiceEnabled || !synth || !text) return;
+    try {
+      synth.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      const v = pickVoice();
+      if (v) u.voice = v;
+      u.lang = (v && v.lang) || 'en-US';
+      u.rate = 1.02;
+      u.pitch = 1.0;
+      u.onstart = () => updateVoiceBtn(true);
+      u.onend = () => updateVoiceBtn(false);
+      u.onerror = () => updateVoiceBtn(false);
+      synth.speak(u);
+    } catch (e) {}
+  }
+
+  function buildTopicNarration() {
+    const act = document.querySelector('#topic-bar .topic-pill.active');
+    const title = act ? act.textContent.trim().replace(/^\d+(?:\.\d+)*\s*/, '') : (document.querySelector('h1')?.textContent || 'Simulation');
+    const q = document.getElementById('editorial-question')?.textContent?.trim() || '';
+    const eng = document.getElementById('live-math-english')?.textContent?.trim() || '';
+    const coach = document.getElementById('coach-advice-text')?.textContent?.trim() || '';
+    return [title + '.', q, eng, coach].filter(Boolean).join(' ');
+  }
+
+  window.VLS_AUDIO = {
+    toggleVoice() {
+      voiceEnabled = !voiceEnabled;
+      ensureCtx();
+      if (voiceEnabled) {
+        this.playChime();
+        updateVoiceBtn(false);
+        speakText(buildTopicNarration());
+      } else {
+        if (synth) synth.cancel();
+        playNote(360, 0.08, 0.06, 'sine', 0);
+        updateVoiceBtn(false);
+      }
+    },
+    speak(text) {
+      speakText(text || buildTopicNarration());
+    },
+    playChime() {
+      playNote(523.25, 0.11, 0.07, 'triangle', 0);
+      playNote(659.25, 0.12, 0.07, 'triangle', 0.06);
+      playNote(783.99, 0.16, 0.06, 'sine', 0.12);
+    },
+    playActionFx() {
+      const fn = (location.pathname + document.title).toLowerCase();
+      if (fn.includes('electrostatic') || fn.includes('capacitor') || fn.includes('atom')) {
+        playNoiseBurst(0.055, 0.14);
+        playNote(480, 0.12, 0.07, 'sawtooth', 0.01);
+      } else if (fn.includes('sound')) {
+        const inst = getInst();
+        const hz = (inst && inst.params && (inst.params.freq || inst.params.nu)) || 440;
+        playNote(Math.max(140, Math.min(1400, Number(hz) || 440)), 0.25, 0.09, 'sine', 0);
+      } else {
+        playNote(440, 0.10, 0.08, 'triangle', 0);
+        playNote(587.3, 0.14, 0.07, 'sine', 0.06);
+      }
+    },
+    playSliderTick(ratio) {
+      const now = performance.now();
+      if (now - lastTick < 65) return;
+      lastTick = now;
+      const freq = 300 + (isFinite(ratio) ? ratio : 0.5) * 480;
+      playNote(freq, 0.04, 0.045, 'triangle', 0);
+    }
+  };
+
+  const unlock = () => { ensureCtx(); };
+  window.addEventListener('pointerdown', unlock, { once: true });
+  window.addEventListener('keydown', unlock, { once: true });
+
+  document.addEventListener('input', (e) => {
+    const el = e.target;
+    if (el && el.tagName === 'INPUT' && el.type === 'range') {
+      const min = parseFloat(el.min) || 0, max = parseFloat(el.max) || 100, val = parseFloat(el.value) || 0;
+      const ratio = max > min ? (val - min) / (max - min) : 0.5;
+      if (/freq|nu|pitch/i.test(el.id)) {
+        const now = performance.now();
+        if (now - lastTick >= 90) { lastTick = now; playNote(Math.max(140, Math.min(1400, val)), 0.14, 0.07, 'sine', 0); }
+      } else {
+        window.VLS_AUDIO.playSliderTick(ratio);
+      }
+    }
+  });
+
+  document.addEventListener('change', (e) => {
+    const el = e.target;
+    if (el && el.tagName === 'INPUT' && el.type === 'checkbox') {
+      playNote(el.checked ? 620 : 420, 0.07, 0.06, 'sine', 0);
+    }
+  });
+
+  let attached = false;
+  function hookSimAudio() {
+    const inst = getInst();
+    if (!inst || attached) return false;
+    attached = true;
+
+    if (typeof inst.selectTopic === 'function') {
+      const origSel = inst.selectTopic.bind(inst);
+      inst.selectTopic = function(t) {
+        origSel(t);
+        window.VLS_AUDIO.playChime();
+        if (voiceEnabled) setTimeout(() => speakText(buildTopicNarration()), 60);
+      };
+    }
+    if (typeof inst.applyPreset === 'function') {
+      const origPre = inst.applyPreset.bind(inst);
+      inst.applyPreset = function(k) {
+        origPre(k);
+        playNote(587.3, 0.09, 0.07, 'triangle', 0);
+        if (voiceEnabled) setTimeout(() => speakText(buildTopicNarration()), 60);
+      };
+    }
+    const actBtn = document.getElementById('btn-hit');
+    if (actBtn) actBtn.addEventListener('click', () => window.VLS_AUDIO.playActionFx());
+    return true;
+  }
+
+  window.addEventListener('load', hookSimAudio);
+  const poll = setInterval(() => { if (hookSimAudio()) clearInterval(poll); }, 50);
+})();
+</script>
+</body>
+</html>

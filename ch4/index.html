@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Science Lab | Ch 4: Describing Motion Around Us</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700;800&family=Orbitron:wght@600;700;800&display=swap');
+
+        :root { --bg: #f8fafc; --panel-bg: rgba(255, 255, 255, 0.92); --panel-border: #e2e8f0; --accent: #0284c7; }
+        body { margin: 0; overflow-x: hidden; overflow-y: auto; background-color: var(--bg); color: #1e293b; font-family: 'Inter', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+        .math-font { font-family: 'JetBrains Mono', monospace; }
+        .digital-font { font-family: 'Orbitron', monospace; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .glass-panel { background: var(--panel-bg); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid var(--panel-border); border-radius: 1.25rem; box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.02); }
+        input[type="range"] { -webkit-appearance: none; width: 100%; height: 6px; background: #e2e8f0; border-radius: 4px; outline: none; }
+        input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; background: #ffffff; border-radius: 50%; cursor: pointer; transition: all 0.15s ease; box-shadow: 0 2px 6px rgba(0,0,0,0.15); border: 2.5px solid var(--accent); }
+        input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+        .slider-cyan::-webkit-slider-thumb { border-color: #0284c7; } .slider-cyan::-webkit-slider-runnable-track { background: linear-gradient(90deg, #bae6fd, #0284c7); border-radius: 4px; }
+        .slider-amber::-webkit-slider-thumb { border-color: #d97706; } .slider-amber::-webkit-slider-runnable-track { background: linear-gradient(90deg, #fde68a, #d97706); border-radius: 4px; }
+        .slider-rose::-webkit-slider-thumb { border-color: #e11d48; } .slider-rose::-webkit-slider-runnable-track { background: linear-gradient(90deg, #fecdd3, #e11d48); border-radius: 4px; }
+        .toggle-checkbox:checked { right: 0; border-color: #0284c7; }
+        .toggle-checkbox:checked + .toggle-label { background-color: #0284c7; }
+        html, body { height: 100%; height: 100dvh; overflow: hidden; }
+        #reaction-canvas-container { background-color: #f1f5f9; border-radius: 14px; border: 1px solid #cbd5e1; box-shadow: 0 8px 25px -8px rgba(0, 0, 0, 0.08); position: relative; overflow: hidden; width: 100%; height: 100%; min-height: 170px; }
+        .ambient-bg { background: radial-gradient(circle at 90% 10%, rgba(2, 132, 199, 0.06), transparent 45%), radial-gradient(circle at 10% 90%, rgba(16, 185, 129, 0.05), transparent 45%), #f8fafc; }
+        .custom-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: rgba(241, 245, 249, 0.6); border-radius: 3px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        .btn-lab { transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); display: flex; justify-content: center; align-items: center; gap: 8px; }
+        .btn-lab:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,0.12); }
+        .telemetry-card { background: #ffffff; border: 1px solid #e2e8f0; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02); border-radius: 14px; padding: 12px 16px; }
+        .badge-cyan { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+        .badge-amber { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+        .badge-rose { background: #ffe4e6; color: #be123c; border: 1px solid #fecdd3; }
+        .badge-emerald { background: #d1fae5; color: #047857; border: 1px solid #a7f3d0; }
+        .topic-pill { white-space: nowrap; transition: all 0.15s ease; }
+        .topic-pill.active { background: #0284c7; color: #ffffff; border-color: #0369a1; box-shadow: 0 2px 8px rgba(2, 132, 199, 0.25); }
+            .font-serif-editorial { font-family: Georgia, Charter, 'Times New Roman', serif; }
+    </style>
+</head>
+<body class="h-full flex flex-col p-2 sm:p-3 lg:p-3.5 gap-2 lg:gap-2.5 relative ambient-bg overflow-hidden">
+
+    <header class="glass-panel p-2 sm:p-2.5 px-3 sm:px-4 lg:px-5 flex flex-col gap-2 shrink-0 z-20">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+            <div class="flex items-center gap-2 sm:gap-3 w-full sm:w-auto justify-between sm:justify-start">
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <div class="w-8 h-8 sm:w-9 sm:h-9 lg:w-10 lg:h-10 rounded-xl bg-gradient-to-br from-sky-500 to-blue-700 flex items-center justify-center shadow-sm shrink-0 p-1.5">
+                        <svg viewBox="0 0 48 48" class="w-full h-full text-white" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6 34h30M30 28l6 6-6 6" stroke="white"/>
+                            <circle cx="14" cy="18" r="7" fill="rgba(255,255,255,0.25)" stroke="white"/>
+                            <path d="M24 14h16M24 20h10" stroke="#fde68a"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-xs sm:text-base lg:text-lg font-black text-slate-900 tracking-tight leading-tight flex items-center gap-1.5">
+                            PHYSICS LAB <span class="text-sky-600 font-semibold">• Ch 4: Describing Motion Around Us</span>
+                        </h1>
+                        <p class="text-[9px] sm:text-[10px] text-slate-500 uppercase tracking-widest font-semibold leading-none mt-0.5">
+                            NCERT Grade 9 • Kinematics, Graphs & Uniform Circular Motion (SVG Lab)
+                        </p>
+                    </div>
+                </div>
+                <div class="sm:hidden px-2 py-0.5 rounded-lg text-[10px] font-bold border border-sky-300 bg-sky-50 text-sky-700 flex items-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse"></span> LIVE
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 sm:gap-2 w-full sm:w-auto justify-end">
+                <button onclick="sim.openGuideModal()" class="flex-1 sm:flex-initial px-2.5 sm:px-3 py-1.5 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white text-[11px] sm:text-xs font-black rounded-lg uppercase tracking-wider transition shadow-sm flex items-center justify-center gap-1 cursor-pointer">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    <span>Chapter Guide</span>
+                </button>
+                <button id="btn-voice-toggle" onclick="window.VLS_AUDIO && window.VLS_AUDIO.toggleVoice()" title="Toggle Voice Narration" class="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold rounded-lg transition shadow-xs border border-slate-300 flex items-center gap-1 cursor-pointer"><span id="voice-icon">🎙️</span><span id="voice-label" class="hidden md:inline">Voice</span></button>
+            <button onclick="sim.toggleSound()" class="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold rounded-lg transition shadow-xs border border-slate-300 flex items-center gap-1 cursor-pointer">
+                    <svg id="sound-icon-on" class="w-3.5 h-3.5 text-sky-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                    <svg id="sound-icon-off" class="w-3.5 h-3.5 text-slate-400 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+                    <span id="sound-label" class="hidden md:inline">Sound</span>
+                </button>
+                <div class="hidden sm:flex px-2.5 py-1 rounded-lg text-xs font-bold border border-sky-300 bg-sky-50 text-sky-700 items-center gap-1.5 whitespace-nowrap">
+                    <span class="w-2 h-2 rounded-full bg-sky-500 animate-pulse"></span> <span id="status-text-desktop">READY</span>
+                </div>
+                <button onclick="sim.resetSim()" class="px-2.5 sm:px-3 py-1 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold rounded-lg uppercase tracking-wider transition shadow-xs border border-slate-300 flex items-center gap-1 cursor-pointer">
+                    <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                    <span>Reset</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 overflow-x-auto custom-scrollbar pb-0.5 pt-0.5 border-t border-slate-200/70">
+            <button onclick="sim.selectTopic('disp')" id="topic-disp" class="topic-pill active px-2.5 py-1 rounded-lg text-[10.5px] font-bold border border-slate-200 bg-white text-slate-700 cursor-pointer">4.1.1-4.1.3 Distance, Displacement & Velocity</button>
+            <button onclick="sim.selectTopic('accel')" id="topic-accel" class="topic-pill px-2.5 py-1 rounded-lg text-[10.5px] font-bold border border-slate-200 bg-white text-slate-700 cursor-pointer">4.1.4 Acceleration, Free Fall & Braking</button>
+            <button onclick="sim.selectTopic('xt')" id="topic-xt" class="topic-pill px-2.5 py-1 rounded-lg text-[10.5px] font-bold border border-slate-200 bg-white text-slate-700 cursor-pointer">4.2.2 Position–Time (x-t) Graphs</button>
+            <button onclick="sim.selectTopic('vt')" id="topic-vt" class="topic-pill px-2.5 py-1 rounded-lg text-[10.5px] font-bold border border-slate-200 bg-white text-slate-700 cursor-pointer">4.2.3-4.3 Velocity–Time (v-t) & Equations</button>
+            <button onclick="sim.selectTopic('circular')" id="topic-circular" class="topic-pill px-2.5 py-1 rounded-lg text-[10.5px] font-bold border border-slate-200 bg-white text-slate-700 cursor-pointer">4.4 Uniform Circular Motion & Tangent</button>
+        </div>
+    </header>
+
+    <div class="flex lg:hidden bg-slate-200/90 p-1 rounded-xl text-xs font-bold shrink-0 shadow-inner">
+        <button onclick="sim.switchMobileTab('sim')" id="tab-btn-sim" class="flex-1 py-1.5 rounded-lg transition bg-white text-sky-700 shadow-sm flex items-center justify-center gap-1 cursor-pointer"><span>🏎️ SVG Lab</span></button>
+        <button onclick="sim.switchMobileTab('ctrl')" id="tab-btn-ctrl" class="flex-1 py-1.5 rounded-lg transition text-slate-600 flex items-center justify-center gap-1 cursor-pointer"><span>⚙️ Tune</span></button>
+        <button onclick="sim.switchMobileTab('data')" id="tab-btn-data" class="flex-1 py-1.5 rounded-lg transition text-slate-600 flex items-center justify-center gap-1 cursor-pointer"><span>📊 Telemetry</span></button>
+    </div>
+
+    <main class="flex-1 flex flex-col lg:flex-row gap-2.5 lg:gap-3 z-20 min-h-0 overflow-hidden">
+        <aside id="left-panel" class="glass-panel w-full lg:w-[320px] xl:w-[340px] p-3 lg:p-3.5 flex flex-col gap-2.5 shrink-0 h-full overflow-y-auto custom-scrollbar hidden lg:flex">
+            <div class="flex items-center gap-1.5 border-b border-slate-200 pb-1">
+                <svg class="w-3.5 h-3.5 text-sky-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                <h2 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-800">1. Motion Parameters</h2>
+            </div>
+            <div id="sliders-container" class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 space-y-2.5"></div>
+            <div class="flex items-center gap-1.5 border-b border-slate-200 pb-1 mt-0.5">
+                <svg class="w-3.5 h-3.5 text-sky-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>
+                <h2 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-800">2. Reference & Conditions</h2>
+            </div>
+            <div id="toggles-container" class="grid grid-cols-2 gap-1.5"></div>
+            <div class="flex items-center justify-between border-b border-slate-200 pb-1 mt-0.5">
+                <h2 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-800">3. Motion Coach & Presets</h2>
+                <button onclick="sim.openGuideModal()" class="text-[10px] font-bold text-amber-700 underline cursor-pointer">Guide</button>
+            </div>
+            <div id="coach-card" class="p-2.5 rounded-xl border transition-all duration-300 bg-sky-50/80 border-sky-200">
+                <div class="flex justify-between items-center mb-0.5">
+                    <span id="coach-status-title" class="text-[10px] font-black uppercase tracking-wider text-sky-900 flex items-center gap-1">Analysis</span>
+                    <span id="coach-tag" class="text-[9.5px] font-bold font-mono px-1.5 py-0.5 rounded bg-white border border-sky-200 text-sky-800">Active</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden my-1">
+                    <div id="coach-progress-bar" class="h-full transition-all duration-300 rounded-full bg-sky-500" style="width: 60%;"></div>
+                </div>
+                <p id="coach-advice-text" class="text-[10px] leading-tight font-medium text-slate-700"></p>
+            </div>
+            <div id="presets-container" class="grid grid-cols-2 gap-1.5"></div>
+            <button id="btn-hit" onclick="sim.togglePlay()" class="btn-lab w-full mt-auto py-2.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl font-extrabold uppercase tracking-wider text-xs shadow-sm border border-sky-500 shrink-0 cursor-pointer">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                <span id="btn-hit-label">Play Motion</span>
+            </button>
+        </aside>
+
+        <section id="center-panel" class="flex flex-col gap-1.5 relative h-full min-h-0 flex-1">
+            <!-- Pillar 1: Editorial Serif Question Header -->
+            <div id="vls-editorial-banner" class="bg-white/95 border border-slate-200 rounded-xl px-3 py-1.5 text-center shadow-2xs shrink-0">
+                <h2 id="editorial-question" class="font-serif-editorial text-xs sm:text-sm lg:text-base font-bold text-slate-900 tracking-tight leading-snug">Loading scientific investigation...</h2>
+                <p id="editorial-params" class="font-mono text-[9.5px] text-slate-500 mt-0.5"></p>
+            </div>
+            <div id="reaction-canvas-container" class="flex-1 w-full min-h-0 relative">
+                <div class="absolute top-2.5 sm:top-3 left-2.5 sm:left-3 z-10 bg-white/90 backdrop-blur-md px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg border border-slate-200 shadow-2xs flex items-center gap-1.5 pointer-events-none">
+                    <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+                    <span id="stage-badge-text" class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-700">SVG Kinematics Plane</span>
+                </div>
+                <div id="stage-legend" class="absolute top-2.5 sm:top-3 right-2.5 sm:right-3 z-10 bg-white/90 backdrop-blur-md px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-xl border border-slate-200 shadow-2xs flex flex-col gap-0.5 pointer-events-none text-[8.5px] sm:text-[9px] font-bold uppercase tracking-wider text-slate-600"></div>
+                <svg id="sim-svg" viewBox="0 0 900 540" preserveAspectRatio="xMidYMid meet" class="w-full h-full block select-none"></svg>
+            </div>
+            <!-- Pillar 6: Live Mathematical Equation Callout Banner -->
+            <div id="vls-math-banner" class="bg-white/95 border border-slate-200 rounded-xl px-3 py-1.5 text-center shadow-2xs shrink-0">
+                <div id="live-math-main" class="font-serif-editorial text-xs sm:text-sm font-bold text-slate-900 tracking-wide"></div>
+                <p id="live-math-english" class="font-serif-editorial italic text-[10.5px] text-slate-500 mt-0.5"></p>
+            </div>
+            <div id="mobile-quick-strip" class="flex lg:hidden flex-col gap-1.5 mt-2 pt-1 border-t border-slate-200/80">
+                <div class="flex items-center justify-between px-1">
+                    <div class="flex items-center gap-1.5 text-[11px] font-bold text-slate-700">
+                        <span class="text-slate-500 text-[10px] uppercase">Reading:</span>
+                        <span id="mobile-dist-badge" class="font-mono text-sky-700 font-bold bg-sky-50 px-1.5 py-0.5 rounded border border-sky-200">--</span>
+                    </div>
+                    <span id="mobile-verdict-badge" class="text-[10px] font-extrabold uppercase tracking-wider text-sky-700 bg-sky-50 px-2 py-0.5 rounded-full border border-sky-200">READY</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="sim.togglePlay()" class="btn-lab flex-1 py-2.5 bg-sky-600 text-white rounded-xl font-extrabold uppercase tracking-wider text-xs cursor-pointer"><span>Play / Pause</span></button>
+                    <button onclick="sim.switchMobileTab('ctrl')" class="px-3.5 py-2.5 bg-white border border-slate-300 text-slate-700 font-bold text-xs rounded-xl cursor-pointer"><span>Tune</span></button>
+                </div>
+            </div>
+        </section>
+
+        <aside id="right-panel" class="glass-panel w-full lg:w-[310px] xl:w-[330px] p-3 lg:p-3.5 flex flex-col gap-2.5 shrink-0 h-full overflow-y-auto custom-scrollbar hidden lg:flex">
+            <div class="flex items-center gap-1.5 border-b border-slate-200 pb-1">
+                <svg class="w-3.5 h-3.5 text-sky-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+                <h2 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-800">Kinematics Telemetry</h2>
+            </div>
+            <div class="grid grid-cols-2 gap-2 shrink-0">
+                <div class="telemetry-card flex flex-col justify-center border-l-4 border-l-sky-500 p-2.5">
+                    <span id="card1-label" class="text-[9px] font-bold uppercase tracking-wider text-sky-700 mb-0.5">Metric A</span>
+                    <div class="flex items-baseline gap-1"><span id="card1-val" class="digital-font text-lg font-black text-sky-950">0.0</span><span id="card1-unit" class="text-[10px] text-sky-600 font-bold">m</span></div>
+                    <span id="card1-sub" class="text-[8.5px] font-bold mt-0.5 text-slate-500 uppercase">--</span>
+                </div>
+                <div class="telemetry-card flex flex-col justify-center border-l-4 border-l-amber-500 p-2.5">
+                    <span id="card2-label" class="text-[9px] font-bold uppercase tracking-wider text-amber-700 mb-0.5">Metric B</span>
+                    <div class="flex items-baseline gap-1"><span id="card2-val" class="digital-font text-lg font-black text-amber-950">0.0</span><span id="card2-unit" class="text-[10px] text-amber-600 font-bold">m</span></div>
+                    <span id="card2-sub" class="text-[8.5px] font-bold mt-0.5 text-slate-500 uppercase">--</span>
+                </div>
+            </div>
+            <div class="telemetry-card shrink-0 p-2.5">
+                <div class="flex justify-between items-center border-b border-slate-100 pb-1 mb-1.5">
+                    <span class="text-[9.5px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-sky-500 animate-ping"></span>Live Motion Data</span>
+                    <span id="tel-time" class="mono-font text-[10px] font-extrabold text-sky-700 bg-sky-50 px-1.5 py-0.2 rounded border border-sky-200">t = 0.00s</span>
+                </div>
+                <div id="live-grid" class="grid grid-cols-2 gap-y-1.5 gap-x-2"></div>
+            </div>
+            <div class="telemetry-card shrink-0 bg-gradient-to-b from-white to-slate-50/50 p-2.5">
+                <div class="flex justify-between items-center mb-0.5">
+                    <span id="mini-title" class="text-[9.5px] font-bold uppercase tracking-wider text-slate-600">Vector & Graph View</span>
+                    <span id="mini-sub" class="text-[8.5px] font-bold text-slate-400 font-mono">SVG Live</span>
+                </div>
+                <div class="flex items-center justify-center p-1"><svg id="mini-svg" viewBox="0 0 240 130" class="w-full max-w-[230px] h-[105px]"></svg></div>
+            </div>
+
+            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 text-slate-700 mt-auto">
+                <div class="flex items-center gap-1.5 border-b border-slate-200 pb-1 mb-1.5">
+                    <svg class="w-3 h-3 text-sky-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                    <h3 class="text-[9.5px] font-extrabold text-slate-800 uppercase tracking-wider">Equations & Insight</h3>
+                </div>
+                <div id="insight-body" class="text-[10px] leading-relaxed space-y-1"></div>
+            </div>
+        </aside>
+    </main>
+
+    <div id="guide-modal" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/40 backdrop-blur-xs hidden">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-2xl w-full p-5 flex flex-col gap-3 relative max-h-[88vh] overflow-y-auto custom-scrollbar">
+            <button onclick="sim.closeGuideModal()" class="absolute top-3.5 right-3.5 text-slate-400 hover:text-slate-700 p-1.5 rounded-lg hover:bg-slate-100 cursor-pointer"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="6"/></svg></button>
+            <h3 class="text-base font-black text-slate-900">Chapter 4: Describing Motion Around Us — Guide</h3>
+            <div class="space-y-2 text-xs text-slate-600 bg-slate-50 p-3.5 rounded-xl border border-slate-200 leading-relaxed">
+                <p><strong>1. Distance vs Displacement:</strong> Distance is total path length (scalar, $\ge |\text{displacement}|$). Displacement is net change in position with direction from start to end.</p>
+                <p><strong>2. Kinematic Equations (Constant $a$):</strong> $v = u + at$, $s = ut + \frac{1}{2}at^2$, $v^2 = u^2 + 2as$.</p>
+                <p><strong>3. Graphs:</strong> Slope of $x$-$t$ graph = velocity; Slope of $v$-$t$ graph = acceleration; Area under $v$-$t$ graph = displacement.</p>
+                <p><strong>4. Uniform Circular Motion:</strong> Speed $v = \frac{2\pi R}{T}$ is constant, but velocity direction continuously changes along the tangent — hence accelerated!</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button onclick="sim.loadTopicPreset('disp','athlete')" class="p-2.5 bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-xl text-left cursor-pointer"><div class="font-extrabold text-sky-900 text-xs">🏃 Athlete O→A→B (Fig 4.4)</div><div class="text-[10px] text-sky-700">160 m distance vs 40 m displacement</div></button>
+                <button onclick="sim.loadTopicPreset('accel','highway')" class="p-2.5 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl text-left cursor-pointer"><div class="font-extrabold text-rose-900 text-xs">🚗 Safe Braking Distance (Ex 4.8)</div><div class="text-[10px] text-rose-700">108 km/h → 112.5 m stopping distance</div></button>
+                <button onclick="sim.loadTopicPreset('vt','trapezium')" class="p-2.5 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl text-left cursor-pointer"><div class="font-extrabold text-amber-900 text-xs">📈 Area Under v-t Graph</div><div class="text-[10px] text-amber-700">Rectangle + Triangle = $ut + \frac{1}{2}at^2$</div></button>
+                <button onclick="sim.loadTopicPreset('circular','release')" class="p-2.5 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl text-left cursor-pointer"><div class="font-extrabold text-emerald-900 text-xs">🌀 Marble Ring Release (Act 4.5)</div><div class="text-[10px] text-emerald-700">Lift ring → marble flies along tangent!</div></button>
+            </div>
+        </div>
+    </div>
+
+    
+    <script>
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    function svgEl(tag, attrs = {}, text = null) {
+        const el = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+        if (text !== null) el.textContent = text;
+        return el;
+    }
+
+    class MotionLab {
+        constructor() {
+            this.svg = document.getElementById('sim-svg');
+            this.miniSvg = document.getElementById('mini-svg');
+            this.soundEnabled = true; this.audioCtx = null;
+            this.topic = 'disp'; this.isPlaying = true; this.time = 0; this.lastTs = performance.now();
+            this.activeMobileTab = 'sim';
+            this.params = {
+                // disp
+                turnDist: 100, backDist: 60, speedDisp: 10, verticalMode: false, showVector: true,
+                // accel
+                uKmh: 72, decel: 4.0, reactionT: 0.5, freeFallMode: false, wetRoad: false,
+                // xt
+                xtSlopeA: 20, xtSlopeB: 12, xtCurved: false, showSlopeTri: true,
+                // vt
+                uVt: 5, aVt: 1.0, tVt: 10, showAreaShade: true, brakePhase: false,
+                // circular
+                radiusM: 4, periodT: 4, polySides: 32, ringLifted: false, showDisc: false
+            };
+            this.cacheDOM();
+            window.addEventListener('resize', () => this.handleResize());
+            this.handleResize();
+            this.selectTopic('disp');
+            requestAnimationFrame(t => this.loop(t));
+        }
+
+        cacheDOM() {
+            this.leftPanel = document.getElementById('left-panel');
+            this.centerPanel = document.getElementById('center-panel');
+            this.rightPanel = document.getElementById('right-panel');
+            this.tabBtnSim = document.getElementById('tab-btn-sim');
+            this.tabBtnCtrl = document.getElementById('tab-btn-ctrl');
+            this.tabBtnData = document.getElementById('tab-btn-data');
+            this.slidersEl = document.getElementById('sliders-container');
+            this.togglesEl = document.getElementById('toggles-container');
+            this.presetsEl = document.getElementById('presets-container');
+            this.coachCard = document.getElementById('coach-card');
+            this.coachTitle = document.getElementById('coach-status-title');
+            this.coachTag = document.getElementById('coach-tag');
+            this.coachBar = document.getElementById('coach-progress-bar');
+            this.coachText = document.getElementById('coach-advice-text');
+            this.stageBadge = document.getElementById('stage-badge-text');
+            this.stageLegend = document.getElementById('stage-legend');
+            this.card1Label = document.getElementById('card1-label'); this.card1Val = document.getElementById('card1-val'); this.card1Unit = document.getElementById('card1-unit'); this.card1Sub = document.getElementById('card1-sub');
+            this.card2Label = document.getElementById('card2-label'); this.card2Val = document.getElementById('card2-val'); this.card2Unit = document.getElementById('card2-unit'); this.card2Sub = document.getElementById('card2-sub');
+            this.liveGrid = document.getElementById('live-grid'); this.telTime = document.getElementById('tel-time');
+            this.miniTitle = document.getElementById('mini-title'); this.miniSub = document.getElementById('mini-sub');
+            this.insightBody = document.getElementById('insight-body'); this.guideModal = document.getElementById('guide-modal');
+            this.btnHitLabel = document.getElementById('btn-hit-label');
+        }
+
+        ensureAudio() {
+            if (!this.soundEnabled) return false;
+            try { if (!this.audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) this.audioCtx = new AC(); } if (this.audioCtx && this.audioCtx.state === 'suspended') this.audioCtx.resume(); return !!this.audioCtx; } catch { return false; }
+        }
+        playBeep(f = 520, d = 0.06, v = 0.1) {
+            if (!this.ensureAudio()) return;
+            const c = this.audioCtx, n = c.currentTime, o = c.createOscillator(), g = c.createGain();
+            o.frequency.setValueAtTime(f, n); g.gain.setValueAtTime(v, n); g.gain.exponentialRampToValueAtTime(0.001, n + d);
+            o.connect(g); g.connect(c.destination); o.start(n); o.stop(n + d);
+        }
+        toggleSound() {
+            this.soundEnabled = !this.soundEnabled;
+            document.getElementById('sound-icon-on').classList.toggle('hidden', !this.soundEnabled);
+            document.getElementById('sound-icon-off').classList.toggle('hidden', this.soundEnabled);
+            document.getElementById('sound-label').innerText = this.soundEnabled ? 'Sound' : 'Muted';
+            if (this.soundEnabled) this.playBeep(660, 0.06, 0.12);
+        }
+        handleResize() {
+            if (window.innerWidth >= 1024) {
+                this.leftPanel.classList.remove('hidden', 'flex-1', 'min-h-0'); this.leftPanel.classList.add('w-full', 'lg:w-[320px]', 'xl:w-[340px]', 'h-full');
+                this.centerPanel.classList.remove('hidden', 'h-[200px]', 'shrink-0'); this.centerPanel.classList.add('flex-1', 'h-full');
+                this.rightPanel.classList.remove('hidden', 'flex-1', 'min-h-0'); this.rightPanel.classList.add('w-full', 'lg:w-[310px]', 'xl:w-[330px]', 'h-full');
+            } else this.switchMobileTab(this.activeMobileTab || 'sim');
+        }
+        switchMobileTab(tab) {
+            this.activeMobileTab = tab; if (window.innerWidth >= 1024) return;
+            const strip = document.getElementById('mobile-quick-strip');
+            if (tab === 'sim') { this.centerPanel.classList.remove('hidden', 'h-[200px]', 'shrink-0'); this.centerPanel.classList.add('flex-1', 'h-full'); this.leftPanel.classList.add('hidden'); this.rightPanel.classList.add('hidden'); strip.classList.remove('hidden'); }
+            else if (tab === 'ctrl') { this.centerPanel.classList.remove('hidden', 'flex-1', 'h-full'); this.centerPanel.classList.add('h-[200px]', 'shrink-0'); this.leftPanel.classList.remove('hidden'); this.leftPanel.classList.add('flex-1', 'min-h-0', 'overflow-y-auto'); this.rightPanel.classList.add('hidden'); strip.classList.add('hidden'); }
+            else { this.centerPanel.classList.remove('hidden', 'flex-1', 'h-full'); this.centerPanel.classList.add('h-[200px]', 'shrink-0'); this.leftPanel.classList.add('hidden'); this.rightPanel.classList.remove('hidden'); this.rightPanel.classList.add('flex-1', 'min-h-0', 'overflow-y-auto'); strip.classList.add('hidden'); }
+        }
+        openGuideModal() { this.guideModal.classList.remove('hidden'); }
+        closeGuideModal() { this.guideModal.classList.add('hidden'); }
+        loadTopicPreset(t, k) { this.closeGuideModal(); this.selectTopic(t); this.applyPreset(k); }
+        togglePlay() {
+            this.isPlaying = !this.isPlaying; this.playBeep(this.isPlaying ? 600 : 380, 0.06, 0.1);
+            const btn = document.getElementById('btn-hit'), st = document.getElementById('status-text-desktop');
+            this.btnHitLabel.innerText = this.isPlaying ? 'Running (Click to Pause)' : 'Paused (Resume)';
+            btn.className = this.isPlaying ? "btn-lab w-full mt-auto py-2.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl font-extrabold uppercase tracking-wider text-xs shadow-sm border border-sky-500 shrink-0 cursor-pointer" : "btn-lab w-full mt-auto py-2.5 bg-slate-700 hover:bg-slate-800 text-white rounded-xl font-extrabold uppercase tracking-wider text-xs shadow-sm border border-slate-600 shrink-0 cursor-pointer";
+            if (st) st.innerText = this.isPlaying ? 'LIVE SVG' : 'PAUSED';
+        }
+        resetSim() { this.time = 0; this.isPlaying = true; this.playBeep(440, 0.06, 0.1); this.selectTopic(this.topic); }
+        selectTopic(t) {
+            this.topic = t; this.time = 0; this.isPlaying = true;
+            document.querySelectorAll('.topic-pill').forEach(b => b.classList.remove('active'));
+            const b = document.getElementById('topic-' + t); if (b) b.classList.add('active');
+            this.buildControls(); this.updateTelemetryAndInsight(); this.renderMainSVG(); this.renderMiniSVG();
+            if (window.renderMathInElement) renderMathInElement(document.body, { delimiters: [{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}] });
+        }
+        makeSlider(id, label, min, max, step, val, badge, sCls, unit) {
+            return `<div><div class="flex justify-between items-center mb-1"><label class="text-xs font-bold text-slate-700">${label}</label><span id="lbl-${id}" class="font-mono text-xs font-bold px-2 py-0.5 rounded ${badge}">${val}${unit}</span></div><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}" class="${sCls}" oninput="sim.onInput()"></div>`;
+        }
+        makeToggle(id, label, chk, dot) {
+            return `<div class="p-2 bg-slate-50 border border-slate-200 rounded-lg flex items-center justify-between"><div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full ${dot}"></span><span class="text-[10px] font-bold text-slate-800">${label}</span></div><label class="relative inline-block w-8 h-4 select-none shrink-0"><input type="checkbox" id="${id}" ${chk?'checked':''} class="toggle-checkbox absolute block w-4 h-4 rounded-full bg-white border border-slate-300 appearance-none cursor-pointer z-10 transition-all duration-300" onchange="sim.onInput()"/><label for="${id}" class="toggle-label block overflow-hidden h-4 rounded-full bg-slate-300 cursor-pointer transition-colors duration-300"></label></label></div>`;
+        }
+        makePreset(k, t, s, h) { return `<button onclick="sim.applyPreset('${k}')" class="p-1.5 text-left bg-white ${h} border border-slate-200 rounded-lg transition cursor-pointer"><div class="text-[9.5px] font-extrabold text-slate-800">${t}</div><div class="text-[8.5px] text-slate-500 font-mono">${s}</div></button>`; }
+
+        buildControls() {
+            const p = this.params;
+            if (this.topic === 'disp') {
+                this.slidersEl.innerHTML =
+                    this.makeSlider('turnDist', 'Forward Distance (OA)', 20, 120, 5, p.turnDist, 'badge-cyan', 'slider-cyan', ' m') +
+                    this.makeSlider('backDist', 'Return Distance (AB)', 0, 120, 5, p.backDist, 'badge-amber', 'slider-amber', ' m') +
+                    this.makeSlider('speedDisp', 'Athlete Speed', 2, 20, 1, p.speedDisp, 'badge-emerald', '', ' m/s');
+                this.togglesEl.innerHTML =
+                    this.makeToggle('verticalMode', 'Vertical Ball (Act 4.1)', p.verticalMode, 'bg-amber-500') +
+                    this.makeToggle('showVector', 'Displacement Arrow', p.showVector, 'bg-rose-500');
+                this.presetsEl.innerHTML =
+                    this.makePreset('athlete', '🏃 Fig 4.4 Athlete', '100m + 60m back', 'hover:bg-sky-50') +
+                    this.makePreset('zeroDisp', '🏊 Pool Round Trip', '50m dist, 0m disp', 'hover:bg-emerald-50') +
+                    this.makePreset('oneWay', '➡️ Straight One-Way', 'Dist = |Disp|', 'hover:bg-amber-50') +
+                    this.makePreset('ballUp', '🏀 Vertical Toss', 'Up & Back Down', 'hover:bg-rose-50');
+            } else if (this.topic === 'accel') {
+                this.slidersEl.innerHTML =
+                    this.makeSlider('uKmh', 'Initial Speed (u)', 18, 126, 6, p.uKmh, 'badge-cyan', 'slider-cyan', ' km/h') +
+                    this.makeSlider('decel', 'Braking Deceleration', 1.5, 8.0, 0.5, p.decel, 'badge-rose', 'slider-rose', ' m/s²') +
+                    this.makeSlider('reactionT', 'Reaction Time', 0.1, 1.5, 0.1, p.reactionT, 'badge-amber', 'slider-amber', ' s');
+                this.togglesEl.innerHTML =
+                    this.makeToggle('freeFallMode', 'Free Fall (g=9.8)', p.freeFallMode, 'bg-emerald-500') +
+                    this.makeToggle('wetRoad', 'Wet Road (½ Brake)', p.wetRoad, 'bg-sky-500');
+                this.presetsEl.innerHTML =
+                    this.makePreset('highway', '🚗 Ex 4.8 (108 km/h)', 'a=-4 m/s² → 112.5m', 'hover:bg-rose-50') +
+                    this.makePreset('city', '🚙 City (54 km/h)', 'a=-4 m/s² → 28.1m', 'hover:bg-sky-50') +
+                    this.makePreset('busObs', '🚌 Bus & Obstacle', '36 km/h, 30m ahead', 'hover:bg-amber-50') +
+                    this.makePreset('freefall', '🍎 Free Fall Drop', 'g = 9.8 m/s² (4s)', 'hover:bg-emerald-50');
+            } else if (this.topic === 'xt') {
+                this.slidersEl.innerHTML =
+                    this.makeSlider('xtSlopeA', 'Object A Velocity', 0, 30, 2, p.xtSlopeA, 'badge-cyan', 'slider-cyan', ' m/s') +
+                    this.makeSlider('xtSlopeB', 'Object B Velocity', 0, 30, 2, p.xtSlopeB, 'badge-amber', 'slider-amber', ' m/s');
+                this.togglesEl.innerHTML =
+                    this.makeToggle('xtCurved', 'Accelerating Curve', p.xtCurved, 'bg-rose-500') +
+                    this.makeToggle('showSlopeTri', 'Slope Triangle BC/CA', p.showSlopeTri, 'bg-emerald-500');
+                this.presetsEl.innerHTML =
+                    this.makePreset('uniform', '📏 Uniform (Table 4.3)', 'v = 20 m/s straight', 'hover:bg-sky-50') +
+                    this.makePreset('rest', '🛑 Object at Rest', 'Horizontal line (x=40m)', 'hover:bg-amber-50') +
+                    this.makePreset('curved', '📈 Non-Uniform (Ex 4.5)', 'Curved x-t graph', 'hover:bg-rose-50') +
+                    this.makePreset('compare', '⚡ Compare A vs B', 'Steeper slope = Faster', 'hover:bg-emerald-50');
+            } else if (this.topic === 'vt') {
+                this.slidersEl.innerHTML =
+                    this.makeSlider('uVt', 'Initial Velocity (u)', 0, 25, 1, p.uVt, 'badge-cyan', 'slider-cyan', ' m/s') +
+                    this.makeSlider('aVt', 'Acceleration (a)', -3, 4, 0.5, p.aVt, 'badge-rose', 'slider-rose', ' m/s²') +
+                    this.makeSlider('tVt', 'Time Interval (t)', 2, 16, 1, p.tVt, 'badge-amber', 'slider-amber', ' s');
+                this.togglesEl.innerHTML =
+                    this.makeToggle('showAreaShade', 'Shade Area (Disp.)', p.showAreaShade, 'bg-emerald-500') +
+                    this.makeToggle('brakePhase', 'Reverse / Brake Case', p.brakePhase, 'bg-rose-500');
+                this.presetsEl.innerHTML =
+                    this.makePreset('trapezium', '📐 Trapezium Area', 'u=5, a=1, t=10 → 100m', 'hover:bg-sky-50') +
+                    this.makePreset('constV', '➡️ Constant v (Fig 4.18a)', 'a=0 → Rectangle area', 'hover:bg-emerald-50') +
+                    this.makePreset('decelVt', '🛑 Deceleration (Fig 4.17c)', 'u=15, a=-1.5 m/s²', 'hover:bg-rose-50') +
+                    this.makePreset('sportsCar', '🏎️ Sports Car (Ex 6.6)', '0→10 m/s in 5s', 'hover:bg-amber-50');
+            } else if (this.topic === 'circular') {
+                this.slidersEl.innerHTML =
+                    this.makeSlider('radiusM', 'Circle Radius (R)', 1, 10, 0.5, p.radiusM, 'badge-cyan', 'slider-cyan', ' m') +
+                    this.makeSlider('periodT', 'Revolution Period (T)', 1, 10, 0.5, p.periodT, 'badge-amber', 'slider-amber', ' s') +
+                    this.makeSlider('polySides', 'Track Sides (4→Circle)', 4, 32, 2, p.polySides, 'badge-emerald', '', ' sides');
+                this.togglesEl.innerHTML =
+                    this.makeToggle('ringLifted', 'Lift Ring (Tangent Fly)', p.ringLifted, 'bg-rose-500') +
+                    this.makeToggle('showDisc', 'Spinning Disc (Fig 4.33)', p.showDisc, 'bg-amber-500');
+                this.presetsEl.innerHTML =
+                    this.makePreset('circle', '⭕ Uniform Circle', 'Constant speed, Δdir', 'hover:bg-sky-50') +
+                    this.makePreset('release', '🎯 Lift Ring (Act 4.5)', 'Straight tangent path!', 'hover:bg-rose-50') +
+                    this.makePreset('hexagon', '⬡ Hexagonal Track', '6 direction turns', 'hover:bg-amber-50') +
+                    this.makePreset('disc', '💿 Inner vs Outer Disc', 'Outer moves faster!', 'hover:bg-emerald-50');
+            }
+        }
+
+        onInput() {
+            const p = this.params;
+            for (const k of Object.keys(p)) {
+                const el = document.getElementById(k);
+                if (!el) continue;
+                p[k] = el.type === 'checkbox' ? el.checked : parseFloat(el.value);
+                const lbl = document.getElementById('lbl-' + k);
+                if (lbl && el.type !== 'checkbox') {
+                    const unitMap = {turnDist:' m',backDist:' m',speedDisp:' m/s',uKmh:' km/h',decel:' m/s²',reactionT:' s',xtSlopeA:' m/s',xtSlopeB:' m/s',uVt:' m/s',aVt:' m/s²',tVt:' s',radiusM:' m',periodT:' s',polySides:' sides'};
+                    lbl.innerText = p[k] + (unitMap[k] || '');
+                }
+            }
+            this.time = 0;
+            this.updateTelemetryAndInsight();
+            this.renderMainSVG();
+            this.renderMiniSVG();
+        }
+
+        applyPreset(k) {
+            this.playBeep(620, 0.06, 0.1);
+            const p = this.params;
+            if (this.topic === 'disp') {
+                if (k === 'athlete') { p.turnDist = 100; p.backDist = 60; p.verticalMode = false; }
+                if (k === 'zeroDisp') { p.turnDist = 25; p.backDist = 25; p.verticalMode = false; }
+                if (k === 'oneWay') { p.turnDist = 90; p.backDist = 0; p.verticalMode = false; }
+                if (k === 'ballUp') { p.turnDist = 120; p.backDist = 120; p.verticalMode = true; }
+            } else if (this.topic === 'accel') {
+                if (k === 'highway') { p.uKmh = 108; p.decel = 4.0; p.reactionT = 0.0; p.freeFallMode = false; p.wetRoad = false; }
+                if (k === 'city') { p.uKmh = 54; p.decel = 4.0; p.reactionT = 0.0; p.freeFallMode = false; p.wetRoad = false; }
+                if (k === 'busObs') { p.uKmh = 36; p.decel = 2.5; p.reactionT = 0.5; p.freeFallMode = false; p.wetRoad = false; }
+                if (k === 'freefall') { p.freeFallMode = true; }
+            } else if (this.topic === 'xt') {
+                if (k === 'uniform') { p.xtSlopeA = 20; p.xtSlopeB = 10; p.xtCurved = false; }
+                if (k === 'rest') { p.xtSlopeA = 0; p.xtSlopeB = 14; p.xtCurved = false; }
+                if (k === 'curved') { p.xtSlopeA = 18; p.xtCurved = true; }
+                if (k === 'compare') { p.xtSlopeA = 24; p.xtSlopeB = 10; p.xtCurved = false; p.showSlopeTri = true; }
+            } else if (this.topic === 'vt') {
+                if (k === 'trapezium') { p.uVt = 5; p.aVt = 1.0; p.tVt = 10; p.brakePhase = false; }
+                if (k === 'constV') { p.uVt = 20; p.aVt = 0; p.tVt = 6; p.brakePhase = false; }
+                if (k === 'decelVt') { p.uVt = 15; p.aVt = -1.5; p.tVt = 10; p.brakePhase = true; }
+                if (k === 'sportsCar') { p.uVt = 0; p.aVt = 2.0; p.tVt = 5; p.brakePhase = false; }
+            } else if (this.topic === 'circular') {
+                if (k === 'circle') { p.polySides = 32; p.ringLifted = false; p.showDisc = false; }
+                if (k === 'release') { p.polySides = 32; p.ringLifted = true; p.showDisc = false; }
+                if (k === 'hexagon') { p.polySides = 6; p.ringLifted = false; p.showDisc = false; }
+                if (k === 'disc') { p.showDisc = true; p.ringLifted = false; }
+            }
+            this.time = 0;
+            this.buildControls(); this.updateTelemetryAndInsight(); this.renderMainSVG(); this.renderMiniSVG();
+        }
+
+        updateTelemetryAndInsight() {
+            const p = this.params;
+            const setCards = (l1,v1,u1,s1, l2,v2,u2,s2, grid, pct, ct, ctag, cmsg, ins, mt, ms) => {
+                this.card1Label.innerText=l1; this.card1Val.innerText=v1; this.card1Unit.innerText=u1; this.card1Sub.innerText=s1;
+                this.card2Label.innerText=l2; this.card2Val.innerText=v2; this.card2Unit.innerText=u2; this.card2Sub.innerText=s2;
+                this.liveGrid.innerHTML = grid.map(([k,v,c]) => `<div class="flex justify-between items-center text-[10px] font-mono text-slate-600 bg-slate-50 p-1 px-2 rounded border border-slate-100"><span>${k}:</span><span class="font-bold ${c||'text-slate-900'}">${v}</span></div>`).join('');
+                this.coachBar.style.width = pct + '%'; this.coachTitle.innerText = ct; this.coachTag.innerText = ctag; this.coachText.innerHTML = cmsg;
+                this.insightBody.innerHTML = ins; this.miniTitle.innerText = mt; this.miniSub.innerText = ms;
+                const mb = document.getElementById('mobile-dist-badge'), mv = document.getElementById('mobile-verdict-badge');
+                if (mb) mb.innerText = `${v1} ${u1}`; if (mv) mv.innerText = ctag;
+            };
+
+            if (this.topic === 'disp') {
+                const dist = p.turnDist + p.backDist;
+                const disp = p.turnDist - p.backDist;
+                const T = dist / p.speedDisp;
+                const vAvg = disp / T;
+                this.stageBadge.innerText = p.verticalMode ? "Activity 4.1: Vertical Ball Motion" : "4.1.2 Straight-Line Track (O → A → B)";
+                this.stageLegend.innerHTML = `<div class="flex items-center gap-1.5"><span class="w-3 h-0.5 border-b-2 border-dashed border-emerald-600"></span><span>Total Distance</span></div><div class="flex items-center gap-1.5"><span class="w-3 h-1 bg-rose-500"></span><span>Displacement</span></div>`;
+                setCards("Total Distance", dist.toFixed(0), "m", "Scalar (Path Length)", "Displacement", disp.toFixed(0), "m", disp===0?"Returned to Origin!":(disp>0?"+ Direction":"- Direction"),
+                    [["Avg Speed", p.speedDisp.toFixed(1)+" m/s", "text-sky-700"], ["Avg Velocity", vAvg.toFixed(1)+" m/s", "text-amber-700"], ["Total Time", T.toFixed(1)+" s", ""], ["|Disp| ≤ Dist", Math.abs(disp)<=dist?"✓ True":"False", "text-emerald-700"]],
+                    Math.min(100, (Math.abs(disp)/Math.max(1,dist))*100), "Distance vs Displacement", disp===0?"Zero Disp":"Ratio "+((Math.abs(disp)/Math.max(1,dist))*100).toFixed(0)+"%",
+                    p.backDist === 0 ? "Moving in one direction without turning back: <strong>Total Distance = |Displacement|</strong>." : "Turning back shrinks displacement while distance keeps adding up!",
+                    `<p>$v_{\\text{avg}} = \\frac{\\text{Displacement}}{t}$, while $\\text{Avg Speed} = \\frac{\\text{Total Distance}}{t}$.</p>`, "Distance vs Disp", "Bar Comparison"
+                );
+            } else if (this.topic === 'accel') {
+                const u = p.uKmh / 3.6;
+                const aEff = p.wetRoad ? p.decel * 0.5 : p.decel;
+                const dReact = u * p.reactionT;
+                const dBrake = (u * u) / (2 * aEff);
+                const dTotal = dReact + dBrake;
+                const tStop = p.reactionT + u / aEff;
+                this.stageBadge.innerText = p.freeFallMode ? "Ex 4.4: Free Fall (g = 9.8 m/s²)" : "Ex 4.8: Braking & Safe Following Distance";
+                this.stageLegend.innerHTML = `<div class="flex items-center gap-1.5"><span class="w-3 h-1 bg-amber-500"></span><span>Reaction Dist</span></div><div class="flex items-center gap-1.5"><span class="w-3 h-1 bg-rose-500"></span><span>Braking Dist</span></div>`;
+                setCards("Stopping Dist", p.freeFallMode ? "78.4" : dTotal.toFixed(1), "m", p.freeFallMode ? "4s Free Fall" : (p.wetRoad?"Wet Road (½ Brake)":"Dry Asphalt"),
+                    "Deceleration", p.freeFallMode ? "+9.8" : (-aEff).toFixed(1), "m/s²", p.freeFallMode ? "Gravity g" : "Opposite to Velocity",
+                    [["Speed (u)", u.toFixed(1)+" m/s", "text-sky-700"], ["React Dist", dReact.toFixed(1)+" m", "text-amber-700"], ["Brake Dist", dBrake.toFixed(1)+" m", "text-rose-600"], ["Stop Time", tStop.toFixed(1)+" s", ""]],
+                    Math.min(100, (dTotal/150)*100), "Road Safety Insight", dTotal>60?"⚠️ Keep Large Gap":"Safe Zone",
+                    `Doubling speed from 54 to 108 km/h multiplies braking distance by <strong>4×</strong> ($s \\propto u^2$)!`,
+                    `<p>From $v^2 = u^2 + 2as$ with $v=0$: $s_{\\text{brake}} = \\frac{u^2}{2|a|}$.</p><p>Notice acceleration acts <strong>opposite</strong> to velocity when slowing down.</p>`,
+                    "Braking Breakdown", "React + Brake"
+                );
+            } else if (this.topic === 'xt') {
+                this.stageBadge.innerText = "4.2.2 Position–Time (x-t) Graph & Slope";
+                this.stageLegend.innerHTML = `<div class="flex items-center gap-1.5"><span class="w-3 h-1 bg-sky-600"></span><span>Object A</span></div><div class="flex items-center gap-1.5"><span class="w-3 h-1 bg-amber-500"></span><span>Object B</span></div>`;
+                setCards("Slope A (v_A)", p.xtCurved ? "Varying" : p.xtSlopeA.toFixed(1), p.xtCurved?"":"m/s", p.xtCurved?"Curved (Accel)":(p.xtSlopeA===0?"At Rest":"Uniform Velocity"),
+                    "Slope B (v_B)", p.xtSlopeB.toFixed(1), "m/s", p.xtSlopeA>p.xtSlopeB?"A Faster than B":"B Faster/Equal",
+                    [["x_A at 5s", (p.xtCurved ? 62.5 : p.xtSlopeA*5).toFixed(1)+" m", "text-sky-700"], ["x_B at 5s", (p.xtSlopeB*5).toFixed(1)+" m", "text-amber-700"], ["Graph", p.xtCurved?"Parabola":"Straight Line", ""], ["Steepness", p.xtSlopeA>p.xtSlopeB?"A > B":"B ≥ A", "text-emerald-700"]],
+                    Math.min(100, (p.xtSlopeA/30)*100), "Slope = Velocity", `BC/CA = ${p.xtSlopeA}`,
+                    p.xtSlopeA === 0 ? "Horizontal x-t line means position is constant → object is <strong>at rest</strong>!" : "Steeper slope on an x-t graph means larger velocity.",
+                    `<p>Slope $m = \\frac{s_2 - s_1}{t_2 - t_1} = \\frac{\\text{BC}}{\\text{CA}} = v_{\\text{avg}}$.</p>`, "Position Comparison", "At t = 5 s"
+                );
+            } else if (this.topic === 'vt') {
+                const a = p.brakePhase ? -Math.abs(p.aVt) : p.aVt;
+                const vEnd = Math.max(0, p.uVt + a * p.tVt);
+                const sRect = Math.min(p.uVt, vEnd) * p.tVt;
+                const sTri = 0.5 * Math.abs(vEnd - p.uVt) * p.tVt;
+                const sTot = Math.max(0, p.uVt * p.tVt + 0.5 * a * p.tVt * p.tVt);
+                this.stageBadge.innerText = "4.2.3–4.3 Velocity–Time Graph & Kinematics";
+                this.stageLegend.innerHTML = `<div class="flex items-center gap-1.5"><span class="w-3 h-2.5 bg-sky-200 border border-sky-500"></span><span>Rect Area (ut)</span></div><div class="flex items-center gap-1.5"><span class="w-3 h-2.5 bg-amber-200 border border-amber-500"></span><span>Tri Area (½at²)</span></div>`;
+                setCards("Displacement (s)", sTot.toFixed(1), "m", "Area Under v-t Graph", "Final Vel (v)", vEnd.toFixed(1), "m/s", "v = u + at",
+                    [["Initial u", p.uVt+" m/s", "text-sky-700"], ["Accel a", a.toFixed(1)+" m/s²", "text-rose-600"], ["Rect Area", sRect.toFixed(1)+" m", ""], ["Tri Area", sTri.toFixed(1)+" m", "text-amber-700"]],
+                    Math.min(100, (sTot/250)*100), "Kinematic Derivation", "s = Area OABD",
+                    `Area of rectangle + triangle = $ut + \\frac{1}{2}at^2 = ${sTot.toFixed(1)}\\text{ m}$!`,
+                    `<p>$v = u + at$, &nbsp;$s = ut + \\frac{1}{2}at^2$, &nbsp;$v^2 = u^2 + 2as$.</p>`, "Area Split", "Rect vs Triangle"
+                );
+            } else if (this.topic === 'circular') {
+                const circ = 2 * Math.PI * p.radiusM;
+                const v = circ / p.periodT;
+                this.stageBadge.innerText = p.showDisc ? "Disc Speed: Inner vs Outer (Fig 4.33)" : "4.4 Uniform Circular Motion & Tangent";
+                this.stageLegend.innerHTML = `<div class="flex items-center gap-1.5"><span class="w-3 h-1 bg-sky-600"></span><span>Tangent Velocity v</span></div><div class="flex items-center gap-1.5"><span class="w-3 h-1 bg-rose-500"></span><span>Inward Force</span></div>`;
+                setCards("Speed (2πR/T)", v.toFixed(2), "m/s", "Constant Magnitude", "1 Rev Disp.", "0.0", "m", `Dist = ${circ.toFixed(1)} m`,
+                    [["Radius R", p.radiusM+" m", "text-sky-700"], ["Period T", p.periodT+" s", "text-amber-700"], ["Ring State", p.ringLifted?"Lifted!":"Intact", "text-rose-600"], ["Accelerated?", "Yes (Δdir)", "text-emerald-700"]],
+                    Math.min(100, (v/20)*100), "Activity 4.5 Insight", p.ringLifted?"Tangent Flight":"Circular Orbit",
+                    p.ringLifted ? "Ring lifted! Without inward force, the marble moves straight along the <strong>tangent</strong>." : "Even at constant speed, continuous change in direction means <strong>acceleration ≠ 0</strong>!",
+                    `<p>Circumference $C = 2\\pi R$, &nbsp;$v = \\frac{2\\pi R}{T}$.</p><p>Velocity vector is always <strong>tangent</strong> to the circle.</p>`, "Disc Speeds", "r=4cm vs r=7cm"
+                );
+            }
+        }
+
+        renderMainSVG() {
+            const svg = this.svg; svg.innerHTML = '';
+            const defs = svgEl('defs');
+            defs.innerHTML = `<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e0f2fe"/><stop offset="100%" stop-color="#f8fafc"/></linearGradient>
+                <marker id="arrRose" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9z" fill="#e11d48"/></marker>
+                <marker id="arrSky" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9z" fill="#0284c7"/></marker>
+                <marker id="arrEm" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9z" fill="#059669"/></marker>`;
+            svg.appendChild(defs);
+            svg.appendChild(svgEl('rect', {x:0, y:0, width:900, height:540, fill:'url(#sky)'}));
+            for (let x=50; x<900; x+=50) svg.appendChild(svgEl('line', {x1:x,y1:0,x2:x,y2:540,stroke:'rgba(148,163,184,0.15)'}));
+            for (let y=50; y<540; y+=50) svg.appendChild(svgEl('line', {x1:0,y1:y,x2:900,y2:y,stroke:'rgba(148,163,184,0.15)'}));
+
+            const p = this.params;
+            if (this.topic === 'disp') {
+                if (!p.verticalMode) {
+                    // Horizontal Track Fig 4.4
+                    const x0 = 150, scale = 4.8; // 120m -> 576px
+                    svg.appendChild(svgEl('rect', {x:40, y:320, width:820, height:80, rx:12, fill:'#dcfce7', stroke:'#86efac', 'stroke-width':2}));
+                    svg.appendChild(svgEl('line', {x1:80, y1:320, x2:830, y2:320, stroke:'#334155', 'stroke-width':3}));
+                    for (let m = -20; m <= 120; m += 20) {
+                        const tx = x0 + m * scale;
+                        svg.appendChild(svgEl('line', {x1:tx, y1:312, x2:tx, y2:328, stroke:'#475569', 'stroke-width':2}));
+                        svg.appendChild(svgEl('text', {x:tx, y:346, 'text-anchor':'middle', fill:'#475569', 'font-size':11, 'font-weight':'700'}, m + ' m'));
+                    }
+                    const xTurn = x0 + p.turnDist * scale;
+                    const xEnd = x0 + (p.turnDist - p.backDist) * scale;
+                    const totDist = p.turnDist + p.backDist;
+                    const T = totDist / p.speedDisp;
+                    const tNow = (this.time % (T + 1.5));
+                    const dNow = Math.min(totDist, tNow * p.speedDisp);
+                    const curM = dNow <= p.turnDist ? dNow : p.turnDist - (dNow - p.turnDist);
+                    const cx = x0 + curM * scale;
+
+                    // Path arc
+                    svg.appendChild(svgEl('line', {x1:x0, y1:235, x2:xTurn, y2:235, stroke:'#059669', 'stroke-width':3, 'stroke-dasharray':'6 4', 'marker-end':'url(#arrEm)'}));
+                    if (p.backDist > 0) svg.appendChild(svgEl('line', {x1:xTurn, y1:215, x2:xEnd, y2:215, stroke:'#059669', 'stroke-width':3, 'stroke-dasharray':'6 4', 'marker-end':'url(#arrEm)'}));
+                    if (p.showVector && Math.abs(xEnd - x0) > 4) {
+                        svg.appendChild(svgEl('line', {x1:x0, y1:185, x2:xEnd, y2:185, stroke:'#e11d48', 'stroke-width':4, 'marker-end':'url(#arrRose)'}));
+                        svg.appendChild(svgEl('text', {x:(x0+xEnd)/2, y:175, 'text-anchor':'middle', fill:'#be123c', 'font-size':12, 'font-weight':'800'}, `Displacement = ${(p.turnDist - p.backDist)} m`));
+                    }
+                    // Labels O, A, B
+                    svg.appendChild(svgEl('text', {x:x0, y:370, 'text-anchor':'middle', fill:'#0369a1', 'font-size':12, 'font-weight':'800'}, 'O (0 m)'));
+                    svg.appendChild(svgEl('text', {x:xTurn, y:370, 'text-anchor':'middle', fill:'#b45309', 'font-size':12, 'font-weight':'800'}, `A (${p.turnDist} m)`));
+                    // Runner SVG
+                    svg.appendChild(svgEl('circle', {cx, cy:282, r:12, fill:'#0284c7'}));
+                    svg.appendChild(svgEl('line', {x1:cx, y1:294, x2:cx, y2:318, stroke:'#0369a1', 'stroke-width':5, 'stroke-linecap':'round'}));
+                    svg.appendChild(svgEl('text', {x:cx, y:262, 'text-anchor':'middle', fill:'#0f172a', 'font-size':11, 'font-weight':'800'}, `${curM.toFixed(1)} m`));
+                } else {
+                    // Vertical Ball Toss Fig 4.5
+                    const cy0 = 450, scale = 2.6;
+                    svg.appendChild(svgEl('line', {x1:340, y1:90, x2:340, y2:460, stroke:'#334155', 'stroke-width':2.5}));
+                    for (let h=0; h<=140; h+=20) {
+                        const y = cy0 - h * scale;
+                        svg.appendChild(svgEl('line', {x1:332, y1:y, x2:348, y2:y, stroke:'#475569', 'stroke-width':2}));
+                        svg.appendChild(svgEl('text', {x:324, y:y+4, 'text-anchor':'end', fill:'#475569', 'font-size':11, 'font-weight':'700'}, h+' cm'));
+                    }
+                    const tot = p.turnDist + p.backDist;
+                    const d = (this.time * 45) % Math.max(20, tot);
+                    const hNow = d <= p.turnDist ? d : p.turnDist - (d - p.turnDist);
+                    const bx = d <= p.turnDist ? 420 : 480;
+                    const by = cy0 - hNow * scale;
+                    svg.appendChild(svgEl('line', {x1:420, y1:cy0, x2:420, y2:cy0-p.turnDist*scale, stroke:'#059669', 'stroke-width':2.5, 'stroke-dasharray':'5 4'}));
+                    if (p.backDist>0) svg.appendChild(svgEl('line', {x1:480, y1:cy0-p.turnDist*scale, x2:480, y2:cy0-(p.turnDist-p.backDist)*scale, stroke:'#e11d48', 'stroke-width':2.5, 'stroke-dasharray':'5 4'}));
+                    svg.appendChild(svgEl('circle', {cx:bx, cy:by, r:16, fill:'#f97316', stroke:'#9a3412', 'stroke-width':2}));
+                    svg.appendChild(svgEl('text', {x:560, y:260, fill:'#0f172a', 'font-size':14, 'font-weight':'800'}, `Height: ${hNow.toFixed(0)} cm`));
+                }
+            } else if (this.topic === 'accel') {
+                if (!p.freeFallMode) {
+                    const u = p.uKmh / 3.6;
+                    const aEff = p.wetRoad ? p.decel * 0.5 : p.decel;
+                    const dReact = u * p.reactionT;
+                    const dBrake = (u * u) / (2 * aEff);
+                    const dTot = dReact + dBrake;
+                    const tStop = p.reactionT + u / aEff;
+                    const tNow = this.time % (tStop + 1.8);
+                    let pos = 0, vNow = u, isBraking = false;
+                    if (tNow < p.reactionT) pos = u * tNow;
+                    else if (tNow < tStop) { const tb = tNow - p.reactionT; pos = dReact + u * tb - 0.5 * aEff * tb * tb; vNow = Math.max(0, u - aEff * tb); isBraking = true; }
+                    else { pos = dTot; vNow = 0; }
+                    const x0 = 90, sc = 5.2; // 140m max
+                    svg.appendChild(svgEl('rect', {x:40, y:290, width:820, height:90, rx:10, fill: p.wetRoad ? '#94a3b8' : '#cbd5e1', stroke:'#64748b', 'stroke-width':2}));
+                    svg.appendChild(svgEl('line', {x1:40, y1:335, x2:860, y2:335, stroke:'#ffffff', 'stroke-width':3, 'stroke-dasharray':'18 14'}));
+                    // Zones
+                    svg.appendChild(svgEl('rect', {x:x0, y:385, width:dReact*sc, height:14, fill:'#f59e0b', rx:3}));
+                    svg.appendChild(svgEl('rect', {x:x0+dReact*sc, y:385, width:dBrake*sc, height:14, fill:'#e11d48', rx:3}));
+                    for (let m=0; m<=140; m+=20) {
+                        svg.appendChild(svgEl('text', {x:x0+m*sc, y:420, 'text-anchor':'middle', fill:'#475569', 'font-size':10, 'font-weight':'700'}, m+'m'));
+                    }
+                    const cx = Math.min(820, x0 + pos * sc);
+                    // Car SVG
+                    svg.appendChild(svgEl('rect', {x:cx-40, y:292, width:65, height:28, rx:8, fill:'#0284c7', stroke:'#0369a1', 'stroke-width':2}));
+                    svg.appendChild(svgEl('circle', {cx:cx-24, cy:322, r:8, fill:'#1e293b'}));
+                    svg.appendChild(svgEl('circle', {cx:cx+10, cy:322, r:8, fill:'#1e293b'}));
+                    // Velocity & Accel vectors
+                    if (vNow > 0.5) svg.appendChild(svgEl('line', {x1:cx+28, y1:270, x2:cx+28+vNow*2.5, y2:270, stroke:'#0284c7', 'stroke-width':3.5, 'marker-end':'url(#arrSky)'}));
+                    if (isBraking) svg.appendChild(svgEl('line', {x1:cx-10, y1:250, x2:cx-10-aEff*12, y2:250, stroke:'#e11d48', 'stroke-width':3.5, 'marker-end':'url(#arrRose)'}));
+                    svg.appendChild(svgEl('text', {x:450, y:135, 'text-anchor':'middle', fill:'#0f172a', 'font-size':16, 'font-weight':'900'}, `Speed: ${(vNow*3.6).toFixed(0)} km/h | Distance: ${pos.toFixed(1)} m / ${dTot.toFixed(1)} m`));
+                    svg.appendChild(svgEl('text', {x:450, y:162, 'text-anchor':'middle', fill:isBraking?'#be123c':'#b45309', 'font-size':12, 'font-weight':'800'}, tNow<p.reactionT?'⏱️ Driver Reaction Phase (Constant v)':(isBraking?'🛑 Braking! Acceleration opposite to Velocity':'✅ Vehicle Stopped')));
+                } else {
+                    // Free Fall Fig 4.10
+                    const g = 9.8, tFall = (this.time * 1.1) % 4.5;
+                    const tClamped = Math.min(4.0, tFall);
+                    const yM = 0.5 * g * tClamped * tClamped;
+                    const vM = g * tClamped;
+                    svg.appendChild(svgEl('line', {x1:360, y1:75, x2:360, y2:475, stroke:'#334155', 'stroke-width':2.5}));
+                    for (let m=0; m<=80; m+=10) {
+                        const py = 80 + m * 4.8;
+                        svg.appendChild(svgEl('line', {x1:352, y1:py, x2:368, y2:py, stroke:'#475569', 'stroke-width':2}));
+                        svg.appendChild(svgEl('text', {x:344, y:py+4, 'text-anchor':'end', fill:'#475569', 'font-size':10, 'font-weight':'700'}, m+' m'));
+                    }
+                    [0,1,2,3,4].forEach(s => {
+                        const py = 80 + (0.5*g*s*s)*4.8;
+                        svg.appendChild(svgEl('circle', {cx:430, cy:py, r:5, fill:'#cbd5e1'}));
+                        svg.appendChild(svgEl('text', {x:455, y:py+4, fill:'#64748b', 'font-size':10, 'font-weight':'700'}, `t=${s}s → v=${(g*s).toFixed(1)} m/s`));
+                    });
+                    const by = 80 + yM * 4.8;
+                    svg.appendChild(svgEl('circle', {cx:430, cy:by, r:14, fill:'#d97706', stroke:'#78350f', 'stroke-width':2}));
+                    svg.appendChild(svgEl('text', {x:430, y:508, 'text-anchor':'middle', fill:'#0f172a', 'font-size':13, 'font-weight':'800'}, `t = ${tClamped.toFixed(2)}s | y = ${yM.toFixed(1)} m | v = ${vM.toFixed(1)} m/s`));
+                }
+            } else if (this.topic === 'xt') {
+                // Position-Time Graph + Animated Car
+                const gx = 120, gy = 430, gw = 660, gh = 330;
+                svg.appendChild(svgEl('rect', {x:gx, y:gy-gh, width:gw, height:gh, fill:'white', stroke:'#94a3b8', 'stroke-width':2}));
+                for (let t=0; t<=10; t+=2) {
+                    const px = gx + (t/10)*gw;
+                    svg.appendChild(svgEl('line', {x1:px, y1:gy-gh, x2:px, y2:gy, stroke:'#e2e8f0'}));
+                    svg.appendChild(svgEl('text', {x:px, y:gy+20, 'text-anchor':'middle', fill:'#475569', 'font-size':11, 'font-weight':'700'}, t+'s'));
+                }
+                for (let m=0; m<=250; m+=50) {
+                    const py = gy - (m/250)*gh;
+                    svg.appendChild(svgEl('line', {x1:gx, y1:py, x2:gx+gw, y2:py, stroke:'#e2e8f0'}));
+                    svg.appendChild(svgEl('text', {x:gx-10, y:py+4, 'text-anchor':'end', fill:'#475569', 'font-size':11, 'font-weight':'700'}, m+'m'));
+                }
+                let ptsA = [], ptsB = [];
+                for (let i=0; i<=40; i++) {
+                    const t = (i/40)*10;
+                    const xA = p.xtCurved ? 2.5 * t * t : (p.xtSlopeA === 0 ? 40 : p.xtSlopeA * t);
+                    const xB = p.xtSlopeB * t;
+                    ptsA.push(`${gx+(t/10)*gw},${Math.max(gy-gh, gy-(xA/250)*gh)}`);
+                    ptsB.push(`${gx+(t/10)*gw},${Math.max(gy-gh, gy-(xB/250)*gh)}`);
+                }
+                svg.appendChild(svgEl('polyline', {points:ptsB.join(' '), fill:'none', stroke:'#f59e0b', 'stroke-width':3.5}));
+                svg.appendChild(svgEl('polyline', {points:ptsA.join(' '), fill:'none', stroke:'#0284c7', 'stroke-width':4}));
+                if (p.showSlopeTri && !p.xtCurved && p.xtSlopeA > 0) {
+                    const x1 = gx + 0.3*gw, y1 = Math.max(gy-gh, gy - (p.xtSlopeA*3/250)*gh);
+                    const x2 = gx + 0.7*gw, y2 = Math.max(gy-gh, gy - (p.xtSlopeA*7/250)*gh);
+                    svg.appendChild(svgEl('polygon', {points:`${x1},${y1} ${x2},${y1} ${x2},${y2}`, fill:'rgba(2,132,199,0.14)', stroke:'#0284c7', 'stroke-dasharray':'4 3', 'stroke-width':2}));
+                    svg.appendChild(svgEl('text', {x:x2+10, y:(y1+y2)/2, fill:'#0369a1', 'font-size':11, 'font-weight':'800'}, `Δs = ${(p.xtSlopeA*4).toFixed(0)}m`));
+                }
+                const tNow = (this.time * 1.4) % 10;
+                const posNow = p.xtCurved ? 2.5*tNow*tNow : (p.xtSlopeA===0?40:p.xtSlopeA*tNow);
+                svg.appendChild(svgEl('circle', {cx:gx+(tNow/10)*gw, cy:Math.max(gy-gh, gy-(posNow/250)*gh), r:7, fill:'#e11d48', stroke:'white', 'stroke-width':2}));
+                svg.appendChild(svgEl('text', {x:450, y:62, 'text-anchor':'middle', fill:'#0f172a', 'font-size':15, 'font-weight':'900'}, `Position–Time Graph (t = ${tNow.toFixed(1)}s → x_A = ${posNow.toFixed(1)}m)`));
+            } else if (this.topic === 'vt') {
+                const a = p.brakePhase ? -Math.abs(p.aVt) : p.aVt;
+                const vEnd = Math.max(0, p.uVt + a * p.tVt);
+                const gx = 120, gy = 430, gw = 660, gh = 330, vMax = 45;
+                svg.appendChild(svgEl('rect', {x:gx, y:gy-gh, width:gw, height:gh, fill:'white', stroke:'#94a3b8', 'stroke-width':2}));
+                for (let v=0; v<=40; v+=10) {
+                    const py = gy - (v/vMax)*gh;
+                    svg.appendChild(svgEl('line', {x1:gx, y1:py, x2:gx+gw, y2:py, stroke:'#e2e8f0'}));
+                    svg.appendChild(svgEl('text', {x:gx-10, y:py+4, 'text-anchor':'end', fill:'#475569', 'font-size':11, 'font-weight':'700'}, v+' m/s'));
+                }
+                const xEnd = gx + (p.tVt/16)*gw;
+                const yStart = gy - (p.uVt/vMax)*gh;
+                const yEnd = gy - (vEnd/vMax)*gh;
+                if (p.showAreaShade) {
+                    const yMin = Math.max(yStart, yEnd);
+                    svg.appendChild(svgEl('rect', {x:gx, y:yMin, width:xEnd-gx, height:gy-yMin, fill:'rgba(2,132,199,0.18)'}));
+                    svg.appendChild(svgEl('polygon', {points:`${gx},${yStart} ${xEnd},${yEnd} ${xEnd},${yMin} ${gx},${yMin}`, fill:'rgba(245,158,11,0.28)'}));
+                }
+                svg.appendChild(svgEl('line', {x1:gx, y1:yStart, x2:xEnd, y2:yEnd, stroke:'#0284c7', 'stroke-width':4.5}));
+                svg.appendChild(svgEl('circle', {cx:gx, cy:yStart, r:6, fill:'#0369a1'}));
+                svg.appendChild(svgEl('circle', {cx:xEnd, cy:yEnd, r:6, fill:'#d97706'}));
+                const tNow = (this.time * 1.5) % p.tVt;
+                const vNow = Math.max(0, p.uVt + a * tNow);
+                svg.appendChild(svgEl('circle', {cx:gx+(tNow/16)*gw, cy:gy-(vNow/vMax)*gh, r:8, fill:'#e11d48', stroke:'white', 'stroke-width':2}));
+                svg.appendChild(svgEl('text', {x:450, y:62, 'text-anchor':'middle', fill:'#0f172a', 'font-size':15, 'font-weight':'900'}, `v-t Graph: u=${p.uVt} m/s, a=${a.toFixed(1)} m/s², t=${p.tVt} s`));
+            } else if (this.topic === 'circular') {
+                const cx = 450, cy = 275, pxR = 110 + p.radiusM * 8;
+                if (!p.showDisc) {
+                    const sides = p.polySides;
+                    let pts = [];
+                    for (let i=0; i<sides; i++) {
+                        const ang = (i/sides)*Math.PI*2;
+                        pts.push(`${cx+Math.cos(ang)*pxR},${cy+Math.sin(ang)*pxR}`);
+                    }
+                    svg.appendChild(svgEl('polygon', {points:pts.join(' '), fill:'none', stroke: p.ringLifted ? 'rgba(148,163,184,0.4)' : '#0284c7', 'stroke-width': p.ringLifted ? 3 : 6, 'stroke-dasharray': p.ringLifted?'8 6':''}));
+                    svg.appendChild(svgEl('circle', {cx, cy, r:5, fill:'#334155'}));
+                    const theta = (this.time / p.periodT) * Math.PI * 2;
+                    let mx, my, vx, vy;
+                    if (!p.ringLifted) {
+                        mx = cx + Math.cos(theta) * pxR; my = cy + Math.sin(theta) * pxR;
+                        vx = -Math.sin(theta) * 70; vy = Math.cos(theta) * 70;
+                        // Inward force vector
+                        svg.appendChild(svgEl('line', {x1:mx, y1:my, x2:mx-Math.cos(theta)*55, y2:my-Math.sin(theta)*55, stroke:'#e11d48', 'stroke-width':3, 'marker-end':'url(#arrRose)'}));
+                    } else {
+                        const tRel = (this.time % 3.5);
+                        const relAng = -Math.PI / 4;
+                        const sx = cx + Math.cos(relAng)*pxR, sy = cy + Math.sin(relAng)*pxR;
+                        const ux = -Math.sin(relAng), uy = Math.cos(relAng);
+                        svg.appendChild(svgEl('line', {x1:sx-ux*80, y1:sy-uy*80, x2:sx+ux*240, y2:sy+uy*240, stroke:'#cbd5e1', 'stroke-width':2, 'stroke-dasharray':'5 4'}));
+                        mx = sx + ux * tRel * 75; my = sy + uy * tRel * 75;
+                        vx = ux * 70; vy = uy * 70;
+                    }
+                    svg.appendChild(svgEl('line', {x1:mx, y1:my, x2:mx+vx, y2:my+vy, stroke:'#0284c7', 'stroke-width':3.5, 'marker-end':'url(#arrSky)'}));
+                    svg.appendChild(svgEl('circle', {cx:mx, cy:my, r:12, fill:'#10b981', stroke:'#065f46', 'stroke-width':2.5}));
+                    svg.appendChild(svgEl('text', {x:450, y:50, 'text-anchor':'middle', fill:'#0f172a', 'font-size':16, 'font-weight':'900'}, p.ringLifted ? 'Ring Lifted! Marble Flies Straight Along Tangent' : `Polygon Track (${sides} sides) → Uniform Circular Motion`));
+                } else {
+                    // Spinning Disc Fig 4.33
+                    const rot = (this.time / p.periodT) * 360;
+                    const g = svgEl('g', {transform:`translate(${cx},${cy}) rotate(${rot})`});
+                    g.appendChild(svgEl('circle', {cx:0, cy:0, r:175, fill:'#fef3c7', stroke:'#b45309', 'stroke-width':4}));
+                    g.appendChild(svgEl('circle', {cx:0, cy:0, r:100, fill:'none', stroke:'#cbd5e1', 'stroke-dasharray':'4 4'}));
+                    for (let i=1; i<=12; i++) {
+                        const a = (i/12)*Math.PI*2 - Math.PI/2;
+                        g.appendChild(svgEl('text', {x:Math.cos(a)*150, y:Math.sin(a)*150+5, 'text-anchor':'middle', fill:'#be123c', 'font-size':15, 'font-weight':'900'}, i));
+                    }
+                    ['A','B','C','D','E','F'].forEach((ch, i) => {
+                        const a = (i/6)*Math.PI*2 - Math.PI/2;
+                        g.appendChild(svgEl('text', {x:Math.cos(a)*82, y:Math.sin(a)*82+5, 'text-anchor':'middle', fill:'#0369a1', 'font-size':15, 'font-weight':'900'}, ch));
+                    });
+                    svg.appendChild(g);
+                    svg.appendChild(svgEl('text', {x:450, y:50, 'text-anchor':'middle', fill:'#0f172a', 'font-size':16, 'font-weight':'900'}, 'Fig. 4.33: Outer Numbers Move Faster (Larger 2πR) & Blur First!'));
+                }
+            }
+        }
+
+        renderMiniSVG() {
+            const svg = this.miniSvg, p = this.params;
+            svg.innerHTML = '';
+            svg.appendChild(svgEl('rect', {x:0, y:0, width:240, height:130, rx:8, fill:'#f8fafc', stroke:'#e2e8f0'}));
+            if (this.topic === 'disp') {
+                const dist = p.turnDist + p.backDist, disp = Math.abs(p.turnDist - p.backDist);
+                const w1 = (dist / 240) * 180, w2 = (disp / 240) * 180;
+                svg.appendChild(svgEl('text', {x:16, y:32, fill:'#047857', 'font-size':10, 'font-weight':'800'}, `Distance: ${dist} m`));
+                svg.appendChild(svgEl('rect', {x:16, y:40, width:Math.max(8,w1), height:16, rx:4, fill:'#10b981'}));
+                svg.appendChild(svgEl('text', {x:16, y:82, fill:'#be123c', 'font-size':10, 'font-weight':'800'}, `|Displacement|: ${disp} m`));
+                svg.appendChild(svgEl('rect', {x:16, y:90, width:Math.max(4,w2), height:16, rx:4, fill:'#e11d48'}));
+            } else if (this.topic === 'accel') {
+                const u = p.uKmh/3.6, a = p.wetRoad ? p.decel*0.5 : p.decel;
+                const dR = u*p.reactionT, dB = (u*u)/(2*a), tot = Math.max(1, dR+dB);
+                svg.appendChild(svgEl('text', {x:16, y:32, fill:'#b45309', 'font-size':10, 'font-weight':'800'}, `Reaction: ${dR.toFixed(1)}m`));
+                svg.appendChild(svgEl('rect', {x:16, y:40, width:(dR/tot)*200, height:18, rx:4, fill:'#f59e0b'}));
+                svg.appendChild(svgEl('text', {x:16, y:82, fill:'#be123c', 'font-size':10, 'font-weight':'800'}, `Braking: ${dB.toFixed(1)}m`));
+                svg.appendChild(svgEl('rect', {x:16, y:90, width:(dB/tot)*200, height:18, rx:4, fill:'#e11d48'}));
+            } else {
+                const a = this.topic === 'circular' ? (2*Math.PI*4/p.periodT) : p.xtSlopeA;
+                const b = this.topic === 'circular' ? (2*Math.PI*7/p.periodT) : p.xtSlopeB;
+                svg.appendChild(svgEl('text', {x:16, y:32, fill:'#0369a1', 'font-size':10, 'font-weight':'800'}, this.topic==='circular'?`Inner (4cm): ${a.toFixed(1)}`:`Series A: ${a}`));
+                svg.appendChild(svgEl('rect', {x:16, y:40, width:Math.min(200, Math.max(8, a*5)), height:16, rx:4, fill:'#0284c7'}));
+                svg.appendChild(svgEl('text', {x:16, y:82, fill:'#b45309', 'font-size':10, 'font-weight':'800'}, this.topic==='circular'?`Outer (7cm): ${b.toFixed(1)}`:`Series B: ${b}`));
+                svg.appendChild(svgEl('rect', {x:16, y:90, width:Math.min(200, Math.max(8, b*5)), height:16, rx:4, fill:'#d97706'}));
+            }
+        }
+
+        loop(ts) {
+            const dt = Math.min(0.05, (ts - this.lastTs) / 1000);
+            this.lastTs = ts;
+            if (this.isPlaying) {
+                this.time += dt;
+                this.telTime.innerText = `t = ${this.time.toFixed(2)}s`;
+                this.renderMainSVG();
+            }
+            requestAnimationFrame(t => this.loop(t));
+        }
+    }
+
+    window.onload = () => { window.sim = new MotionLab(); };
+    
+    
+    // KaTeX auto-render observer on insight panel
+    window.addEventListener('DOMContentLoaded', () => {
+        const ib = document.getElementById('insight-body');
+        if (ib && window.MutationObserver) {
+            let busy = false;
+            new MutationObserver(() => {
+                if (busy || !window.renderMathInElement) return;
+                busy = true;
+                try { renderMathInElement(ib, { delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}] }); } catch(e) {}
+                busy = false;
+            }).observe(ib, { childList: true, subtree: true });
+        }
+    });
+    </script>
+<script id="vls-audio-voice-engine">
+(function() {
+  const synth = window.speechSynthesis || null;
+  let audioCtx = null;
+  let voiceEnabled = false;
+  let lastTick = 0;
+
+  function getInst() { return window.sim || window.lab || null; }
+
+  function isSoundActive() {
+    const inst = getInst();
+    if (!inst) return true;
+    if (typeof inst.soundEnabled === 'boolean') return inst.soundEnabled;
+    if (typeof inst.soundOn === 'boolean') return inst.soundOn;
+    return true;
+  }
+
+  function ensureCtx() {
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      const inst = getInst();
+      if (inst && !inst.audioCtx && audioCtx) inst.audioCtx = audioCtx;
+      return audioCtx;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function playNote(freq, dur, vol, type, delay) {
+    if (!isSoundActive()) return;
+    const ctx = ensureCtx();
+    if (!ctx) return;
+    const t0 = ctx.currentTime + (delay || 0);
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(Math.max(60, Math.min(2400, freq)), t0);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(vol || 0.08, t0 + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + (dur || 0.09));
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(t0);
+    osc.stop(t0 + (dur || 0.09) + 0.015);
+  }
+
+  function playNoiseBurst(dur, vol) {
+    if (!isSoundActive()) return;
+    const ctx = ensureCtx();
+    if (!ctx) return;
+    const len = Math.max(200, Math.floor(ctx.sampleRate * (dur || 0.06)));
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.35));
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const flt = ctx.createBiquadFilter();
+    flt.type = 'bandpass';
+    flt.frequency.value = 1800;
+    const g = ctx.createGain();
+    g.gain.value = vol || 0.12;
+    src.connect(flt);
+    flt.connect(g);
+    g.connect(ctx.destination);
+    src.start();
+  }
+
+  function updateVoiceBtn(speaking) {
+    const btn = document.getElementById('btn-voice-toggle');
+    const icon = document.getElementById('voice-icon');
+    const lbl = document.getElementById('voice-label');
+    if (!btn) return;
+    if (voiceEnabled) {
+      btn.className = 'px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold rounded-lg transition shadow-xs border border-emerald-400 flex items-center gap-1 cursor-pointer';
+      if (icon) icon.textContent = speaking ? '🔊' : '🎙️';
+      if (lbl) lbl.textContent = speaking ? 'Speaking...' : 'Voice ON';
+    } else {
+      btn.className = 'px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold rounded-lg transition shadow-xs border border-slate-300 flex items-center gap-1 cursor-pointer';
+      if (icon) icon.textContent = '🎙️';
+      if (lbl) lbl.textContent = 'Voice';
+    }
+  }
+
+  function pickVoice() {
+    if (!synth || !synth.getVoices) return null;
+    const vs = synth.getVoices();
+    if (!vs || !vs.length) return null;
+    return vs.find(v => /en-IN/i.test(v.lang)) ||
+           vs.find(v => /en-(GB|US)/i.test(v.lang) && /natural|google|microsoft/i.test(v.name)) ||
+           vs.find(v => /^en/i.test(v.lang)) || vs[0];
+  }
+
+  function speakText(text) {
+    if (!voiceEnabled || !synth || !text) return;
+    try {
+      synth.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      const v = pickVoice();
+      if (v) u.voice = v;
+      u.lang = (v && v.lang) || 'en-US';
+      u.rate = 1.02;
+      u.pitch = 1.0;
+      u.onstart = () => updateVoiceBtn(true);
+      u.onend = () => updateVoiceBtn(false);
+      u.onerror = () => updateVoiceBtn(false);
+      synth.speak(u);
+    } catch (e) {}
+  }
+
+  function buildTopicNarration() {
+    const act = document.querySelector('#topic-bar .topic-pill.active');
+    const title = act ? act.textContent.trim().replace(/^\d+(?:\.\d+)*\s*/, '') : (document.querySelector('h1')?.textContent || 'Simulation');
+    const q = document.getElementById('editorial-question')?.textContent?.trim() || '';
+    const eng = document.getElementById('live-math-english')?.textContent?.trim() || '';
+    const coach = document.getElementById('coach-advice-text')?.textContent?.trim() || '';
+    return [title + '.', q, eng, coach].filter(Boolean).join(' ');
+  }
+
+  window.VLS_AUDIO = {
+    toggleVoice() {
+      voiceEnabled = !voiceEnabled;
+      ensureCtx();
+      if (voiceEnabled) {
+        this.playChime();
+        updateVoiceBtn(false);
+        speakText(buildTopicNarration());
+      } else {
+        if (synth) synth.cancel();
+        playNote(360, 0.08, 0.06, 'sine', 0);
+        updateVoiceBtn(false);
+      }
+    },
+    speak(text) {
+      speakText(text || buildTopicNarration());
+    },
+    playChime() {
+      playNote(523.25, 0.11, 0.07, 'triangle', 0);
+      playNote(659.25, 0.12, 0.07, 'triangle', 0.06);
+      playNote(783.99, 0.16, 0.06, 'sine', 0.12);
+    },
+    playActionFx() {
+      const fn = (location.pathname + document.title).toLowerCase();
+      if (fn.includes('electrostatic') || fn.includes('capacitor') || fn.includes('atom')) {
+        playNoiseBurst(0.055, 0.14);
+        playNote(480, 0.12, 0.07, 'sawtooth', 0.01);
+      } else if (fn.includes('sound')) {
+        const inst = getInst();
+        const hz = (inst && inst.params && (inst.params.freq || inst.params.nu)) || 440;
+        playNote(Math.max(140, Math.min(1400, Number(hz) || 440)), 0.25, 0.09, 'sine', 0);
+      } else {
+        playNote(440, 0.10, 0.08, 'triangle', 0);
+        playNote(587.3, 0.14, 0.07, 'sine', 0.06);
+      }
+    },
+    playSliderTick(ratio) {
+      const now = performance.now();
+      if (now - lastTick < 65) return;
+      lastTick = now;
+      const freq = 300 + (isFinite(ratio) ? ratio : 0.5) * 480;
+      playNote(freq, 0.04, 0.045, 'triangle', 0);
+    }
+  };
+
+  const unlock = () => { ensureCtx(); };
+  window.addEventListener('pointerdown', unlock, { once: true });
+  window.addEventListener('keydown', unlock, { once: true });
+
+  document.addEventListener('input', (e) => {
+    const el = e.target;
+    if (el && el.tagName === 'INPUT' && el.type === 'range') {
+      const min = parseFloat(el.min) || 0, max = parseFloat(el.max) || 100, val = parseFloat(el.value) || 0;
+      const ratio = max > min ? (val - min) / (max - min) : 0.5;
+      if (/freq|nu|pitch/i.test(el.id)) {
+        const now = performance.now();
+        if (now - lastTick >= 90) { lastTick = now; playNote(Math.max(140, Math.min(1400, val)), 0.14, 0.07, 'sine', 0); }
+      } else {
+        window.VLS_AUDIO.playSliderTick(ratio);
+      }
+    }
+  });
+
+  document.addEventListener('change', (e) => {
+    const el = e.target;
+    if (el && el.tagName === 'INPUT' && el.type === 'checkbox') {
+      playNote(el.checked ? 620 : 420, 0.07, 0.06, 'sine', 0);
+    }
+  });
+
+  let attached = false;
+  function hookSimAudio() {
+    const inst = getInst();
+    if (!inst || attached) return false;
+    attached = true;
+
+    if (typeof inst.selectTopic === 'function') {
+      const origSel = inst.selectTopic.bind(inst);
+      inst.selectTopic = function(t) {
+        origSel(t);
+        window.VLS_AUDIO.playChime();
+        if (voiceEnabled) setTimeout(() => speakText(buildTopicNarration()), 60);
+      };
+    }
+    if (typeof inst.applyPreset === 'function') {
+      const origPre = inst.applyPreset.bind(inst);
+      inst.applyPreset = function(k) {
+        origPre(k);
+        playNote(587.3, 0.09, 0.07, 'triangle', 0);
+        if (voiceEnabled) setTimeout(() => speakText(buildTopicNarration()), 60);
+      };
+    }
+    const actBtn = document.getElementById('btn-hit');
+    if (actBtn) actBtn.addEventListener('click', () => window.VLS_AUDIO.playActionFx());
+    return true;
+  }
+
+  window.addEventListener('load', hookSimAudio);
+  const poll = setInterval(() => { if (hookSimAudio()) clearInterval(poll); }, 50);
+})();
+</script>
+<script id="vls-technical-svg-upgrade">
+(function() {
+  const TOPICS = {"chapter_03":{"hierarchy":{"q":"How do specialized cells assemble into tissues, organs & systems?","math":"Cell &rarr; Tissue &rarr; Organ &rarr; Organ System &rarr; Organism","eng":"Division of labour increases physiological efficiency across multicellular levels.","loupe":{"ax":450,"ay":220,"lx":790,"ly":122,"cap":"cellular differentiation & junctions","kind":"cell"},"leaders":[[180,260,120,485,"organized cell sheet","start"],[450,195,450,52,"emergent organ function","middle"]]},"meristem":{"q":"Where do plants divide continuously to grow taller & wider?","math":"H(t) = H<sub>0</sub> + r<sub>apical</sub>&middot;t &nbsp;|&nbsp; R(t) = R<sub>0</sub> + r<sub>cambium</sub>&middot;t","eng":"Apical & intercalary meristems elongate shoots; lateral cambium thickens stem girth.","loupe":{"ax":320,"ay":118,"lx":790,"ly":122,"cap":"dense meristematic mitosis","kind":"mitosis"},"leaders":[[320,120,155,86,"apical meristem tip","end"],[320,320,155,365,"lateral cambium ring","end"]]},"permanent":{"q":"How do xylem vessels pull water upward without a mechanical pump?","math":"&Delta;&Psi; = &minus;&rho;gh &minus; 2T / r<sub>meniscus</sub> &nbsp;(transpiration tension)","eng":"Dead lignified xylem tracheids carry water upward; living phloem transports sucrose bidirectionally.","loupe":{"ax":295,"ay":260,"lx":790,"ly":122,"cap":"lignified xylem & sieve plate","kind":"xylem"},"leaders":[[295,250,150,185,"xylem vessel lumen","end"],[545,275,675,380,"phloem sieve flow","start"]]},"animal":{"q":"Why do animal tissues match cell geometry to mechanical function?","math":"Diffusion Flux &prop; Area / &delta;x &nbsp;|&nbsp; F<sub>muscle</sub> = N<sub>myosin</sub> &middot; f<sub>0</sub>","eng":"Thin squamous linings speed diffusion while striated sarcomeres generate directional force.","loupe":{"ax":450,"ay":255,"lx":790,"ly":122,"cap":"actin-myosin cross-bridge cycle","kind":"sarcomere"},"leaders":[[250,260,115,485,"extracellular matrix","start"],[450,255,595,485,"specialized organelle layout","start"]]},"joints":{"q":"What reduces friction inside freely movable synovial joints?","math":"F<sub>friction</sub> = &mu;<sub>synovial</sub> &middot; N &nbsp;(&mu; &approx; 0.005)","eng":"Hyaline articular cartilage and synovial fluid cushion bones across hinge & ball-socket motion.","loupe":{"ax":445,"ay":245,"lx":790,"ly":122,"cap":"synovial film & cartilage cushion","kind":"joint"},"leaders":[[445,245,165,165,"articular cartilage cap","end"],[470,285,660,415,"synovial fluid capsule","start"]]},"totipotency":{"q":"Can a single differentiated carrot cell regenerate an entire plant?","math":"Explant Cell + Auxin/Cytokinin &rarr; Callus &rarr; Embryoid &rarr; Plantlet","eng":"Plant somatic cells retain complete nuclear genetic totipotency under balanced hormones.","loupe":{"ax":440,"ay":265,"lx":790,"ly":122,"cap":"dedifferentiating callus cluster","kind":"mitosis"},"leaders":[[250,275,130,185,"phloem explant disc","end"],[610,265,695,420,"regenerated shoot","start"]]}},"chapter_04":{"disp":{"q":"When does total path distance exceed straight-line net displacement?","math":"s = &int;|v| dt &ge; |&Delta;x&#x20d7;| = |x<sub>f</sub> &minus; x<sub>i</sub>|","eng":"Reversing or curving adds scalar path length while vector displacement stays straight-line.","loupe":{"ax":450,"ay":255,"lx":790,"ly":118,"cap":"vector delta-x vs path arc","kind":"vector"},"leaders":[[220,255,140,465,"reference origin O","start"],[580,255,665,465,"instantaneous position x(t)","start"]]},"accel":{"q":"How rapidly does velocity change under uniform acceleration?","math":"a = (v &minus; u) / t &nbsp;|&nbsp; s<sub>brake</sub> = u&sup2; / (2|a|)","eng":"Doubling initial speed quadruples braking distance for fixed deceleration.","loupe":{"ax":440,"ay":280,"lx":790,"ly":118,"cap":"velocity vector growth per second","kind":"accel"},"leaders":[[340,285,165,175,"net velocity vector v(t)","end"],[520,315,645,455,"uniform tick intervals","start"]]},"xt":{"q":"What physical quantity does the slope of a position&ndash;time graph measure?","math":"v(t) = dx / dt = tan(&theta;<sub>tangent</sub>)","eng":"Steeper upward slope means faster forward velocity; horizontal flat line means rest.","loupe":{"ax":430,"ay":245,"lx":790,"ly":118,"cap":"local tangent rise/run = v","kind":"tangent"},"leaders":[[250,360,145,465,"elapsed time axis t","start"],[460,220,585,145,"slope tan(&theta;) = speed","start"]]},"vt":{"q":"How do slope and shaded area of a v&ndash;t graph yield motion equations?","math":"&Delta;x = &int;v dt = ut + &frac12;at&sup2; &nbsp;|&nbsp; v&sup2; = u&sup2; + 2as","eng":"Curve slope gives acceleration a, while shaded area underneath gives displacement &Delta;x.","loupe":{"ax":450,"ay":260,"lx":790,"ly":118,"cap":"differential strip v(t)&middot;dt","kind":"area"},"leaders":[[320,310,165,455,"shaded displacement area","start"],[520,210,625,145,"constant slope = a","start"]]},"circular":{"q":"Why does uniform circular speed still require centripetal acceleration?","math":"v = 2&pi;R / T &nbsp;|&nbsp; a<sub>c</sub> = v&sup2; / R &nbsp;(directed toward centre)","eng":"Speed stays scalar-constant while continuous turning pulls the velocity vector inward.","loupe":{"ax":450,"ay":180,"lx":790,"ly":118,"cap":"v perpendicular to centripetal a_c","kind":"orbit"},"leaders":[[450,265,175,465,"centre of curvature","start"],[530,185,650,385,"tangential release path","start"]]}},"chapter_05":{"tyndall":{"q":"Why does a laser beam glow inside milk or fog, yet stay invisible in brine?","math":"I<sub>scatter</sub> &prop; r<sup>6</sup> / &lambda;<sup>4</sup> &nbsp;(1 nm &lt; d<sub>colloid</sub> &lt; 1000 nm)","eng":"Colloidal micelles (~1&ndash;1000 nm) scatter visible wavelengths via the Tyndall effect.","loupe":{"ax":470,"ay":265,"lx":790,"ly":118,"cap":"micelle light cone scattering","kind":"tyndall"},"leaders":[[220,265,120,455,"collimated beam source","start"],[500,265,645,455,"dispersed phase scattering","start"]]},"solubility":{"q":"How does solution temperature shift saturation concentration in water?","math":"Mass % = (m<sub>solute</sub> / m<sub>solution</sub>) &times; 100%","eng":"Undissolved solute precipitates once dissolved mass exceeds thermal solubility S(T).","loupe":{"ax":440,"ay":280,"lx":790,"ly":118,"cap":"solute dissolution equilibrium","kind":"crystal"},"leaders":[[440,280,145,165,"hydrated ion shells","end"],[480,395,640,470,"excess crystal bed","start"]]},"crystal":{"q":"Why does slow cooling yield purer CuSO<sub>4</sub> crystals than boiling dry?","math":"&sigma; = (C &minus; C<sub>sat</sub>) / C<sub>sat</sub> &gt; 0 &nbsp;(controlled nucleation)","eng":"Gradual supersaturation lets Cu&sup2;&plus; & SO<sub>4</sub>&sup2;&minus; ions lock into pure lattices cleanly.","loupe":{"ax":450,"ay":280,"lx":790,"ly":118,"cap":"triclinic CuSO4&middot;5H2O lattice","kind":"crystal"},"leaders":[[340,280,155,180,"saturated blue filtrate","end"],[520,360,660,455,"pure crystal seed face","start"]]},"distill":{"q":"How are miscible liquids separated cleanly by boiling point difference?","math":"&Delta;T<sub>b</sub> = T<sub>b</sub>(B) &minus; T<sub>b</sub>(A) &ge; 25 K (simple) | &lt; 25 K (fractional)","eng":"Glass beads in the fractionating column repeatedly condense the higher-boiling vapour back down.","loupe":{"ax":390,"ay":185,"lx":790,"ly":118,"cap":"vapour-liquid reflux beads","kind":"condenser"},"leaders":[[275,290,125,455,"boiling mixture flask","start"],[525,210,650,390,"water-cooled Liebig condenser","start"]]},"chrom":{"q":"How does paper chromatography resolve mixed ink dyes cleanly?","math":"R<sub>f</sub> = d<sub>pigment</sub> / d<sub>solvent front</sub> &nbsp;(0 &lt; R<sub>f</sub> &lt; 1)","eng":"Dyes more soluble in the mobile solvent climb faster toward the rising solvent front.","loupe":{"ax":450,"ay":220,"lx":790,"ly":118,"cap":"capillary cellulose partitioning","kind":"chrom"},"leaders":[[450,355,155,450,"baseline pencil origin","start"],[450,165,635,345,"rising solvent front","start"]]},"hetero":{"q":"Which physical force separates immiscible liquids & fine colloids?","math":"F<sub>centrifuge</sub> = m&omega;&sup2;r &nbsp;|&nbsp; &Delta;P<sub>layer</sub> = &Delta;&rho;&middot;g&middot;h","eng":"Density differences stratify funnels while high-RPM rotation amplifies radial sedimentation.","loupe":{"ax":450,"ay":255,"lx":790,"ly":118,"cap":"radial density stratification","kind":"orbit"},"leaders":[[340,260,130,175,"less-dense upper phase","end"],[490,340,650,455,"dense sediment / lower phase","start"]]}},"chapter_06":{"balanced":{"q":"When do opposing forces keep velocity constant instead of zero?","math":"&Sigma;F&#x20d7; = F&#x20d7;<sub>applied</sub> &minus; F&#x20d7;<sub>resist</sub> = 0 &nbsp;&rArr;&nbsp; a&#x20d7; = 0","eng":"Zero net force causes zero acceleration; a sliding block maintains uniform velocity.","loupe":{"ax":450,"ay":270,"lx":790,"ly":118,"cap":"force-pair vector equilibrium","kind":"vector"},"leaders":[[330,275,145,180,"opposing drag / friction","end"],[570,275,665,420,"applied thrust vector","start"]]},"friction":{"q":"Why must static friction be overcome before sliding motion begins?","math":"f<sub>s,max</sub> = &mu;<sub>s</sub>N &gt; f<sub>k</sub> = &mu;<sub>k</sub>N","eng":"Microscopic surface asperities interlock at rest; once moving, kinetic friction drops slightly.","loupe":{"ax":450,"ay":345,"lx":790,"ly":118,"cap":"micro-asperity interlocking","kind":"asperity"},"leaders":[[450,345,165,455,"contact boundary interface","start"],[450,240,645,155,"normal reaction N = mg","start"]]},"second":{"q":"How do airbags reduce peak impact force during a collision?","math":"F<sub>avg</sub> = &Delta;p / &Delta;t = m(v &minus; u) / &Delta;t","eng":"Stretching collision time &Delta;t lowers deceleration force proportionately for the same impulse.","loupe":{"ax":460,"ay":265,"lx":790,"ly":118,"cap":"impulse area J = &int;F dt","kind":"area"},"leaders":[[320,285,150,455,"momentum p = mv","start"],[560,265,660,425,"cushioned contact &Delta;t","start"]]},"third":{"q":"If action and reaction are equal and opposite, why don&rsquo;t they cancel?","math":"F&#x20d7;<sub>AB</sub> = &minus;F&#x20d7;<sub>BA</sub> &nbsp;(acting on two distinct bodies)","eng":"Action-reaction pairs act on separate bodies, giving each acceleration F/m.","loupe":{"ax":450,"ay":260,"lx":790,"ly":118,"cap":"equal opposite contact stress","kind":"vector"},"leaders":[[310,265,150,175,"reaction force F_BA","end"],[580,265,665,420,"action force F_AB","start"]]},"system":{"q":"How does string tension accelerate coupled masses over a pulley?","math":"a = (m<sub>2</sub> &minus; m<sub>1</sub>)g / (m<sub>1</sub> + m<sub>2</sub>) &nbsp;|&nbsp; T = 2m<sub>1</sub>m<sub>2</sub>g / (m<sub>1</sub> + m<sub>2</sub>)","eng":"Net unbalanced gravity accelerates the combined inertia of both masses simultaneously.","loupe":{"ax":450,"ay":155,"lx":790,"ly":118,"cap":"frictionless sheave & tension T","kind":"pulley"},"leaders":[[450,155,180,125,"grooved pulley sheave","end"],[530,315,660,445,"taut inextensible cord","start"]]}},"chapter_07":{"work":{"q":"When does a strong applied force perform zero mechanical work?","math":"W = F &middot; s &middot; cos(&theta;)","eng":"Only the force component parallel to displacement transfers energy (cos 90&deg; = 0).","loupe":{"ax":440,"ay":275,"lx":790,"ly":118,"cap":"parallel projection F cos(&theta;)","kind":"vector"},"leaders":[[440,275,160,175,"applied force angle &theta;","end"],[560,345,665,455,"horizontal displacement s","start"]]},"ke":{"q":"Why does doubling vehicle speed multiply kinetic energy fourfold?","math":"&Delta;K = &frac12;mv&sup2; &minus; &frac12;mu&sup2; = W<sub>net</sub>","eng":"Kinetic energy scales quadratically with velocity, quadrupling stopping work at 2v.","loupe":{"ax":450,"ay":275,"lx":790,"ly":118,"cap":"quadratic energy scaling v&sup2;","kind":"accel"},"leaders":[[340,285,145,455,"inertial mass m","start"],[560,275,665,425,"velocity squared impact","start"]]},"pe":{"q":"Does total mechanical energy remain conserved during free fall or swinging?","math":"E<sub>mech</sub> = U + K = mgh + &frac12;mv&sup2; = constant","eng":"Gravitational potential energy converts smoothly into kinetic energy without loss.","loupe":{"ax":450,"ay":245,"lx":790,"ly":118,"cap":"instantaneous U &harr; K exchange","kind":"pendulum"},"leaders":[[310,200,150,155,"reference height h","end"],[550,360,665,455,"zero datum h = 0","start"]]},"power":{"q":"What sets the mechanical power delivered to a Himalayan gharat waterwheel?","math":"P = W / t = &eta; &middot; &rho; &middot; Q &middot; g &middot; H","eng":"Higher water head H and volumetric flow rate Q transfer more Joules per second to paddles.","loupe":{"ax":440,"ay":275,"lx":790,"ly":118,"cap":"impulse torque on paddle vane","kind":"turbine"},"leaders":[[310,195,145,145,"falling water jet Q","end"],[480,315,650,445,"rotating shaft torque &tau;","start"]]},"machines":{"q":"Can a lever, pulley or ramp multiply force without creating free energy?","math":"MA = F<sub>load</sub> / F<sub>effort</sub> &le; IMA &nbsp;|&nbsp; W<sub>out</sub> &le; W<sub>in</sub>","eng":"Mechanical advantage trades smaller effort force for proportionally longer pulling distance.","loupe":{"ax":440,"ay":270,"lx":790,"ly":118,"cap":"effort arm vs load arm torque","kind":"pulley"},"leaders":[[320,320,145,455,"fulcrum / incline support","start"],[555,250,665,395,"mechanical advantage ratio","start"]]}},"chapter_08":{"models":{"q":"Why did J.J. Thomson conclude electrons are universal building blocks of matter?","math":"e / m<sub>e</sub> = 1.758 &times; 10<sup>11</sup> C/kg &nbsp;(independent of gas)","eng":"Cathode rays deflect uniformly toward the positive plate regardless of residual tube gas.","loupe":{"ax":450,"ay":255,"lx":790,"ly":118,"cap":"negatively charged e&minus; stream","kind":"cathode"},"leaders":[[220,255,130,455,"high-voltage cathode (&minus;)","start"],[510,255,645,455,"electrostatic deflection plates","start"]]},"rutherford":{"q":"Why did 1 in 12,000 &alpha;-particles rebound nearly 180&deg; from gold foil?","math":"r<sub>min</sub> = (2Ze&sup2;) / (4&pi;&varepsilon;<sub>0</sub>&middot;K<sub>&alpha;</sub>) &approx; 10<sup>&minus;14</sup> m","eng":"Most &alpha;-particles pass through empty space; rare close approaches repel off a dense +Ze nucleus.","loupe":{"ax":450,"ay":265,"lx":790,"ly":118,"cap":"hyperbolic Coulomb scattering","kind":"scatter"},"leaders":[[220,265,135,455,"collimated &alpha; (He&sup2;&plus;) beam","start"],[450,265,595,455,"gold nucleus (+79e) core","start"]]},"bohr":{"q":"Why don&rsquo;t orbiting atomic electrons spiral inward while radiating energy?","math":"mvr = n(h / 2&pi;) &nbsp;|&nbsp; Max Shell Capacity = 2n&sup2;","eng":"Electrons stay quantized inside discrete stationary shells (K, L, M, N) unless jumping between levels.","loupe":{"ax":450,"ay":245,"lx":790,"ly":118,"cap":"discrete n=1,2,3 energy jump","kind":"bohr"},"leaders":[[450,265,165,455,"dense central nucleus","start"],[545,220,655,405,"quantized 2n&sup2; electron shell","start"]]},"nucleons":{"q":"How do proton number Z and nucleon number A control chemical valency?","math":"A = Z + N<sub>neutrons</sub> &nbsp;|&nbsp; Valency = e<sub>v</sub> or (8 &minus; e<sub>v</sub>)","eng":"Atomic number Z locks elemental identity while valence-shell electrons set combining capacity.","loupe":{"ax":440,"ay":255,"lx":790,"ly":118,"cap":"nucleons (p&plus;, n&deg;) + valence ring","kind":"bohr"},"leaders":[[440,255,155,175,"proton + neutron cluster","end"],[550,255,655,435,"outermost valence shell","start"]]},"isotopes":{"q":"Why is Chlorine&rsquo;s atomic mass 35.5 u instead of an integer?","math":"A<sub>avg</sub> = &Sigma;(f<sub>i</sub> &middot; M<sub>i</sub>) = 0.75(35) + 0.25(37) = 35.5 u","eng":"Isotopes share identical Z protons & chemistry while differing in neutron count and abundance.","loupe":{"ax":445,"ay":265,"lx":790,"ly":118,"cap":"extra neutrons preserve Z=17","kind":"bohr"},"leaders":[[320,265,145,455,"Cl-35 (18 neutrons, 75%)","start"],[565,265,665,455,"Cl-37 (20 neutrons, 25%)","start"]]}},"chapter_09":{"conservation":{"q":"Why does total sealed-flask mass remain strictly constant after reaction?","math":"&Sigma;m<sub>reactants</sub> = &Sigma;m<sub>products</sub> &nbsp;(closed system)","eng":"Chemical reactions rearrange existing atoms into new bonds without altering total atomic count.","loupe":{"ax":440,"ay":270,"lx":790,"ly":118,"cap":"atom count conserved 1:1","kind":"lattice"},"leaders":[[310,290,145,455,"sealed stopper prevents gas loss","start"],[550,320,665,455,"precision mass balance","start"]]},"proportions":{"q":"Why does pure water always contain Hydrogen and Oxygen in a 1 : 8 mass ratio?","math":"m<sub>H</sub> : m<sub>O</sub> = (2 &times; 1 u) : (1 &times; 16 u) = 1 : 8","eng":"Every chemical compound combines its elements in a fixed whole-number atomic ratio.","loupe":{"ax":440,"ay":255,"lx":790,"ly":118,"cap":"fixed 2H : 1O stoichiometry","kind":"covalent"},"leaders":[[335,265,145,175,"fixed reactant stoichiometry","end"],[545,285,665,435,"unreacted excess left over","start"]]},"covalent":{"q":"How do non-metal atoms complete stable shells by sharing electron pairs?","math":"Bond Order = Shared Electron Pairs (1, 2, or 3)","eng":"Overlapping valence orbitals allow both nuclei to share localized bonding electron pairs.","loupe":{"ax":450,"ay":255,"lx":790,"ly":118,"cap":"shared electron-pair overlap","kind":"covalent"},"leaders":[[360,255,155,175,"shared bonding cloud","end"],[540,255,655,435,"completed octet configuration","start"]]},"ionic":{"q":"Why do solid NaCl crystals insulate while aqueous or molten NaCl conducts?","math":"F<sub>Coulomb</sub> = k&middot;q<sub>1</sub>q<sub>2</sub> / r&sup2; &nbsp;(lattice locked vs mobile ions)","eng":"Electrostatic crystal bonds lock ions until water hydration or heat frees them to carry current.","loupe":{"ax":445,"ay":265,"lx":790,"ly":118,"cap":"hydrated Na&plus; & Cl&minus; drift","kind":"lattice"},"leaders":[[330,275,145,455,"alternating cation-anion lattice","start"],[560,265,665,425,"mobile charge carriers","start"]]},"formula":{"q":"How does criss-crossing ionic valencies produce electrically neutral formulas?","math":"a(M<sup>b+</sup>) + b(X<sup>a&minus;</sup>) &rarr; M<sub>a</sub>X<sub>b</sub> &nbsp;(&Sigma;charge = 0)","eng":"Subscripts balance total cation positive charge against total anion negative charge.","loupe":{"ax":450,"ay":260,"lx":790,"ly":118,"cap":"zero net ionic charge balance","kind":"lattice"},"leaders":[[340,260,145,175,"cation valency exchange","end"],[550,260,665,435,"electrolyte circuit test","start"]]}},"chapter_10":{"medium":{"q":"Why does a ringing electric bell fade inside an evacuated glass bell jar?","math":"v<sub>sound</sub> = &radic;(B / &rho;) &nbsp;(elastic medium required)","eng":"Sound needs elastic molecular collisions to propagate; vacuum transmits zero mechanical pressure waves.","loupe":{"ax":430,"ay":245,"lx":790,"ly":118,"cap":"molecular collision density","kind":"sound"},"leaders":[[430,245,155,175,"vibrating bell striker","end"],[490,390,650,465,"vacuum evacuation manifold","start"]]},"longitudinal":{"q":"How do air molecules move relative to wave propagation in sound?","math":"&Delta;P(x,t) = &Delta;P<sub>max</sub> cos(kx &minus; &omega;t)","eng":"Particles oscillate back-and-forth parallel to wave motion, creating compressions & rarefactions.","loupe":{"ax":440,"ay":255,"lx":790,"ly":118,"cap":"longitudinal particle oscillation","kind":"sound"},"leaders":[[310,255,140,455,"high-density compression C","start"],[520,255,655,455,"low-density rarefaction R","start"]]},"waveprops":{"q":"How are wave speed, wavelength & frequency coupled inside a medium?","math":"v = &lambda; &middot; &nu; = &lambda; / T &nbsp;(&approx; 343 m/s in air at 20 &deg;C)","eng":"Medium properties fix speed v, so raising frequency &nu; compresses wavelength &lambda; inversely.","loupe":{"ax":440,"ay":235,"lx":790,"ly":118,"cap":"crest-to-crest wavelength &lambda;","kind":"wave"},"leaders":[[330,235,155,165,"crest-to-crest span &lambda;","end"],[540,285,665,435,"oscillation amplitude A","start"]]},"perception":{"q":"Which physical wave feature governs perceived pitch versus loudness?","math":"Pitch &harr; &nu; (Hz) &nbsp;|&nbsp; Loudness &prop; A&sup2; &nbsp;|&nbsp; Timbre &harr; Harmonics","eng":"Frequency controls musical pitch while squared amplitude determines acoustic energy hitting the ear.","loupe":{"ax":440,"ay":255,"lx":790,"ly":118,"cap":"tympanic membrane & ossicles","kind":"wave"},"leaders":[[250,265,120,455,"acoustic pressure input","start"],[530,255,655,435,"cochlear frequency mapping","start"]]},"echo":{"q":"What minimum reflecting distance produces a distinct human echo?","math":"d = (v &middot; t<sub>echo</sub>) / 2 &nbsp;(t &ge; 0.1 s &rArr; d<sub>min</sub> &approx; 17.2 m)","eng":"Persistence of hearing (~0.1 s) requires the round-trip reflection path to span at least 34.4 m.","loupe":{"ax":460,"ay":245,"lx":790,"ly":118,"cap":"incident & reflected wavefronts","kind":"echo"},"leaders":[[260,275,130,455,"transmitted sonar / voice pulse","start"],[580,255,665,435,"reflective boundary / seabed","start"]]}},"chapter_11":{"asexual":{"q":"How do Amoeba, Hydra and Rhizopus multiply from a single parent?","math":"N(t) = N<sub>0</sub> &middot; 2<sup>t / T<sub>div</sub></sup> &nbsp;(mitotic clones)","eng":"Fission, budding and spore dispersal yield genetically identical clones by mitotic division.","loupe":{"ax":445,"ay":255,"lx":790,"ly":118,"cap":"mitotic karyokinesis & fission","kind":"mitosis"},"leaders":[[340,265,145,455,"parental DNA replication","start"],[540,265,665,435,"identical clonal offspring","start"]]},"meiosis":{"q":"Why must meiosis halve chromosome number before fertilization?","math":"2n (46) &mdash;[Meiosis]&rarr; n (23) + n (23) &mdash;[Zygote]&rarr; 2n (46)","eng":"Meiotic crossing-over shuffles alleles while preserving species chromosome count across generations.","loupe":{"ax":445,"ay":255,"lx":790,"ly":118,"cap":"chiasmata crossing-over exchange","kind":"dna"},"leaders":[[320,255,145,175,"homologous synapsis pair","end"],[560,265,665,435,"haploid (n) recombinant gametes","start"]]},"flower":{"q":"How do pollen tubes deliver twin male gametes to the embryo sac?","math":"Gamete<sub>1</sub> + Egg &rarr; Zygote (2n) &nbsp;|&nbsp; Gamete<sub>2</sub> + 2 Polar &rarr; Endosperm (3n)","eng":"Double fertilization inside the ovule builds both the diploid embryo and triploid food endosperm.","loupe":{"ax":450,"ay":295,"lx":790,"ly":118,"cap":"micropyle pollen-tube entry","kind":"mitosis"},"leaders":[[445,175,165,135,"stigma pollen grain adhesion","end"],[450,325,650,450,"ovule double fertilization","start"]]},"animalrep":{"q":"Why does aquatic external fertilization release vastly more gametes than internal?","math":"P<sub>survive</sub>(internal) &gg; P<sub>survive</sub>(open aquatic spawn)","eng":"Protected internal gestation improves offspring survival compared with exposed aquatic spawning.","loupe":{"ax":445,"ay":255,"lx":790,"ly":118,"cap":"acrosome-zona gamete fusion","kind":"cell"},"leaders":[[330,265,145,455,"gamete dispersal stage","start"],[550,265,665,435,"embryonic metamorphosis stage","start"]]},"human":{"q":"How do pituitary & ovarian hormones synchronize the 28-day menstrual cycle?","math":"FSH / Estrogen &rarr; Day-14 LH Surge (Ovulation) &rarr; Progesterone","eng":"Mid-cycle LH spike triggers ovulation while corpus-luteum progesterone thickens the endometrium.","loupe":{"ax":440,"ay":245,"lx":790,"ly":118,"cap":"follicular maturation & ovulation","kind":"cell"},"leaders":[[340,255,145,175,"anterior pituitary FSH / LH","end"],[540,315,665,445,"endometrial lining thickness","start"]]}},"chapter_12":{"kingdoms":{"q":"Which cellular traits divide life into Whittaker&rsquo;s Five Kingdoms?","math":"Prokaryote vs Eukaryote &nbsp;|&nbsp; Unicellular vs Multicellular &nbsp;|&nbsp; Autotroph vs Heterotroph","eng":"Nuclear membrane, cell wall composition & nutrition sort organisms across five kingdoms.","loupe":{"ax":445,"ay":255,"lx":790,"ly":118,"cap":"prokaryotic nucleoid vs nucleus","kind":"cell"},"leaders":[[320,265,145,455,"moneran cell wall trait","start"],[560,265,665,435,"eukaryotic organelle trait","start"]]},"plantae":{"q":"How do vascular bundles and seeds partition Kingdom Plantae?","math":"Thallophyta &rarr; Bryophyta &rarr; Pteridophyta &rarr; Gymnosperm &rarr; Angiosperm","eng":"Plant evolution sequentially adds xylem-phloem vasculature, naked seeds, and enclosed fruits.","loupe":{"ax":445,"ay":255,"lx":790,"ly":118,"cap":"vascular bundle vs sporophyte","kind":"xylem"},"leaders":[[320,265,145,455,"rhizoids / root differentiation","start"],[560,245,665,415,"enclosed seed / cone bearing","start"]]},"animalia":{"q":"How do body symmetry, coelom & notochord classify Animal Phyla?","math":"Cellular &rarr; Radial &rarr; Bilateral (Acoelomate / Coelomate / Chordata)","eng":"Embryonic germ layers, body cavities and dorsal notochords distinguish animal clades.","loupe":{"ax":445,"ay":255,"lx":790,"ly":118,"cap":"triploblastic coelom cross-section","kind":"cell"},"leaders":[[320,265,145,455,"radial vs bilateral axis","start"],[560,255,665,425,"true coelom / notochord","start"]]},"taxonomy":{"q":"Why does binomial nomenclature assign every species one universal Latin name?","math":"Kingdom &rarr; Phylum &rarr; Class &rarr; Order &rarr; Family &rarr; Genus species","eng":"Combining capitalized Genus and lowercase species eliminates regional common-name confusion.","loupe":{"ax":445,"ay":255,"lx":790,"ly":118,"cap":"nested taxonomic clade filter","kind":"dna"},"leaders":[[320,245,145,175,"broad kingdom rank","end"],[540,325,665,445,"specific binomial epithet","start"]]},"biodiversity":{"q":"How do endemic hotspots and index fossils illuminate biosphere evolution?","math":"H&prime; = &minus;&Sigma; p<sub>i</sub> ln(p<sub>i</sub>) &nbsp;(Shannon Diversity Index)","eng":"Biodiversity hotspots concentrate endemic lineages while rock strata record evolutionary transitions.","loupe":{"ax":445,"ay":265,"lx":790,"ly":118,"cap":"stratigraphic fossil horizon","kind":"crystal"},"leaders":[[320,265,145,455,"endemic richness cluster","start"],[560,285,665,445,"sedimentary fossil stratum","start"]]}},"chapter_13":{"spheres":{"q":"How do Earth&rsquo;s five interconnected spheres exchange mass and energy?","math":"&Sigma;Flux<sub>in</sub> = &Sigma;Flux<sub>out</sub> + &Delta;Storage<sub>sphere</sub>","eng":"Geosphere, Hydrosphere, Atmosphere, Cryosphere & Biosphere form a coupled planetary engine.","loupe":{"ax":445,"ay":255,"lx":790,"ly":118,"cap":"inter-sphere interface flux","kind":"earth"},"leaders":[[315,255,145,175,"atmosphere & cloud vapour","end"],[555,285,665,445,"hydrosphere & lithosphere coupling","start"]]},"radiation":{"q":"How do surface albedo &alpha; and greenhouse gases set planetary temperature?","math":"S<sub>0</sub>(1 &minus; &alpha;)/4 = (1 &minus; f<sub>GH</sub>) &middot; &sigma;T<sub>s</sub><sup>4</sup>","eng":"Bright ice reflects shortwave sunlight while CO<sub>2</sub> & H<sub>2</sub>O trap outgoing infrared heat.","loupe":{"ax":445,"ay":225,"lx":790,"ly":118,"cap":"IR vibrational trapping (CO2/H2O)","kind":"radiation"},"leaders":[[320,225,145,165,"reflected solar flux &alpha;S0","end"],[550,245,665,415,"longwave IR re-radiation","start"]]},"winds":{"q":"Why does Earth&rsquo;s rotation deflect global trade winds & ocean gyres?","math":"F<sub>Coriolis</sub> = &minus;2m(&Omega;&#x20d7; &times; v&#x20d7;) &nbsp;(f = 2&Omega; sin &phi;)","eng":"Coriolis acceleration curves moving air rightward in the Northern Hemisphere and leftward in the South.","loupe":{"ax":445,"ay":255,"lx":790,"ly":118,"cap":"Coriolis deflection vector","kind":"orbit"},"leaders":[[445,255,155,175,"equatorial low-pressure ITCZ","end"],[555,245,665,425,"curved Hadley / gyre stream","start"]]},"cycles":{"q":"How do solar energy & decomposers recycle Water, Carbon & Nitrogen continuously?","math":"Net &Delta;Reservoir = Uptake Flux &minus; Release Flux","eng":"Closed biogeochemical loops circulate finite elements between atmosphere, soil, oceans and biota.","loupe":{"ax":445,"ay":255,"lx":790,"ly":118,"cap":"biogeochemical reservoir loop","kind":"cycle"},"leaders":[[325,255,145,175,"atmospheric gas pool","end"],[545,315,665,445,"microbial fixation & decay","start"]]},"impact":{"q":"How do emissions & Mission LiFE choices alter Earth&rsquo;s radiative balance?","math":"&Delta;F<sub>CO2</sub> &approx; 5.35 &middot; ln(C / C<sub>0</sub>) &nbsp;W/m&sup2;","eng":"Rising ppm increases radiative forcing; renewables & circular conservation lower net warming.","loupe":{"ax":445,"ay":255,"lx":790,"ly":118,"cap":"radiative imbalance &Delta;F","kind":"radiation"},"leaders":[[320,265,145,455,"fossil / industrial flux","start"],[560,265,665,425,"renewable mitigation sink","start"]]}}};
+  const F_NAME = (location.pathname.split('/').pop() || document.title || '').toLowerCase();
+  let CHAP_KEY = 'chapter_03';
+  for (let i = 3; i <= 13; i++) {
+    const pad = i < 10 ? '0' + i : '' + i;
+    if (F_NAME.includes('chapter_' + pad) || document.title.includes('Ch ' + i + ':') || document.title.includes('Ch ' + i + ' ') || location.pathname.includes('/ch' + i + '/') || location.pathname.includes('/ch' + i)) {
+      CHAP_KEY = 'chapter_' + pad;
+      break;
+    }
+  }
+  if (document.title.includes('Ch 10')) CHAP_KEY = 'chapter_10';
+  if (document.title.includes('Ch 11')) CHAP_KEY = 'chapter_11';
+  if (document.title.includes('Ch 12')) CHAP_KEY = 'chapter_12';
+  if (document.title.includes('Ch 13')) CHAP_KEY = 'chapter_13';
+
+  const NS = 'http://www.w3.org/2000/svg';
+  function el(t, a = {}, txt = null) {
+    const e = document.createElementNS(NS, t);
+    for (const [k, v] of Object.entries(a)) e.setAttribute(k, v);
+    if (txt !== null) e.textContent = txt;
+    return e;
+  }
+
+  function ensureTechDefs(svg) {
+    if (!svg || svg.querySelector('#vls-tech-defs')) return;
+    const defs = el('defs', { id: 'vls-tech-defs' });
+
+    const pat = el('pattern', { id: 'svg-hatch-steel', width: '8', height: '8', patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' });
+    pat.appendChild(el('rect', { width: '8', height: '8', fill: '#f1f5f9' }));
+    pat.appendChild(el('line', { x1: '0', y1: '0', x2: '0', y2: '8', stroke: '#94a3b8', 'stroke-width': '1.2' }));
+    defs.appendChild(pat);
+
+    const makeLG = (id, x1, y1, x2, y2, stops) => {
+      const g = el('linearGradient', { id, x1, y1, x2, y2 });
+      stops.forEach(([o, c, op]) => {
+        const s = el('stop', { offset: o, 'stop-color': c });
+        if (op !== undefined) s.setAttribute('stop-opacity', op);
+        g.appendChild(s);
+      });
+      defs.appendChild(g);
+    };
+    const makeRG = (id, cx, cy, r, stops) => {
+      const g = el('radialGradient', { id, cx, cy, r });
+      stops.forEach(([o, c, op]) => {
+        const s = el('stop', { offset: o, 'stop-color': c });
+        if (op !== undefined) s.setAttribute('stop-opacity', op);
+        g.appendChild(s);
+      });
+      defs.appendChild(g);
+    };
+
+    makeLG('mat-steel', '0%', '0%', '100%', '0%', [['0%','#cbd5e1'],['35%','#f8fafc'],['65%','#94a3b8'],['100%','#64748b']]);
+    makeLG('mat-chrome', '0%', '0%', '0%', '100%', [['0%','#ffffff'],['40%','#e2e8f0'],['70%','#cbd5e1'],['100%','#64748b']]);
+    makeLG('mat-brass', '0%', '0%', '100%', '0%', [['0%','#fef08a'],['40%','#eab308'],['75%','#ca8a04'],['100%','#854d0e']]);
+    makeLG('mat-iron', '0%', '0%', '0%', '100%', [['0%','#475569'],['50%','#334155'],['100%','#0f172a']]);
+    makeRG('mat-ball', '35%', '35%', '65%', [['0%','#f1f5f9'],['40%','#94a3b8'],['85%','#475569'],['100%','#1e293b']]);
+    makeLG('mat-oil', '0%', '0%', '0%', '100%', [['0%','#fde047',0.85],['45%','#f59e0b',0.9],['100%','#b45309',0.95]]);
+    makeLG('mat-fluid', '0%', '0%', '0%', '100%', [['0%','#7dd3fc',0.75],['50%','#0ea5e9',0.85],['100%','#0369a1',0.92]]);
+
+    const flt = el('filter', { id: 'svg-shadow', x: '-15%', y: '-15%', width: '130%', height: '130%' });
+    flt.appendChild(el('feDropShadow', { dx: '0', dy: '3', stdDeviation: '3.5', 'flood-color': '#0f172a', 'flood-opacity': '0.12' }));
+    defs.appendChild(flt);
+
+    svg.insertBefore(defs, svg.firstChild);
+  }
+
+  function drawLeader(parent, x1, y1, x2, y2, text, anchor = 'start') {
+    parent.appendChild(el('circle', { cx: x1, cy: y1, r: '2', fill: '#94a3b8' }));
+    parent.appendChild(el('line', { x1, y1, x2, y2, stroke: '#94a3b8', 'stroke-width': '0.85' }));
+    const tx = anchor === 'end' ? x2 - 4 : (anchor === 'middle' ? x2 : x2 + 4);
+    parent.appendChild(el('text', {
+      x: tx, y: y2 + 3, 'text-anchor': anchor,
+      'font-family': 'Georgia, serif', 'font-size': '10', fill: '#475569'
+    }, text));
+  }
+
+  function drawLoupeGraphic(g, kind, t) {
+    const ph = t * 2.4;
+    if (kind === 'cell' || kind === 'mitosis') {
+      g.appendChild(el('circle', { cx: 0, cy: 0, r: 34, fill: '#ecfdf5', stroke: '#059669', 'stroke-width': '1.6' }));
+      const sep = kind === 'mitosis' ? 7 + 5 * Math.sin(ph) : 0;
+      g.appendChild(el('circle', { cx: -sep, cy: 0, r: 12, fill: 'rgba(16,185,129,0.22)', stroke: '#047857', 'stroke-width': '1.4', 'stroke-dasharray': '3,2' }));
+      if (kind === 'mitosis') g.appendChild(el('circle', { cx: sep, cy: 0, r: 12, fill: 'rgba(14,165,233,0.22)', stroke: '#0284c7', 'stroke-width': '1.4' }));
+      for (let i = 0; i < 6; i++) {
+        const a = ph * 0.4 + i * Math.PI / 3;
+        g.appendChild(el('circle', { cx: 22 * Math.cos(a), cy: 22 * Math.sin(a), r: 2.3, fill: '#10b981' }));
+      }
+    } else if (kind === 'xylem' || kind === 'chrom') {
+      g.appendChild(el('rect', { x: -24, y: -38, width: 48, height: 76, fill: 'url(#mat-fluid)', opacity: '0.35' }));
+      g.appendChild(el('line', { x1: -24, y1: -38, x2: -24, y2: 38, stroke: '#92400e', 'stroke-width': '2.5' }));
+      g.appendChild(el('line', { x1: 24, y1: -38, x2: 24, y2: 38, stroke: '#92400e', 'stroke-width': '2.5' }));
+      for (let i = 0; i < 6; i++) {
+        const yy = 34 - ((ph * 18 + i * 13) % 68);
+        g.appendChild(el('circle', { cx: -10 + (i % 3) * 10, cy: yy, r: 3, fill: kind === 'chrom' && i % 2 ? '#e11d48' : '#0284c7' }));
+      }
+    } else if (kind === 'sarcomere' || kind === 'joint' || kind === 'asperity') {
+      const shift = 8 * Math.sin(ph);
+      g.appendChild(el('rect', { x: -42, y: -26, width: 84, height: 14, fill: 'url(#svg-hatch-steel)', stroke: '#334155', 'stroke-width': '1.2' }));
+      g.appendChild(el('rect', { x: -42, y: 12, width: 84, height: 14, fill: 'url(#mat-brass)', stroke: '#78350f', 'stroke-width': '1.2' }));
+      g.appendChild(el('rect', { x: -34, y: -8, width: 68, height: 16, fill: 'url(#mat-oil)', opacity: '0.75' }));
+      g.appendChild(el('circle', { cx: shift * 2, cy: 0, r: 4, fill: '#ffffff', stroke: '#d97706', 'stroke-width': '1.4' }));
+    } else if (kind === 'vector' || kind === 'accel' || kind === 'tangent' || kind === 'area') {
+      g.appendChild(el('line', { x1: -34, y1: 24, x2: 34, y2: 24, stroke: '#94a3b8', 'stroke-width': '1.1' }));
+      g.appendChild(el('line', { x1: -34, y1: 24, x2: -34, y2: -30, stroke: '#94a3b8', 'stroke-width': '1.1' }));
+      g.appendChild(el('path', { d: 'M -30 22 Q -2 12 30 -24', fill: 'none', stroke: '#0284c7', 'stroke-width': '2.2' }));
+      const u = (t * 0.35) % 1;
+      const px = -30 + 60 * u, py = 22 * (1 - u) * (1 - u) + 12 * 2 * u * (1 - u) - 24 * u * u;
+      g.appendChild(el('line', { x1: px - 14, y1: py + 11, x2: px + 14, y2: py - 11, stroke: '#e11d48', 'stroke-width': '1.6' }));
+      g.appendChild(el('circle', { cx: px, cy: py, r: 4.5, fill: '#fde047', stroke: '#0f172a', 'stroke-width': '1.3' }));
+    } else if (kind === 'orbit' || kind === 'bohr' || kind === 'scatter') {
+      g.appendChild(el('circle', { cx: 0, cy: 0, r: 28, fill: 'none', stroke: '#0284c7', 'stroke-width': '1.2', 'stroke-dasharray': '3,3' }));
+      g.appendChild(el('circle', { cx: 0, cy: 0, r: 7, fill: 'url(#mat-brass)', stroke: '#1e293b', 'stroke-width': '1.2' }));
+      const ex = 28 * Math.cos(ph), ey = 28 * Math.sin(ph);
+      g.appendChild(el('line', { x1: ex, y1: ey, x2: ex - 16 * Math.sin(ph), y2: ey + 16 * Math.cos(ph), stroke: '#e11d48', 'stroke-width': '1.5' }));
+      g.appendChild(el('circle', { cx: ex, cy: ey, r: 4.2, fill: 'url(#mat-ball)', stroke: '#0f172a', 'stroke-width': '1.2' }));
+    } else if (kind === 'sound' || kind === 'wave' || kind === 'echo' || kind === 'radiation') {
+      let d = 'M -38 0';
+      for (let x = -38; x <= 38; x += 3) {
+        const y = 18 * Math.sin(x * 0.16 - ph * 1.8);
+        d += ' L ' + x + ' ' + y.toFixed(1);
+      }
+      g.appendChild(el('path', { d, fill: 'none', stroke: kind === 'radiation' ? '#e11d48' : '#0284c7', 'stroke-width': '2' }));
+      const px = -30 + ((t * 28) % 60);
+      g.appendChild(el('circle', { cx: px, cy: 18 * Math.sin(px * 0.16 - ph * 1.8), r: 3.5, fill: '#f59e0b', stroke: '#0f172a', 'stroke-width': '1' }));
+    } else if (kind === 'pulley' || kind === 'turbine' || kind === 'pendulum') {
+      g.appendChild(el('circle', { cx: 0, cy: 0, r: 24, fill: 'url(#mat-steel)', stroke: '#1e293b', 'stroke-width': '1.6' }));
+      g.appendChild(el('circle', { cx: 0, cy: 0, r: 6, fill: 'url(#mat-brass)', stroke: '#78350f', 'stroke-width': '1.2' }));
+      for (let k = 0; k < 6; k++) {
+        const a = ph * 0.9 + k * Math.PI / 3;
+        g.appendChild(el('line', { x1: 6 * Math.cos(a), y1: 6 * Math.sin(a), x2: 22 * Math.cos(a), y2: 22 * Math.sin(a), stroke: '#334155', 'stroke-width': '1.6' }));
+      }
+    } else {
+      g.appendChild(el('circle', { cx: -12, cy: 0, r: 16, fill: 'none', stroke: '#0284c7', 'stroke-width': '1.5' }));
+      g.appendChild(el('circle', { cx: 12, cy: 0, r: 16, fill: 'none', stroke: '#059669', 'stroke-width': '1.5' }));
+      const a = ph;
+      g.appendChild(el('circle', { cx: 10 * Math.cos(a), cy: 10 * Math.sin(a), r: 3.5, fill: '#f59e0b', stroke: '#0f172a' }));
+      g.appendChild(el('circle', { cx: -10 * Math.cos(a), cy: -10 * Math.sin(a), r: 3.5, fill: '#e11d48', stroke: '#0f172a' }));
+    }
+  }
+
+  function renderTechOverlay(inst) {
+    const svg = document.getElementById('sim-svg');
+    if (!svg) return;
+    ensureTechDefs(svg);
+    const old = svg.querySelector('#vls-tech-overlay');
+    if (old) old.remove();
+
+    const g = el('g', { id: 'vls-tech-overlay', 'pointer-events': 'none' });
+    // Pillar 2: Subtle 45-deg Cross-Hatched Optical Base Strip along lower rim
+    g.appendChild(el('rect', { x: 24, y: 525, width: 852, height: 11, fill: 'url(#svg-hatch-steel)', stroke: '#cbd5e1', 'stroke-width': '0.9' }));
+    g.appendChild(el('rect', { x: 24, y: 522, width: 852, height: 3, fill: 'url(#mat-steel)' }));
+
+    const topicMap = TOPICS[CHAP_KEY] || TOPICS.chapter_03;
+    const spec = topicMap[inst.topic] || Object.values(topicMap)[0];
+    const t = inst.time || 0;
+
+    // Smooth ambient 60-FPS phase indicator on optical bench strip
+    const benchX = 40 + ((t * 55) % 820);
+    g.appendChild(el('circle', { cx: benchX, cy: 523.5, r: '2.5', fill: '#0284c7', opacity: '0.8' }));
+
+    // Pillar 5: Hairline Micro-Typography Leader Lines
+    if (spec && spec.leaders) {
+      spec.leaders.forEach(([x1, y1, x2, y2, txt, anc]) => drawLeader(g, x1, y1, x2, y2, txt, anc));
+    }
+
+    // Pillar 4: Circular Detail Magnifier Loupe with dashed 2,3 projection rays
+    if (spec && spec.loupe) {
+      const { ax, ay, lx, ly, cap, kind } = spec.loupe;
+      const r = 46;
+      const clipId = 'vls-loupe-clip';
+      let cp = svg.querySelector('#' + clipId);
+      if (!cp) {
+        cp = el('clipPath', { id: clipId });
+        cp.appendChild(el('circle', { cx: 0, cy: 0, r: r - 2 }));
+        svg.querySelector('#vls-tech-defs').appendChild(cp);
+      }
+      g.appendChild(el('circle', { cx: ax, cy: ay, r: 9 + 2 * Math.sin(t * 4), fill: 'none', stroke: '#0284c7', 'stroke-width': '1', 'stroke-dasharray': '2,2', opacity: '0.65' }));
+      g.appendChild(el('line', { x1: ax, y1: ay - 8, x2: lx - r * 0.72, y2: ly - r * 0.65, stroke: '#94a3b8', 'stroke-width': '1', 'stroke-dasharray': '2,3' }));
+      g.appendChild(el('line', { x1: ax, y1: ay + 8, x2: lx - r * 0.72, y2: ly + r * 0.65, stroke: '#94a3b8', 'stroke-width': '1', 'stroke-dasharray': '2,3' }));
+
+      const lg = el('g', { transform: 'translate(' + lx + ',' + ly + ')', filter: 'url(#svg-shadow)' });
+      lg.appendChild(el('circle', { cx: 0, cy: 0, r: r + 3.5, fill: 'url(#mat-steel)', stroke: '#334155', 'stroke-width': '1.4' }));
+      lg.appendChild(el('circle', { cx: 0, cy: 0, r, fill: '#ffffff', stroke: '#cbd5e1', 'stroke-width': '1' }));
+      const inner = el('g', { 'clip-path': 'url(#' + clipId + ')' });
+      drawLoupeGraphic(inner, kind, t);
+      lg.appendChild(inner);
+      // Specular glass highlight arc
+      lg.appendChild(el('path', { d: 'M ' + (-r*0.65) + ' ' + (-r*0.4) + ' A ' + r + ' ' + r + ' 0 0 1 ' + (r*0.4) + ' ' + (-r*0.68), fill: 'none', stroke: '#ffffff', 'stroke-width': '2', opacity: '0.75', 'stroke-linecap': 'round' }));
+      lg.appendChild(el('text', { x: 0, y: r + 15, 'text-anchor': 'middle', 'font-family': 'Georgia, serif', 'font-style': 'italic', 'font-size': '9.5', fill: '#475569' }, cap));
+      g.appendChild(lg);
+    }
+    svg.appendChild(g);
+  }
+
+  function updateBanners(inst) {
+    const topicMap = TOPICS[CHAP_KEY] || TOPICS.chapter_03;
+    const spec = topicMap[inst.topic] || Object.values(topicMap)[0];
+    const eq = document.getElementById('editorial-question');
+    const ep = document.getElementById('editorial-params');
+    const mm = document.getElementById('live-math-main');
+    const me = document.getElementById('live-math-english');
+    if (eq && eq.innerHTML !== spec.q) eq.innerHTML = spec.q;
+    if (ep) {
+      const c1l = document.getElementById('card1-label')?.innerText || '';
+      const c1v = document.getElementById('card1-val')?.innerText || '';
+      const c1u = document.getElementById('card1-unit')?.innerText || '';
+      const c2l = document.getElementById('card2-label')?.innerText || '';
+      const c2v = document.getElementById('card2-val')?.innerText || '';
+      const c2u = document.getElementById('card2-unit')?.innerText || '';
+      ep.textContent = c1l + ': ' + c1v + ' ' + c1u + '  •  ' + c2l + ': ' + c2v + ' ' + c2u + '  •  t = ' + (inst.time || 0).toFixed(2) + ' s';
+    }
+    if (mm && mm.innerHTML !== spec.math) mm.innerHTML = spec.math;
+    if (me && me.innerHTML !== spec.eng) me.innerHTML = spec.eng;
+  }
+
+  function updateMiniTracker(inst) {
+    const mini = document.getElementById('mini-svg');
+    if (!mini) return;
+    let tx = 130, ty = 65;
+    const t = inst.time || 0;
+    const u = (t * 0.28) % 1;
+    // Try sampling actual rendered curve (<polyline> or non-grid <path>) inside #mini-svg
+    const poly = Array.from(mini.querySelectorAll('polyline, path')).find(n => {
+      const stroke = (n.getAttribute('stroke') || '').toLowerCase();
+      return stroke && stroke !== '#e2e8f0' && stroke !== '#cbd5e1' && stroke !== '#f1f5f9' && stroke !== 'none';
+    });
+    let sampled = false;
+    if (poly && typeof poly.getTotalLength === 'function') {
+      try {
+        const len = poly.getTotalLength();
+        if (len > 10) {
+          const pt = poly.getPointAtLength(u * len);
+          if (isFinite(pt.x) && isFinite(pt.y)) { tx = pt.x; ty = pt.y; sampled = true; }
+        }
+      } catch (e) {}
+    }
+    if (!sampled) {
+      // Smooth continuous telemetry fallback curve inside 240x130 mini-svg
+      let ppts = '';
+      for (let i = 0; i <= 24; i++) {
+        const k = i / 24, x = 22 + k * 196, y = 70 - 30 * Math.sin(k * Math.PI * 2 + 0.4);
+        ppts += x.toFixed(1) + ',' + y.toFixed(1) + ' ';
+      }
+      if (!mini.querySelector('#vls-mini-fallback-wave')) {
+        mini.appendChild(el('polyline', { id: 'vls-mini-fallback-wave', points: ppts.trim(), fill: 'none', stroke: '#0284c7', 'stroke-width': '1.6', opacity: '0.45', 'stroke-dasharray': '3,2' }));
+      }
+      tx = 22 + u * 196;
+      ty = 70 - 30 * Math.sin(u * Math.PI * 2 + 0.4);
+    }
+
+    let halo = mini.querySelector('#vls-tracker-halo');
+    let dot = mini.querySelector('#graph-tracker');
+    if (!halo) {
+      halo = el('circle', { id: 'vls-tracker-halo', cx: tx, cy: ty, r: '6.5', fill: 'rgba(225,29,72,0.22)' });
+      mini.appendChild(halo);
+    }
+    if (!dot) {
+      dot = el('circle', { id: 'graph-tracker', cx: tx, cy: ty, r: '3.6', fill: '#e11d48', stroke: '#ffffff', 'stroke-width': '1.3' });
+      mini.appendChild(dot);
+    }
+    halo.setAttribute('cx', tx.toFixed(2));
+    halo.setAttribute('cy', ty.toFixed(2));
+    dot.setAttribute('cx', tx.toFixed(2));
+    dot.setAttribute('cy', ty.toFixed(2));
+  }
+
+  let hooked = false;
+  function attach() {
+    const inst = window.sim || window.lab;
+    if (!inst || hooked) return false;
+    hooked = true;
+
+    const origRenderMain = inst.renderMainSVG.bind(inst);
+    inst.renderMainSVG = function() {
+      origRenderMain();
+      renderTechOverlay(inst);
+    };
+
+    if (typeof inst.renderMiniSVG === 'function') {
+      const origRenderMini = inst.renderMiniSVG.bind(inst);
+      inst.renderMiniSVG = function() {
+        origRenderMini();
+        updateMiniTracker(inst);
+      };
+    }
+
+    if (typeof inst.selectTopic === 'function') {
+      const origSelect = inst.selectTopic.bind(inst);
+      inst.selectTopic = function(t) {
+        origSelect(t);
+        updateBanners(inst);
+        renderTechOverlay(inst);
+        updateMiniTracker(inst);
+      };
+    }
+
+    // Immediate first pass
+    renderTechOverlay(inst);
+    updateMiniTracker(inst);
+    updateBanners(inst);
+
+    let lastBanner = 0;
+    function techTick(now) {
+      const active = (inst.isPlaying !== undefined ? inst.isPlaying : inst.playing);
+      if (active) {
+        updateMiniTracker(inst);
+        if (now - lastBanner > 100) {
+          lastBanner = now;
+          updateBanners(inst);
+        }
+      }
+      requestAnimationFrame(techTick);
+    }
+    requestAnimationFrame(techTick);
+    return true;
+  }
+
+  window.addEventListener('load', attach);
+  const poll = setInterval(() => { if (attach()) clearInterval(poll); }, 40);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Virtual Lab Simulator | Class 12 Ch 5: Magnetism and Matter</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700;800&family=Orbitron:wght@600;700;800&display=swap');
+        :root { --bg: #f8fafc; --panel-bg: rgba(255, 255, 255, 0.94); --panel-border: #e2e8f0; --accent: #0284c7; }
+        html, body { height: 100%; height: 100dvh; overflow: hidden; margin: 0; background-color: var(--bg); color: #1e293b; font-family: 'Inter', system-ui, sans-serif; }
+        .math-font, .font-mono { font-family: 'JetBrains Mono', monospace; }
+        .digital-font { font-family: 'Orbitron', monospace; }
+        .font-serif-editorial { font-family: Georgia, Charter, 'Times New Roman', serif; }
+        .glass-panel { background: var(--panel-bg); backdrop-filter: blur(16px); border: 1px solid var(--panel-border); border-radius: 1.25rem; box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.05); }
+        .ambient-bg { background: radial-gradient(circle at 90% 10%, rgba(225, 29, 72, 0.05), transparent 45%), radial-gradient(circle at 10% 90%, rgba(2, 132, 199, 0.05), transparent 45%), #f8fafc; }
+        input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; background: #e2e8f0; border-radius: 4px; outline: none; cursor: pointer; }
+        input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 17px; height: 17px; background: #fff; border-radius: 50%; border: 2.5px solid #0284c7; margin-top: -5px; cursor: pointer; }
+        #reaction-canvas-container { background-color: #ffffff; border-radius: 14px; border: 1px solid #cbd5e1; position: relative; overflow: hidden; }
+        .telemetry-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 10px 14px; }
+        .topic-pill { white-space: nowrap; transition: all 0.15s ease; }
+        .topic-pill.active { background: #0284c7; color: #ffffff; border-color: #0369a1; }
+    </style>
+</head>
+<body class="h-full flex flex-col p-2 sm:p-3 gap-2 relative ambient-bg select-none">
+
+    <header class="glass-panel p-2 sm:p-2.5 px-3 sm:px-4 flex flex-col gap-1.5 shrink-0 z-20">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-600 to-sky-700 flex items-center justify-center shadow-sm shrink-0 p-1.5">
+                    <svg viewBox="0 0 36 36" class="w-full h-full text-white" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="6" y="13" width="12" height="10" fill="#e11d48"/><rect x="18" y="13" width="12" height="10" fill="#0284c7"/>
+                        <text x="12" y="21" font-size="8" fill="#fff" text-anchor="middle">N</text><text x="24" y="21" font-size="8" fill="#fff" text-anchor="middle">S</text>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xs sm:text-base lg:text-lg font-black text-slate-900 tracking-tight leading-tight">
+                        PHYSICS LAB <span class="text-sky-600 font-semibold">• Class 12 Ch 5: Magnetism and Matter</span>
+                    </h1>
+                    <p class="text-[9px] sm:text-[10px] text-slate-500 uppercase tracking-widest font-semibold leading-none mt-0.5">
+                        NCERT leph105 • Technical Cutaway SVG + Magnifier Loupes + Live Equations
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5 sm:gap-2 w-full sm:w-auto justify-end">
+                <button onclick="lab.openGuideModal()" class="flex-1 sm:flex-initial px-2.5 sm:px-3 py-1.5 bg-gradient-to-r from-amber-500 to-orange-600 text-white text-[11px] sm:text-xs font-black rounded-lg uppercase tracking-wider shadow-sm flex items-center justify-center gap-1 cursor-pointer"><span>📖</span> <span>Ch 5 Guide</span></button>
+                <button id="btn-voice-toggle" onclick="window.VLS_AUDIO && window.VLS_AUDIO.toggleVoice()" class="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold rounded-lg border border-slate-300 flex items-center gap-1 cursor-pointer"><span id="voice-icon">🎙️</span><span id="voice-label" class="hidden md:inline">Voice</span></button>
+                <button id="btn-sound" onclick="lab.toggleSound()" class="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold rounded-lg border border-slate-300 flex items-center gap-1 cursor-pointer"><span id="sound-icon">🔊</span> <span id="sound-label" class="hidden md:inline">Sound</span></button>
+                <div class="hidden sm:flex px-2.5 py-1 rounded-lg text-xs font-bold border border-emerald-300 bg-emerald-50 text-emerald-700 items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span id="status-text-desktop">READY</span></div>
+                <button onclick="lab.reset()" class="px-2.5 py-1 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold rounded-lg uppercase tracking-wider border border-slate-300 cursor-pointer">Reset</button>
+            </div>
+        </div>
+        <div id="topic-bar" class="flex items-center gap-1.5 overflow-x-auto pb-0.5 pt-0.5 border-t border-slate-200/70">
+            <button onclick="lab.selectTopic('barmagnet')" id="topic-barmagnet" class="topic-pill active px-2.5 py-1 rounded-lg text-[10.5px] font-bold border border-slate-200 bg-white text-slate-700 cursor-pointer">1. Bar Magnet &amp; Solenoid</button>
+            <button onclick="lab.selectTopic('dipoleenergy')" id="topic-dipoleenergy" class="topic-pill px-2.5 py-1 rounded-lg text-[10.5px] font-bold border border-slate-200 bg-white text-slate-700 cursor-pointer">2. Dipole Energy U = −m·B</button>
+            <button onclick="lab.selectTopic('gaussmag')" id="topic-gaussmag" class="topic-pill px-2.5 py-1 rounded-lg text-[10.5px] font-bold border border-slate-200 bg-white text-slate-700 cursor-pointer">3. Gauss’s Law (Monopole=0)</button>
+            <button onclick="lab.selectTopic('magnetisation')" id="topic-magnetisation" class="topic-pill px-2.5 py-1 rounded-lg text-[10.5px] font-bold border border-slate-200 bg-white text-slate-700 cursor-pointer">4. Intensity H, M &amp; Core B</button>
+            <button onclick="lab.selectTopic('materials')" id="topic-materials" class="topic-pill px-2.5 py-1 rounded-lg text-[10.5px] font-bold border border-slate-200 bg-white text-slate-700 cursor-pointer">5. Dia, Para &amp; Ferromagnetism</button>
+        </div>
+    </header>
+
+    <div class="flex lg:hidden bg-slate-200/90 p-1 rounded-xl text-xs font-bold shrink-0">
+        <button id="tab-btn-sim" onclick="lab.setMobileTab('sim')" class="flex-1 py-1.5 rounded-lg bg-white text-sky-700 shadow-sm cursor-pointer">⚡ Apparatus</button>
+        <button id="tab-btn-ctrl" onclick="lab.setMobileTab('ctrl')" class="flex-1 py-1.5 rounded-lg text-slate-600 cursor-pointer">🎛️ Controls</button>
+        <button id="tab-btn-data" onclick="lab.setMobileTab('data')" class="flex-1 py-1.5 rounded-lg text-slate-600 cursor-pointer">📊 Telemetry</button>
+    </div>
+
+    <main class="flex-1 flex flex-col lg:flex-row gap-2.5 z-20 min-h-0 overflow-hidden">
+        <aside id="left-panel" class="glass-panel w-full lg:w-[310px] xl:w-[330px] p-3 flex flex-col gap-2 shrink-0 h-full overflow-y-auto hidden lg:flex">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-1">
+                <h2 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-800">1. Magnetic Parameters</h2>
+                <span class="text-[9.5px] font-mono font-bold text-sky-700 bg-sky-50 px-1.5 py-0.5 rounded border border-sky-200">SEC 5.2–5.5</span>
+            </div>
+            <div id="sliders-container" class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 space-y-2"></div>
+            <div id="toggles-container" class="grid grid-cols-2 gap-1.5"></div>
+            <div id="coach-card" class="p-2.5 rounded-xl border bg-sky-50/80 border-sky-200">
+                <div class="flex justify-between items-center mb-0.5"><span class="text-[10px] font-black uppercase tracking-wider text-sky-900">🧲 Matter Coach</span><span class="text-[9px] font-bold font-mono px-1.5 py-0.5 rounded bg-white border border-sky-200 text-sky-800">ACTIVE</span></div>
+                <p id="coach-advice-text" class="text-[10px] leading-tight font-medium text-slate-700"></p>
+            </div>
+            <div id="presets-container" class="grid grid-cols-2 gap-1.5"></div>
+            <button id="btn-hit" onclick="lab.triggerAction()" class="w-full mt-auto py-2.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl font-extrabold uppercase tracking-wider text-xs shadow-sm cursor-pointer flex items-center justify-center gap-1.5"><span id="btn-hit-icon">❚❚</span> <span id="btn-hit-label">RUNNING (PAUSE)</span></button>
+        </aside>
+
+        <section id="center-panel" class="flex flex-col gap-1.5 relative h-full min-h-0 flex-1">
+            <div class="bg-white/95 border border-slate-200 rounded-xl px-4 py-2 text-center shadow-2xs shrink-0">
+                <h2 id="editorial-question" class="font-serif-editorial text-sm sm:text-base lg:text-lg font-bold text-slate-900 tracking-tight leading-snug">Loading physics investigation...</h2>
+                <p id="editorial-params" class="font-mono text-[10px] text-slate-500 mt-0.5"></p>
+            </div>
+            <div id="reaction-canvas-container" class="flex-1 w-full min-h-0 relative">
+                <div class="absolute top-2 left-2.5 z-10 bg-white/92 px-2 py-0.5 rounded-md border border-slate-200 text-[9.5px] font-bold uppercase tracking-wider text-slate-700 pointer-events-none flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-sky-500"></span><span>TECHNICAL CUTAWAY SVG</span></div>
+                <svg id="sim-svg" viewBox="0 0 900 480" preserveAspectRatio="xMidYMid meet" class="w-full h-full block select-none"></svg>
+            </div>
+            <div class="bg-white/95 border border-slate-200 rounded-xl px-4 py-1.5 text-center shadow-2xs shrink-0">
+                <div id="live-math-main" class="font-serif-editorial text-sm sm:text-base font-bold text-slate-900 tracking-wide"></div>
+                <p id="live-math-english" class="font-serif-editorial italic text-[11px] text-slate-500 mt-0.5"></p>
+            </div>
+            <div id="mobile-quick-strip" class="lg:hidden flex items-center gap-1.5 shrink-0"></div>
+        </section>
+
+        <aside id="right-panel" class="glass-panel w-full lg:w-[310px] xl:w-[330px] p-3 flex flex-col gap-2 shrink-0 h-full overflow-y-auto hidden lg:flex">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-1"><h2 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-800">Model Telemetry</h2><span id="tel-time" class="math-font text-[10px] font-extrabold text-sky-700 bg-sky-50 px-1.5 py-0.5 rounded border border-sky-200">t = 0.0 s</span></div>
+            <div class="grid grid-cols-2 gap-2 shrink-0">
+                <div class="telemetry-card border-l-4 border-l-sky-500 p-2"><span id="card1-label" class="text-[9px] font-bold uppercase text-sky-700 block">Metric A</span><div class="flex items-baseline gap-1 mt-0.5"><span id="card1-val" class="digital-font text-base font-black text-sky-950 truncate">0</span><span id="card1-unit" class="text-[10px] text-sky-600 font-bold"></span></div><span id="card1-sub" class="text-[8.5px] font-bold text-slate-500 block truncate">--</span></div>
+                <div class="telemetry-card border-l-4 border-l-amber-500 p-2"><span id="card2-label" class="text-[9px] font-bold uppercase text-amber-700 block">Metric B</span><div class="flex items-baseline gap-1 mt-0.5"><span id="card2-val" class="digital-font text-base font-black text-amber-950 truncate">0</span><span id="card2-unit" class="text-[10px] text-amber-600 font-bold"></span></div><span id="card2-sub" class="text-[8.5px] font-bold text-slate-500 block truncate">--</span></div>
+            </div>
+            <div class="telemetry-card shrink-0 p-2"><div id="live-grid" class="grid grid-cols-2 gap-1.5"></div></div>
+            <div class="telemetry-card shrink-0 bg-gradient-to-b from-white to-slate-50/50 p-2"><div class="flex justify-between items-center mb-1"><span class="text-[9.5px] font-bold uppercase tracking-wider text-slate-700">Synchronized Graph</span><span class="text-[8.5px] font-mono font-bold text-sky-600">Tracker Live</span></div><svg id="mini-svg" viewBox="0 0 260 135" class="w-full h-[112px] block"></svg></div>
+            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 text-slate-700 mt-auto"><h3 class="text-[9.5px] font-extrabold text-slate-800 uppercase tracking-wider border-b border-slate-200 pb-1 mb-1">NCERT Theory Note</h3><div id="insight-body" class="text-[10px] leading-relaxed space-y-1"></div></div>
+        </aside>
+    </main>
+
+    <div id="guide-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs hidden">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-2xl w-full p-5 sm:p-6 space-y-3 max-h-[88vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-2"><h3 class="font-bold text-base text-slate-900">📖 NCERT Class 12 Physics Ch 5: Magnetism &amp; Matter</h3><button onclick="lab.closeGuideModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold cursor-pointer">✕ Close</button></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-slate-700">
+                <div class="p-3 rounded-xl bg-sky-50 border border-sky-200"><b>1–2. Bar Magnet &amp; Potential Energy:</b> $B_{\text{axial}} = \frac{\mu_0 2m}{4\pi r^3} = 2|B_{\text{eq}}|$; $U = -\mathbf{m}\cdot\mathbf{B}$ gives stable equilibrium at $0^\circ$ and unstable at $180^\circ$.</div>
+                <div class="p-3 rounded-xl bg-rose-50 border border-rose-200"><b>3. Gauss’s Law of Magnetism:</b> Magnetic monopoles do not exist; magnetic field lines always form continuous closed loops so $\oint \mathbf{B}\cdot d\mathbf{S} = 0$.</div>
+                <div class="p-3 rounded-xl bg-amber-50 border border-amber-200"><b>4. Magnetisation &amp; Core Permeability:</b> $H=nI$, $M=\chi H$, total $B = \mu_0(H+M) = \mu_0 \mu_r H$. Ex. 5.5 ($\mu_r=400$) boosts $B$ 400×!</div>
+                <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200"><b>5. Dia, Para &amp; Ferromagnetism:</b> Diamagnets ($\chi<0$, superconductors Meissner $\chi=-1$) expel flux; Paramagnets weakly focus flux; Ferromagnets form 1 mm domains ($\mu_r \gg 1000$).</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const MU0 = 4 * Math.PI * 1e-7;
+    function svgEl(t, a = {}, txt = null) { const e = document.createElementNS(SVG_NS, t); for (const [k, v] of Object.entries(a)) e.setAttribute(k, v); if (txt !== null) e.textContent = txt; return e; }
+
+    class Ch5PhysicsLab {
+        constructor() {
+            this.topic = 'barmagnet'; this.playing = true; this.soundOn = true; this.time = 0;
+            this.state = {
+                barmagnet: { mVal: 0.48, rCm: 10, cutSplit: false },
+                dipoleenergy: { mVal: 0.32, B_T: 0.15, thetaDeg: 30 },
+                gaussmag: { caseMode: 1 },
+                magnetisation: { nTurns: 1000, currentA: 2.0, muR: 400 },
+                materials: { matType: 3, fieldStrength: 0.85, tempLevel: 0.25 }
+            };
+            this.lastTs = performance.now();
+            this.svg = document.getElementById('sim-svg'); this.miniSvg = document.getElementById('mini-svg');
+            window.addEventListener('resize', () => this.handleResize());
+            this.handleResize(); this.selectTopic('barmagnet');
+            requestAnimationFrame(t => this.loop(t));
+        }
+        handleResize() { const lp=document.getElementById('left-panel'), cp=document.getElementById('center-panel'), rp=document.getElementById('right-panel'); if(window.innerWidth>=1024){lp.classList.remove('hidden');cp.classList.remove('hidden');rp.classList.remove('hidden');} else this.setMobileTab(this.mobTab||'sim'); }
+        setMobileTab(t) { this.mobTab=t; if(window.innerWidth>=1024)return; document.getElementById('center-panel').classList.toggle('hidden',t!=='sim'); document.getElementById('left-panel').classList.toggle('hidden',t!=='ctrl'); document.getElementById('right-panel').classList.toggle('hidden',t!=='data'); }
+        toggleSound() { this.soundOn=!this.soundOn; document.getElementById('sound-icon').textContent=this.soundOn?'🔊':'🔇'; document.getElementById('sound-label').textContent=this.soundOn?'Sound':'Muted'; }
+        openGuideModal() { document.getElementById('guide-modal').classList.remove('hidden'); }
+        closeGuideModal() { document.getElementById('guide-modal').classList.add('hidden'); }
+        triggerAction() { this.playing=!this.playing; document.getElementById('btn-hit-icon').textContent=this.playing?'❚❚':'▶'; document.getElementById('btn-hit-label').textContent=this.playing?'RUNNING (PAUSE)':'PAUSED (RESUME)'; document.getElementById('status-text-desktop').textContent=this.playing?'LIVE SVG':'PAUSED'; }
+        reset() { this.time=0; this.playing=true; this.selectTopic(this.topic); }
+        selectTopic(t) {
+            this.topic=t; this.time=0; this.playing=true;
+            document.querySelectorAll('.topic-pill').forEach(b=>b.classList.remove('active'));
+            const a=document.getElementById('topic-'+t); if(a)a.classList.add('active');
+            this.buildControls(); this.updateTelemetryAndMath(); this.renderMainSVG(); this.renderMiniSVG();
+            if(window.renderMathInElement) renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});
+        }
+        mkSlider(lbl, valTxt, min, max, step, val, onFn) {
+            const w = document.createElement('div'); w.innerHTML = `<div class="flex justify-between text-[10px] font-bold text-slate-700 mb-0.5"><span>${lbl}</span><span class="font-mono text-sky-700 bg-sky-50 px-1.5 rounded border border-sky-200">${valTxt}</span></div>`;
+            const inp = document.createElement('input'); inp.type='range'; inp.min=min; inp.max=max; inp.step=step; inp.value=val;
+            inp.oninput=(e)=>{ onFn(parseFloat(e.target.value)); w.querySelector('span.font-mono').textContent=String(parseFloat(e.target.value)); this.updateTelemetryAndMath(); this.renderMainSVG(); this.renderMiniSVG(); };
+            w.appendChild(inp); return w;
+        }
+        mkToggle(lbl, chk, fn) {
+            const w = document.createElement('label'); w.className='flex items-center justify-between p-1.5 bg-slate-50 rounded-lg border border-slate-200 text-[10px] font-bold text-slate-700 cursor-pointer';
+            w.innerHTML = `<span class="truncate pr-1">${lbl}</span><input type="checkbox" ${chk?'checked':''} class="accent-sky-600 cursor-pointer">`;
+            w.querySelector('input').onchange=(e)=>{ fn(e.target.checked); this.updateTelemetryAndMath(); this.renderMainSVG(); this.renderMiniSVG(); }; return w;
+        }
+        mkPreset(t, s, fn) {
+            const b = document.createElement('button'); b.className='p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-sky-50 text-left cursor-pointer';
+            b.innerHTML=`<div class="text-[10px] font-extrabold text-slate-800">${t}</div><div class="text-[9px] text-slate-500 font-mono truncate">${s}</div>`;
+            b.onclick=()=>{ fn(); this.buildControls(); this.updateTelemetryAndMath(); this.renderMainSVG(); this.renderMiniSVG(); }; return b;
+        }
+
+        buildControls() {
+            const sc=document.getElementById('sliders-container'), tc=document.getElementById('toggles-container'), pc=document.getElementById('presets-container');
+            sc.innerHTML=''; tc.innerHTML=''; pc.innerHTML='';
+            const t=this.topic, st=this.state[t];
+            if (t==='barmagnet') {
+                sc.appendChild(this.mkSlider('Magnetic Moment m (J/T)', `${st.mVal}`, 0.1, 1.5, 0.05, st.mVal, v=>st.mVal=v));
+                sc.appendChild(this.mkSlider('Distance r (cm)', `${st.rCm} cm`, 5, 25, 1, st.rCm, v=>st.rCm=v));
+                tc.appendChild(this.mkToggle('Slice Magnet in Half (No Monopoles)', st.cutSplit, v=>st.cutSplit=v));
+                pc.appendChild(this.mkPreset('Ex. 5.7 Bar Magnet', 'm=0.48 J/T, r=10 cm', ()=>Object.assign(st,{mVal:0.48,rCm:10,cutSplit:false})));
+                pc.appendChild(this.mkPreset('Cut Transverse Test', 'Produces Twin Dipoles N-S', ()=>Object.assign(st,{cutSplit:true})));
+            } else if (t==='dipoleenergy') {
+                sc.appendChild(this.mkSlider('Angle θ (deg)', `${st.thetaDeg}°`, 0, 180, 5, st.thetaDeg, v=>st.thetaDeg=v));
+                sc.appendChild(this.mkSlider('External B (T)', `${st.B_T} T`, 0.05, 0.5, 0.05, st.B_T, v=>st.B_T=v));
+                pc.appendChild(this.mkPreset('Ex. 5.2 Stable (0°)', 'U_min = −mB', ()=>Object.assign(st,{thetaDeg:0,mVal:0.32,B_T:0.15})));
+                pc.appendChild(this.mkPreset('Ex. 5.2 Unstable (180°)', 'U_max = +mB', ()=>Object.assign(st,{thetaDeg:180,mVal:0.32,B_T:0.15})));
+            } else if (t==='gaussmag') {
+                sc.appendChild(this.mkSlider('Surface Case (1:Bar Magnet, 2:Solenoid, 3:Toroid)', `${st.caseMode}`, 1, 3, 1, st.caseMode, v=>st.caseMode=v));
+                pc.appendChild(this.mkPreset('Closed Surface Bar', 'Flux In = Flux Out (0)', ()=>st.caseMode=1));
+                pc.appendChild(this.mkPreset('Confined Toroid Fig 5.6c', '100% Closed Loops', ()=>st.caseMode=3));
+            } else if (t==='magnetisation') {
+                sc.appendChild(this.mkSlider('Core Permeability μ_r', `${st.muR}`, 1, 800, 20, st.muR, v=>st.muR=v));
+                sc.appendChild(this.mkSlider('Winding Current I (A)', `${st.currentA} A`, 0.5, 6, 0.5, st.currentA, v=>st.currentA=v));
+                pc.appendChild(this.mkPreset('NCERT Ex. 5.5 Core', 'n=1000/m, I=2A, μ_r=400 → 1T', ()=>Object.assign(st,{nTurns:1000,currentA:2,muR:400})));
+                pc.appendChild(this.mkPreset('Air Core (Vacuum)', 'μ_r = 1 (B₀ = 2.51 mT)', ()=>Object.assign(st,{muR:1,currentA:2})));
+            } else {
+                sc.appendChild(this.mkSlider('Material (1:Dia, 2:Para, 3:Ferro)', `${st.matType}`, 1, 3, 1, st.matType, v=>st.matType=v));
+                sc.appendChild(this.mkSlider('Applied B₀ Alignment', `${st.fieldStrength}`, 0, 1, 0.05, st.fieldStrength, v=>st.fieldStrength=v));
+                pc.appendChild(this.mkPreset('Diamagnet Fig 5.7(a)', 'Expels Field Lines (χ<0)', ()=>Object.assign(st,{matType:1,fieldStrength:0.8})));
+                pc.appendChild(this.mkPreset('Ferro Domains Fig 5.8b', 'Giant Aligned Domain', ()=>Object.assign(st,{matType:3,fieldStrength:0.95})));
+            }
+        }
+
+        drawDefs(svg) {
+            const defs = svgEl('defs');
+            const pat = svgEl('pattern', { id:'svg-hatch-steel', width:'8', height:'8', patternTransform:'rotate(45 0 0)', patternUnits:'userSpaceOnUse' });
+            pat.appendChild(svgEl('rect', { width:8, height:8, fill:'#f1f5f9' })); pat.appendChild(svgEl('line', { x1:0, y1:0, x2:0, y2:8, stroke:'#94a3b8', 'stroke-width':1.2 })); defs.appendChild(pat);
+            const mkLG=(id,x1,y1,x2,y2,s)=>{const g=svgEl('linearGradient',{id,x1,y1,x2,y2});s.forEach(([o,c])=>g.appendChild(svgEl('stop',{offset:o,'stop-color':c})));defs.appendChild(g);};
+            mkLG('mat-steel','0%','0%','100%','0%',[['0%','#64748b'],['35%','#cbd5e1'],['55%','#ffffff'],['85%','#94a3b8'],['100%','#475569']]);
+            mkLG('mat-north','0%','0%','0%','100%',[['0%','#fda4af'],['45%','#e11d48'],['100%','#9f1239']]);
+            mkLG('mat-south','0%','0%','0%','100%',[['0%','#93c5fd'],['45%','#0284c7'],['100%','#075985']]);
+            const flt=svgEl('filter',{id:'svg-shadow',x:'-20%',y:'-20%',width:'140%',height:'140%'}); flt.appendChild(svgEl('feDropShadow',{dx:'0',dy:'4',stdDeviation:'4','flood-color':'#0f172a','flood-opacity':'0.14'})); defs.appendChild(flt);
+            svg.appendChild(defs);
+        }
+        drawLeader(svg, x1, y1, x2, y2, text, anchor = 'end') {
+            svg.appendChild(svgEl('circle', { cx:x1, cy:y1, r:2, fill:'#64748b' }));
+            svg.appendChild(svgEl('line', { x1, y1, x2, y2, stroke:'#94a3b8', 'stroke-width':0.85 }));
+            svg.appendChild(svgEl('text', { x:x2+(anchor==='end'?-5:5), y:y2+3, 'text-anchor':anchor, 'font-family':'Georgia, serif', 'font-size':10, fill:'#475569' }, text));
+        }
+        drawLoupe(svg, sx1, sy1, sx2, sy2, cx, cy, r, cap, fn) {
+            svg.appendChild(svgEl('line', { x1:sx1, y1:sy1, x2:cx-r*0.7, y2:cy-r*0.7, stroke:'#94a3b8', 'stroke-dasharray':'2,3' }));
+            svg.appendChild(svgEl('line', { x1:sx2, y1:sy2, x2:cx-r*0.7, y2:cy+r*0.7, stroke:'#94a3b8', 'stroke-dasharray':'2,3' }));
+            const g=svgEl('g',{transform:`translate(${cx},${cy})`});
+            g.appendChild(svgEl('circle',{cx:0,cy:0,r,fill:'#fff',stroke:'#1e293b','stroke-width':1.8,filter:'url(#svg-shadow)'}));
+            fn(g); g.appendChild(svgEl('text',{x:0,y:r+15,'text-anchor':'middle','font-family':'Georgia, serif','font-style':'italic','font-size':10,fill:'#475569'},cap));
+            svg.appendChild(g);
+        }
+
+        renderMainSVG() {
+            const svg = this.svg; svg.innerHTML = ''; this.drawDefs(svg);
+            svg.appendChild(svgEl('rect', { width:900, height:480, fill:'#ffffff' }));
+            const t = this.topic, st = this.state[t], u = (this.time * 0.55) % 1;
+
+            if (t === 'barmagnet' || t === 'gaussmag') {
+                // Continuous closed field loops around Bar Magnet (Fig 5.2)
+                for (let k = -2; k <= 2; k++) {
+                    if (k === 0) continue;
+                    const ry = Math.abs(k) * 58;
+                    svg.appendChild(svgEl('ellipse', { cx:335, cy:240 + (k>0?ry*0.65:-ry*0.65), rx:155, ry:ry*0.65, fill:'none', stroke:'#0284c7', 'stroke-width':1.5 }));
+                    const ang = (k > 0 ? 1 : -1) * (u * Math.PI * 2);
+                    svg.appendChild(svgEl('circle', { cx:335 + 155 * Math.cos(ang), cy:240 + (k>0?ry*0.65:-ry*0.65) + ry*0.65 * Math.sin(ang), r:3.2, fill:'#fde047', stroke:'#0284c7' }));
+                }
+                if (t === 'barmagnet' && st.cutSplit) {
+                    svg.appendChild(svgEl('rect', { x:185, y:218, width:65, height:44, fill:'url(#mat-north)', stroke:'#1e293b' }));
+                    svg.appendChild(svgEl('rect', { x:250, y:218, width:65, height:44, fill:'url(#mat-south)', stroke:'#1e293b' }));
+                    svg.appendChild(svgEl('rect', { x:355, y:218, width:65, height:44, fill:'url(#mat-north)', stroke:'#1e293b' }));
+                    svg.appendChild(svgEl('rect', { x:420, y:218, width:65, height:44, fill:'url(#mat-south)', stroke:'#1e293b' }));
+                    svg.appendChild(svgEl('text', { x:315, y:278, 'font-size':10, fill:'#0f172a', 'font-weight':'800' }, 'S   |   N  (New Poles!)'));
+                } else {
+                    svg.appendChild(svgEl('rect', { x:225, y:215, width:110, height:50, fill:'url(#mat-north)', stroke:'#1e293b', 'stroke-width':1.6 }));
+                    svg.appendChild(svgEl('rect', { x:335, y:215, width:110, height:50, fill:'url(#mat-south)', stroke:'#1e293b', 'stroke-width':1.6 }));
+                    svg.appendChild(svgEl('text', { x:280, y:245, 'text-anchor':'middle', fill:'#fff', 'font-weight':'900', 'font-size':14 }, 'N'));
+                    svg.appendChild(svgEl('text', { x:390, y:245, 'text-anchor':'middle', fill:'#fff', 'font-weight':'900', 'font-size':14 }, 'S'));
+                }
+                if (t === 'gaussmag') {
+                    svg.appendChild(svgEl('circle', { cx:245, cy:240, r:95, fill:'rgba(16,185,129,0.08)', stroke:'#059669', 'stroke-width':2, 'stroke-dasharray':'5,4' }));
+                    this.drawLeader(svg, 245, 145, 165, 95, 'Gaussian surface Φ_in = −Φ_out (Σ = 0)', 'end');
+                }
+                this.drawLeader(svg, 475, 195, 515, 115, 'continuous closed B-field loops', 'start');
+                this.drawLoupe(svg, 315, 215, 355, 265, 755, 200, 68, 'Ampere Circulating Atom Currents', (g) => {
+                    for (let k = -1; k <= 1; k++) {
+                        g.appendChild(svgEl('circle', { cx:k*22, cy:0, r:11, fill:'none', stroke:'#0284c7', 'stroke-width':1.8 }));
+                        g.appendChild(svgEl('circle', { cx:k*22 + 11*Math.cos(this.time*4), cy:11*Math.sin(this.time*4), r:2.5, fill:'#e11d48' }));
+                    }
+                });
+            } else if (t === 'dipoleenergy') {
+                for (let y = 130; y <= 350; y += 55) {
+                    svg.appendChild(svgEl('line', { x1:120, y1:y, x2:555, y2:y, stroke:'#bae6fd', 'stroke-width':1.6 }));
+                    svg.appendChild(svgEl('circle', { cx:120 + u * 435, cy:y, r:2.8, fill:'#0284c7' }));
+                }
+                const osc = st.thetaDeg + Math.sin(this.time * 3) * 5;
+                const rad = (osc * Math.PI) / 180;
+                const g = svgEl('g', { transform:`translate(335,240) rotate(${-osc})` });
+                g.appendChild(svgEl('polygon', { points:'-65,0 0,-12 65,0 0,12', fill:'url(#mat-north)', stroke:'#1e293b', 'stroke-width':1.5 }));
+                g.appendChild(svgEl('circle', { cx:0, cy:0, r:5, fill:'#fff', stroke:'#0f172a' }));
+                svg.appendChild(g);
+                this.drawLeader(svg, 335 + 60*Math.cos(rad), 240 - 60*Math.sin(rad), 495, 115, `needle m at θ = ${st.thetaDeg}°`, 'start');
+                this.drawLoupe(svg, 335, 240, 385, 210, 755, 200, 68, 'U = −mB cosθ (min at 0°)', (gl) => {
+                    gl.appendChild(svgEl('path', { d:'M -38 22 Q 0 38 38 22', fill:'none', stroke:'#059669', 'stroke-width':2.2 }));
+                    gl.appendChild(svgEl('circle', { cx:0, cy:30, r:4, fill:'#e11d48' }));
+                    gl.appendChild(svgEl('text', { x:0, y:0, 'text-anchor':'middle', 'font-size':9.5, 'font-weight':'800', fill:'#059669' }, 'Potential Well'));
+                });
+            } else if (t === 'magnetisation') {
+                svg.appendChild(svgEl('rect', { x:145, y:185, width:380, height:110, rx:8, fill:'url(#svg-hatch-steel)', stroke:'#1e293b', 'stroke-width':1.8 }));
+                for (let x = 165; x <= 505; x += 28) svg.appendChild(svgEl('ellipse', { cx:x, cy:240, rx:8, ry:68, fill:'none', stroke:'#c2410c', 'stroke-width':3 }));
+                for (let y = 215; y <= 265; y += 25) svg.appendChild(svgEl('line', { x1:100, y1:y, x2:575, y2:y, stroke:'#0284c7', 'stroke-width':2.2 }));
+                svg.appendChild(svgEl('circle', { cx:100 + u * 475, cy:240, r:4, fill:'#fde047', stroke:'#0284c7' }));
+                this.drawLeader(svg, 335, 185, 225, 105, `core permeability μ_r = ${st.muR}`, 'end');
+                this.drawLoupe(svg, 320, 220, 360, 260, 755, 200, 68, 'B = μ₀(H + M) = μ₀ μ_r H', (g) => {
+                    g.appendChild(svgEl('line', { x1:-36, y1:-12, x2:36, y2:-12, stroke:'#0284c7', 'stroke-width':2.5 }));
+                    g.appendChild(svgEl('line', { x1:-36, y1:12, x2:36, y2:12, stroke:'#e11d48', 'stroke-width':2.5 }));
+                    g.appendChild(svgEl('text', { x:0, y:-18, 'text-anchor':'middle', 'font-size':9, fill:'#0284c7' }, 'External H'));
+                    g.appendChild(svgEl('text', { x:0, y:28, 'text-anchor':'middle', 'font-size':9, fill:'#e11d48' }, 'Core M = χH'));
+                });
+            } else {
+                // Fig 5.7 Dia vs Para vs Ferro domains
+                svg.appendChild(svgEl('rect', { x:245, y:165, width:190, height:150, rx:12, fill: st.matType===1 ? '#e0f2fe' : (st.matType===2 ? '#fef3c7' : '#ffe4e6'), stroke:'#1e293b', 'stroke-width':2 }));
+                for (let k = -2; k <= 2; k++) {
+                    const y = 240 + k * 42;
+                    const bend = st.matType === 1 ? (k === 0 ? 0 : (k > 0 ? 32 : -32)) : (st.matType === 3 ? -k * 20 : -k * 8);
+                    svg.appendChild(svgEl('path', { d:`M 105 ${y} Q 340 ${y + bend} 575 ${y}`, fill:'none', stroke:'#0284c7', 'stroke-width':2 }));
+                    svg.appendChild(svgEl('circle', { cx:105 + u * 470, cy:y + bend * Math.sin(u * Math.PI), r:3, fill:'#0284c7' }));
+                }
+                if (st.matType === 3) {
+                    [[-50,-35],[0,-35],[50,-35],[-50,35],[0,35],[50,35]].forEach(([dx, dy], i) => {
+                        const align = st.fieldStrength * 0 + (1 - st.fieldStrength) * (i * 0.9);
+                        svg.appendChild(svgEl('line', { x1:340+dx-14*Math.cos(align), y1:240+dy+14*Math.sin(align), x2:340+dx+14*Math.cos(align), y2:240+dy-14*Math.sin(align), stroke:'#e11d48', 'stroke-width':2.4 }));
+                    });
+                }
+                this.drawLeader(svg, 340, 165, 480, 95, st.matType===1?'Diamagnet expels flux lines (Fig 5.7a)':(st.matType===2?'Paramagnet concentrates lines (Fig 5.7b)':'Ferromagnet domains align (Fig 5.8)'), 'start');
+                this.drawLoupe(svg, 320, 225, 360, 255, 755, 200, 68, '1 mm Ferromagnetic Domains (~10¹¹ atoms)', (g) => {
+                    for (let i = -1; i <= 1; i++) g.appendChild(svgEl('line', { x1:-24, y1:i*16, x2:24, y2:i*16, stroke: st.matType===1?'#0284c7':'#e11d48', 'stroke-width':2.5 }));
+                });
+            }
+        }
+
+        updateTelemetryAndMath() {
+            const t = this.topic, st = this.state[t];
+            const eq=document.getElementById('editorial-question'), ep=document.getElementById('editorial-params');
+            const mm=document.getElementById('live-math-main'), me=document.getElementById('live-math-english');
+            const c1l=document.getElementById('card1-label'), c1v=document.getElementById('card1-val'), c1u=document.getElementById('card1-unit'), c1s=document.getElementById('card1-sub');
+            const c2l=document.getElementById('card2-label'), c2v=document.getElementById('card2-val'), c2u=document.getElementById('card2-unit'), c2s=document.getElementById('card2-sub');
+            const lg=document.getElementById('live-grid'), adv=document.getElementById('coach-advice-text'), ins=document.getElementById('insight-body');
+            document.getElementById('tel-time').textContent = `t = ${this.time.toFixed(2)} s`;
+
+            if (t==='barmagnet') {
+                const r = st.rCm * 0.01, Bax = (2 * 1e-7 * st.mVal) / Math.pow(r, 3), Beq = Bax / 2;
+                eq.textContent = 'Why does slicing a bar magnet always create two smaller dipoles instead of isolated N/S monopoles?';
+                ep.textContent = `m = ${st.mVal} J/T  •  r = ${st.rCm} cm  •  Ex. 5.7 Bar Magnet`;
+                mm.innerHTML = `B_axial = 2μ₀m/(4πr³) = <span class="text-sky-600">${(Bax*1e4).toFixed(2)} G</span>  =  2 × B_eq (<span class="text-rose-600">${(Beq*1e4).toFixed(2)} G</span>)`;
+                me.textContent = 'every atomic circulating current loop has both a north and south face; slicing just exposes internal loop faces';
+                c1l.textContent='B_axial'; c1v.textContent=(Bax*1e4).toFixed(2); c1u.textContent='Gauss'; c1s.textContent='Ex. 5.7 = 0.96 G (10 cm)';
+                c2l.textContent='B_equatorial'; c2v.textContent=(Beq*1e4).toFixed(2); c2u.textContent='Gauss'; c2s.textContent='Antiparallel to m';
+                lg.innerHTML='<div class="bg-slate-50 p-1.5 rounded text-[10px]"><b>Monopoles:</b> None</div><div class="bg-slate-50 p-1.5 rounded text-[10px]"><b>Model:</b> Solenoid</div>';
+                adv.textContent='Compare Eq. 5.4 and 5.5: magnetic dipole fields mirror electric dipole 1/r³ formulas with p→m.';
+                ins.innerHTML='<p>A finite current solenoid produces identical exterior field lines and far axial $B = \\mu_0 2m/(4\\pi r^3)$.</p>';
+            } else if (t==='dipoleenergy') {
+                const th = st.thetaDeg * Math.PI / 180, U = -st.mVal * st.B_T * Math.cos(th), tau = st.mVal * st.B_T * Math.sin(th);
+                eq.textContent = 'Which compass needle orientation has minimum magnetic potential energy U = −m·B?';
+                ep.textContent = `m = ${st.mVal} J/T  •  B = ${st.B_T} T  •  θ = ${st.thetaDeg}°`;
+                mm.innerHTML = `U = −mB cos(${st.thetaDeg}°) = <span class="text-sky-600">${(U*1e3).toFixed(1)} mJ</span>  |  τ = <span class="text-rose-600">${(tau*1e3).toFixed(1)} mN·m</span>`;
+                me.textContent = 'parallel alignment (θ = 0°) minimizes potential energy (−mB) for stable equilibrium';
+                c1l.textContent='Energy U'; c1v.textContent=(U*1e3).toFixed(1); c1u.textContent='mJ'; c1s.textContent=st.thetaDeg<30?'Stable Equilibrium':(st.thetaDeg>150?'Unstable Equilibrium':'Restoring Torque');
+                c2l.textContent='Torque τ'; c2v.textContent=(tau*1e3).toFixed(1); c2u.textContent='mN·m'; c2s.textContent='τ = m × B';
+                lg.innerHTML='<div class="bg-slate-50 p-1.5 rounded text-[10px]"><b>Zero Datum:</b> θ = 90°</div><div class="bg-slate-50 p-1.5 rounded text-[10px]"><b>Net Force:</b> 0 N</div>';
+                adv.textContent='Notice Ex. 5.2: U = −48 mJ is lowest at θ = 0° (stable) and +48 mJ highest at θ = 180° (unstable).';
+                ins.innerHTML='<p>An iron nail near a bar magnet experiences both torque and net attraction due to non-uniform field gradient.</p>';
+            } else if (t==='gaussmag') {
+                eq.textContent = 'Why does Gauss’s law for magnetism always equal zero for every closed surface?';
+                ep.textContent = `∮ B · dS = 0  •  Unlike Electrostatics ∮ E · dS = q_enc / ε₀`;
+                mm.innerHTML = `Φ_B(closed) = ∑ B · ΔS = <span class="text-emerald-700">0 Wb</span>  (flux entering = flux leaving)`;
+                me.textContent = 'absence of magnetic monopoles guarantees magnetic field lines never start or terminate at a point';
+                c1l.textContent='Closed Flux Φ_B'; c1v.textContent='0.00'; c1u.textContent='Wb'; c1s.textContent='Valid for ANY surface';
+                c2l.textContent='Net Charge q_m'; c2v.textContent='0'; c2u.textContent='A·m'; c2s.textContent='No monopoles observed';
+                lg.innerHTML='<div class="bg-slate-50 p-1.5 rounded text-[10px]"><b>Lines:</b> Closed Loops</div><div class="bg-slate-50 p-1.5 rounded text-[10px]"><b>Crossing:</b> Never</div>';
+                adv.textContent='Remember Example 5.3(f): parallel lines ending on plates represent electric fields, NOT magnetic fields!';
+                ins.innerHTML='<p>Magnetic field lines inside a bar magnet travel continuously from South back to North to close every loop.</p>';
+            } else if (t==='magnetisation') {
+                const H = st.nTurns * st.currentA, B = MU0 * st.muR * H, M = (st.muR - 1) * H;
+                eq.textContent = 'How can an iron core multiply solenoid magnetic field 400× using the same winding current?';
+                ep.textContent = `n = ${st.nTurns}/m  •  I = ${st.currentA} A  •  H = ${H.toFixed(0)} A/m  •  μ_r = ${st.muR}`;
+                mm.innerHTML = `B = μ₀ (H + M) = μ₀·${st.muR}·H = <span class="text-sky-600">${B.toFixed(3)} T</span>  (M = ${(M/1e5).toFixed(2)}×10⁵ A/m)`;
+                me.textContent = 'aligned core domains contribute massive internal magnetisation current M on top of external winding H';
+                c1l.textContent='Total Field B'; c1v.textContent=B.toFixed(3); c1u.textContent='T'; c1s.textContent='Ex. 5.5 = 1.005 T (μ_r=400)';
+                c2l.textContent='Intensity H'; c2v.textContent=(H/1e3).toFixed(1); c2u.textContent='kA/m'; c2s.textContent='H = n I (wire only)';
+                lg.innerHTML=`<div class="bg-slate-50 p-1.5 rounded text-[10px]"><b>M (kA/m):</b> ${(M/1e3).toFixed(0)}</div><div class="bg-slate-50 p-1.5 rounded text-[10px]"><b>Vac B₀:</b> ${(MU0*H*1e3).toFixed(2)} mT</div>`;
+                adv.textContent='In Example 5.5, removing the core would require an extra 794 A magnetising current to match 1.0 T!';
+                ins.innerHTML='<p>Susceptibility $\\chi = \\mu_r - 1$ links core response $M = \\chi H$ directly to total induction $B$.</p>';
+            } else {
+                const names = ['','Diamagnetic (Bi, Cu, H₂O)','Paramagnetic (Al, O₂, Na)','Ferromagnetic (Fe, Co, Ni)'];
+                const chis = ['','−10⁻⁵ (χ = −1 Supercond.)','+10⁻⁵ (Weak Align)','≫ 1000 (1 mm Domains)'];
+                eq.textContent = 'Why do diamagnets repel magnets while paramagnets and ferromagnets concentrate magnetic flux?';
+                ep.textContent = `${names[st.matType]}  •  χ ≈ ${chis[st.matType]}`;
+                mm.innerHTML = st.matType===1 ? `χ &lt; 0 ⇒ <span class="text-sky-600">Expels Field Lines (Meissner Effect if χ = −1)</span>` : `χ &gt; 0 ⇒ <span class="text-rose-600">Concentrates Internal Flux Lines</span>`;
+                me.textContent = st.matType===1 ? 'induced orbital currents oppose applied B by Lenz’s law, pushing matter toward weaker field' : 'permanent atomic dipoles / cooperative domains align with external B₀, amplifying flux';
+                c1l.textContent='Material Class'; c1v.textContent=['','Dia','Para','Ferro'][st.matType]; c1u.textContent=''; c1s.textContent=chis[st.matType];
+                c2l.textContent='Permeability μ_r'; c2v.textContent=st.matType===1?'< 1':(st.matType===2?'> 1':'≫ 1000'); c2u.textContent=''; c2s.textContent='Table 5.2 Classifier';
+                lg.innerHTML='<div class="bg-slate-50 p-1.5 rounded text-[10px]"><b>Soft Iron:</b> Electromagnets</div><div class="bg-slate-50 p-1.5 rounded text-[10px]"><b>Alnico:</b> Permanent</div>';
+                adv.textContent = 'Superconductors exhibit perfect diamagnetism (χ = −1, μ_r = 0), levitating magnets via Meissner effect.';
+                ins.innerHTML = '<p>Soft ferromagnets lose magnetisation when field drops, whereas hard Alnico retains permanent magnetism.</p>';
+            }
+        }
+
+        renderMiniSVG() {
+            const m=this.miniSvg; m.innerHTML=''; m.appendChild(svgEl('rect',{width:260,height:135,rx:8,fill:'#fff'}));
+            m.appendChild(svgEl('line',{x1:28,y1:112,x2:245,y2:112,stroke:'#cbd5e1'})); m.appendChild(svgEl('line',{x1:28,y1:16,x2:28,y2:112,stroke:'#cbd5e1'}));
+            let d='M', u=(this.time*0.35)%1;
+            for(let i=0;i<=24;i++){const f=i/24, x=30+f*208, y=64+40*Math.cos(f*Math.PI); d+=` ${x.toFixed(1)},${y.toFixed(1)}`;}
+            const f=this.topic==='dipoleenergy'?(this.state.dipoleenergy.thetaDeg/180):u;
+            m.appendChild(svgEl('path',{d,fill:'none',stroke:'#0284c7','stroke-width':2.2}));
+            m.appendChild(svgEl('circle',{id:'graph-tracker',cx:30+f*208,cy:64+40*Math.cos(f*Math.PI),r:4.5,fill:'#e11d48',stroke:'#fff','stroke-width':1.5}));
+            m.appendChild(svgEl('text',{x:140,y:126,'text-anchor':'middle','font-size':9,fill:'#475569','font-weight':'700'},'Dipole Energy U(θ) = −mB cosθ'));
+        }
+        loop(ts) { const dt=Math.min(0.05,(ts-this.lastTs)/1000); this.lastTs=ts; if(this.playing){this.time+=dt;this.renderMainSVG();this.renderMiniSVG();if(Math.floor(this.time*10)!==Math.floor((this.time-dt)*10))this.updateTelemetryAndMath();} requestAnimationFrame(t=>this.loop(t)); }
+    }
+    const lab = window.lab = window.sim = new Ch5PhysicsLab();
+    window.addEventListener('DOMContentLoaded',()=>{if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});});
+    </script>
+
+    <script id="vls-audio-voice-engine">
+    (function() {
+      const synth = window.speechSynthesis || null;
+      let audioCtx = null, voiceEnabled = false, lastTick = 0;
+      function getInst() { return window.sim || window.lab || null; }
+      function isSoundActive() { const i = getInst(); return i ? !!i.soundOn : true; }
+      function ensureCtx() { try { if(!audioCtx){const AC=window.AudioContext||window.webkitAudioContext;if(AC)audioCtx=new AC();} if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume(); return audioCtx; } catch(e){return null;} }
+      function playNote(f,d,v,t,dl){ if(!isSoundActive())return; const ctx=ensureCtx(); if(!ctx)return; const t0=ctx.currentTime+(dl||0),o=ctx.createOscillator(),g=ctx.createGain(); o.type=t||'sine'; o.frequency.setValueAtTime(Math.max(60,Math.min(2400,f)),t0); g.gain.setValueAtTime(0.0001,t0); g.gain.linearRampToValueAtTime(v||0.08,t0+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t0+(d||0.09)); o.connect(g); g.connect(ctx.destination); o.start(t0); o.stop(t0+(d||0.09)+0.015); }
+      function updateVoiceBtn(s){ const b=document.getElementById('btn-voice-toggle'),i=document.getElementById('voice-icon'),l=document.getElementById('voice-label'); if(!b)return; if(voiceEnabled){b.className='px-2.5 py-1.5 bg-emerald-50 text-emerald-800 text-xs font-bold rounded-lg border border-emerald-400 flex items-center gap-1 cursor-pointer';if(i)i.textContent=s?'🔊':'🎙️';if(l)l.textContent=s?'Speaking...':'Voice ON';}else{b.className='px-2.5 py-1.5 bg-white text-slate-700 text-xs font-bold rounded-lg border border-slate-300 flex items-center gap-1 cursor-pointer';if(i)i.textContent='🎙️';if(l)l.textContent='Voice';} }
+      function speakText(txt){ if(!voiceEnabled||!synth||!txt)return; try{synth.cancel();const u=new SpeechSynthesisUtterance(txt);u.rate=1.02;u.onstart=()=>updateVoiceBtn(true);u.onend=()=>updateVoiceBtn(false);synth.speak(u);}catch(e){} }
+      function buildNarration(){ const a=document.querySelector('#topic-bar .topic-pill.active'),q=document.getElementById('editorial-question')?.textContent?.trim()||'',e=document.getElementById('live-math-english')?.textContent?.trim()||''; return [a?a.textContent.trim()+'.':'',q,e].filter(Boolean).join(' '); }
+      window.VLS_AUDIO = { toggleVoice(){ voiceEnabled=!voiceEnabled; ensureCtx(); if(voiceEnabled){playNote(523,0.1,0.07,'triangle',0);updateVoiceBtn(false);speakText(buildNarration());}else{if(synth)synth.cancel();updateVoiceBtn(false);} }, playChime(){playNote(523,0.11,0.07,'triangle',0);playNote(659,0.12,0.07,'triangle',0.06);}, playSliderTick(r){const n=performance.now();if(n-lastTick<65)return;lastTick=n;playNote(300+(isFinite(r)?r:0.5)*480,0.04,0.045,'triangle',0);} };
+      window.addEventListener('pointerdown', ensureCtx, { once: true });
+      document.addEventListener('input', e => { if(e.target&&e.target.type==='range'){ const min=+e.target.min||0,max=+e.target.max||100,val=+e.target.value||0; window.VLS_AUDIO.playSliderTick(max>min?(val-min)/(max-min):0.5); } });
+      document.addEventListener('change', e => { if(e.target&&e.target.type==='checkbox') playNote(e.target.checked?620:420,0.07,0.06,'sine',0); });
+      const inst = getInst(); if(inst){ const os=inst.selectTopic.bind(inst); inst.selectTopic=function(t){os(t);window.VLS_AUDIO.playChime();if(voiceEnabled)setTimeout(()=>speakText(buildNarration()),60);}; }
+    })();
+    </script>
+</body>
+</html>

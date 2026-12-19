@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Virtual Lab Simulator | Class 12 Ch 4: Moving Charges and Magnetism</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700;800&family=Orbitron:wght@600;700;800&display=swap');
+        :root { --bg: #f8fafc; --panel-bg: rgba(255, 255, 255, 0.94); --panel-border: #e2e8f0; --accent: #0284c7; }
+        html, body { height: 100%; height: 100dvh; overflow: hidden; margin: 0; background-color: var(--bg); color: #1e293b; font-family: 'Inter', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+        .math-font, .font-mono { font-family: 'JetBrains Mono', monospace; }
+        .digital-font, .font-display { font-family: 'Orbitron', monospace; }
+        .font-serif-editorial { font-family: Georgia, Charter, 'Times New Roman', serif; }
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .glass-panel { background: var(--panel-bg); backdrop-filter: blur(16px); border: 1px solid var(--panel-border); border-radius: 1.25rem; box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.05); }
+        .ambient-bg { background: radial-gradient(circle at 90% 10%, rgba(2, 132, 199, 0.05), transparent 45%), radial-gradient(circle at 10% 90%, rgba(16, 185, 129, 0.05), transparent 45%), #f8fafc; }
+        input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; background: #e2e8f0; border-radius: 4px; outline: none; cursor: pointer; }
+        input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 17px; height: 17px; background: #ffffff; border-radius: 50%; cursor: pointer; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16); border: 2.5px solid var(--accent); margin-top: -5px; transition: transform 0.15s ease; }
+        .slider-cyan::-webkit-slider-thumb { border-color: #0284c7; } .slider-cyan::-webkit-slider-runnable-track { background: linear-gradient(90deg, #bae6fd, #0284c7); border-radius: 4px; }
+        .slider-amber::-webkit-slider-thumb { border-color: #d97706; } .slider-amber::-webkit-slider-runnable-track { background: linear-gradient(90deg, #fde68a, #d97706); border-radius: 4px; }
+        .slider-rose::-webkit-slider-thumb { border-color: #e11d48; } .slider-rose::-webkit-slider-runnable-track { background: linear-gradient(90deg, #fecdd3, #e11d48); border-radius: 4px; }
+        .slider-emerald::-webkit-slider-thumb { border-color: #059669; } .slider-emerald::-webkit-slider-runnable-track { background: linear-gradient(90deg, #a7f3d0, #059669); border-radius: 4px; }
+        #reaction-canvas-container { background-color: #ffffff; border-radius: 14px; border: 1px solid #cbd5e1; box-shadow: 0 8px 25px -8px rgba(0, 0, 0, 0.08); position: relative; overflow: hidden; }
+        .telemetry-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 10px 14px; }
+        .topic-pill { white-space: nowrap; transition: all 0.15s ease; }
+        .topic-pill.active { background: #0284c7; color: #ffffff; border-color: #0369a1; box-shadow: 0 2px 8px rgba(2, 132, 199, 0.25); }
+        .btn-lab { transition: all 0.2s ease; display: flex; justify-content: center; align-items: center; gap: 6px; }
+        .katex { font-size: 0.94em !important; }
+    </style>
+</head>
+<body class="h-full flex flex-col p-2 sm:p-3 gap-2 relative ambient-bg select-none">
+
+    <header class="glass-panel p-2 sm:p-2.5 px-3 sm:px-4 flex flex-col gap-1.5 shrink-0 z-20">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-600 to-emerald-700 flex items-center justify-center shadow-sm shrink-0 p-1.5">
+                    <svg viewBox="0 0 36 36" class="w-full h-full text-white" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <circle cx="18" cy="18" r="11" stroke-dasharray="3,2"/>
+                        <circle cx="18" cy="18" r="3" fill="#fde047"/>
+                        <path d="M18 4v5M18 27v5M4 18h5M27 18h5" stroke="#fff"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xs sm:text-base lg:text-lg font-black text-slate-900 tracking-tight leading-tight">
+                        PHYSICS LAB <span class="text-sky-600 font-semibold">• Class 12 Ch 4: Moving Charges &amp; Magnetism</span>
+                    </h1>
+                    <p class="text-[9px] sm:text-[10px] text-slate-500 uppercase tracking-widest font-semibold leading-none mt-0.5">
+                        NCERT leph104 • Technical Cutaway SVG + Magnifier Loupes + Live Equations
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 sm:gap-2 w-full sm:w-auto justify-end">
+                <button onclick="lab.openGuideModal()" class="flex-1 sm:flex-initial px-2.5 sm:px-3 py-1.5 bg-gradient-to-r from-amber-500 to-orange-600 text-white text-[11px] sm:text-xs font-black rounded-lg uppercase tracking-wider shadow-sm flex items-center justify-center gap-1 cursor-pointer"><span>📖</span> <span>Ch 4 Guide</span></button>
+                <button id="btn-voice-toggle" onclick="window.VLS_AUDIO && window.VLS_AUDIO.toggleVoice()" title="Toggle Voice Narration" class="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold rounded-lg border border-slate-300 flex items-center gap-1 cursor-pointer"><span id="voice-icon">🎙️</span><span id="voice-label" class="hidden md:inline">Voice</span></button>
+                <button id="btn-sound" onclick="lab.toggleSound()" class="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold rounded-lg border border-slate-300 flex items-center gap-1 cursor-pointer"><span id="sound-icon">🔊</span> <span id="sound-label" class="hidden md:inline">Sound</span></button>
+                <div class="hidden sm:flex px-2.5 py-1 rounded-lg text-xs font-bold border border-emerald-300 bg-emerald-50 text-emerald-700 items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span id="status-text-desktop">READY</span></div>
+                <button onclick="lab.reset()" class="px-2.5 py-1 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold rounded-lg uppercase tracking-wider border border-slate-300 cursor-pointer">Reset</button>
+            </div>
+        </div>
+
+        <div id="topic-bar" class="flex items-center gap-1.5 overflow-x-auto pb-0.5 pt-0.5 border-t border-slate-200/70">
+            <button onclick="lab.selectTopic('lorentz')" id="topic-lorentz" class="topic-pill active px-2.5 py-1 rounded-lg text-[10.5px] font-bold border border-slate-200 bg-white text-slate-700 cursor-pointer">1. Oersted &amp; Lorentz Wire</button>
+            <button onclick="lab.selectTopic('helical')" id="topic-helical" class="topic-pill px-2.5 py-1 rounded-lg text-[10.5px] font-bold border border-slate-200 bg-white text-slate-700 cursor-pointer">2. Cyclotron &amp; Helix Orbit</button>
+            <button onclick="lab.selectTopic('biotsavart')" id="topic-biotsavart" class="topic-pill px-2.5 py-1 rounded-lg text-[10.5px] font-bold border border-slate-200 bg-white text-slate-700 cursor-pointer">3. Biot–Savart &amp; Coil Axis</button>
+            <button onclick="lab.selectTopic('ampere')" id="topic-ampere" class="topic-pill px-2.5 py-1 rounded-lg text-[10.5px] font-bold border border-slate-200 bg-white text-slate-700 cursor-pointer">4. Ampere’s Law &amp; Wire r&lt;a</button>
+            <button onclick="lab.selectTopic('solenoid')" id="topic-solenoid" class="topic-pill px-2.5 py-1 rounded-lg text-[10.5px] font-bold border border-slate-200 bg-white text-slate-700 cursor-pointer">5. Solenoid &amp; Parallel Wires</button>
+            <button onclick="lab.selectTopic('torque')" id="topic-torque" class="topic-pill px-2.5 py-1 rounded-lg text-[10.5px] font-bold border border-slate-200 bg-white text-slate-700 cursor-pointer">6. Loop Torque &amp; Dipole</button>
+            <button onclick="lab.selectTopic('mcg')" id="topic-mcg" class="topic-pill px-2.5 py-1 rounded-lg text-[10.5px] font-bold border border-slate-200 bg-white text-slate-700 cursor-pointer">7. Moving Coil Galvanometer</button>
+        </div>
+    </header>
+
+    <div class="flex lg:hidden bg-slate-200/90 p-1 rounded-xl text-xs font-bold shrink-0">
+        <button id="tab-btn-sim" onclick="lab.setMobileTab('sim')" class="flex-1 py-1.5 rounded-lg bg-white text-sky-700 shadow-sm cursor-pointer">⚡ Apparatus</button>
+        <button id="tab-btn-ctrl" onclick="lab.setMobileTab('ctrl')" class="flex-1 py-1.5 rounded-lg text-slate-600 cursor-pointer">🎛️ Controls</button>
+        <button id="tab-btn-data" onclick="lab.setMobileTab('data')" class="flex-1 py-1.5 rounded-lg text-slate-600 cursor-pointer">📊 Telemetry</button>
+    </div>
+
+    <main class="flex-1 flex flex-col lg:flex-row gap-2.5 z-20 min-h-0 overflow-hidden">
+        <aside id="left-panel" class="glass-panel w-full lg:w-[310px] xl:w-[330px] p-3 flex flex-col gap-2 shrink-0 h-full overflow-y-auto hidden lg:flex">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-1">
+                <h2 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-800">1. Magnetic Parameters</h2>
+                <span class="text-[9.5px] font-mono font-bold text-sky-700 bg-sky-50 px-1.5 py-0.5 rounded border border-sky-200">SEC 4.2–4.10</span>
+            </div>
+            <div id="sliders-container" class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 space-y-2"></div>
+            <h2 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-800 border-b border-slate-200 pb-1">2. Experimental Conditions</h2>
+            <div id="toggles-container" class="grid grid-cols-2 gap-1.5"></div>
+            <div class="flex items-center justify-between border-b border-slate-200 pb-1">
+                <h2 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-800">3. Lab Coach &amp; Presets</h2>
+            </div>
+            <div id="coach-card" class="p-2.5 rounded-xl border bg-sky-50/80 border-sky-200">
+                <div class="flex justify-between items-center mb-0.5">
+                    <span class="text-[10px] font-black uppercase tracking-wider text-sky-900">🧲 Electrodynamics Coach</span>
+                    <span class="text-[9px] font-bold font-mono px-1.5 py-0.5 rounded bg-white border border-sky-200 text-sky-800">ACTIVE</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden my-1"><div class="h-full rounded-full bg-sky-600" style="width:65%"></div></div>
+                <p id="coach-advice-text" class="text-[10px] leading-tight font-medium text-slate-700"></p>
+            </div>
+            <div id="presets-container" class="grid grid-cols-2 gap-1.5"></div>
+            <button id="btn-hit" onclick="lab.triggerAction()" class="btn-lab w-full mt-auto py-2.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl font-extrabold uppercase tracking-wider text-xs shadow-sm cursor-pointer">
+                <span id="btn-hit-icon">❚❚</span> <span id="btn-hit-label">RUNNING (PAUSE)</span>
+            </button>
+        </aside>
+
+        <section id="center-panel" class="flex flex-col gap-1.5 relative h-full min-h-0 flex-1">
+            <div class="bg-white/95 border border-slate-200 rounded-xl px-4 py-2 text-center shadow-2xs shrink-0">
+                <h2 id="editorial-question" class="font-serif-editorial text-sm sm:text-base lg:text-lg font-bold text-slate-900 tracking-tight leading-snug">Loading physics investigation...</h2>
+                <p id="editorial-params" class="font-mono text-[10px] text-slate-500 mt-0.5"></p>
+            </div>
+            <div id="reaction-canvas-container" class="flex-1 w-full min-h-0 relative">
+                <div class="absolute top-2 left-2.5 z-10 bg-white/92 px-2 py-0.5 rounded-md border border-slate-200 text-[9.5px] font-bold uppercase tracking-wider text-slate-700 pointer-events-none flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-sky-500"></span><span>TECHNICAL CUTAWAY SVG</span>
+                </div>
+                <svg id="sim-svg" viewBox="0 0 900 480" preserveAspectRatio="xMidYMid meet" class="w-full h-full block select-none"></svg>
+            </div>
+            <div class="bg-white/95 border border-slate-200 rounded-xl px-4 py-1.5 text-center shadow-2xs shrink-0">
+                <div id="live-math-main" class="font-serif-editorial text-sm sm:text-base font-bold text-slate-900 tracking-wide"></div>
+                <p id="live-math-english" class="font-serif-editorial italic text-[11px] text-slate-500 mt-0.5"></p>
+            </div>
+            <div id="mobile-quick-strip" class="lg:hidden flex items-center gap-1.5 shrink-0"></div>
+        </section>
+
+        <aside id="right-panel" class="glass-panel w-full lg:w-[310px] xl:w-[330px] p-3 flex flex-col gap-2 shrink-0 h-full overflow-y-auto hidden lg:flex">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-1">
+                <h2 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-800">Model Telemetry</h2>
+                <span id="tel-time" class="math-font text-[10px] font-extrabold text-sky-700 bg-sky-50 px-1.5 py-0.5 rounded border border-sky-200">t = 0.0 s</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 shrink-0">
+                <div class="telemetry-card border-l-4 border-l-sky-500 p-2">
+                    <span id="card1-label" class="text-[9px] font-bold uppercase text-sky-700 block">Metric A</span>
+                    <div class="flex items-baseline gap-1 mt-0.5"><span id="card1-val" class="digital-font text-base font-black text-sky-950 truncate">0</span><span id="card1-unit" class="text-[10px] text-sky-600 font-bold"></span></div>
+                    <span id="card1-sub" class="text-[8.5px] font-bold text-slate-500 block truncate">--</span>
+                </div>
+                <div class="telemetry-card border-l-4 border-l-amber-500 p-2">
+                    <span id="card2-label" class="text-[9px] font-bold uppercase text-amber-700 block">Metric B</span>
+                    <div class="flex items-baseline gap-1 mt-0.5"><span id="card2-val" class="digital-font text-base font-black text-amber-950 truncate">0</span><span id="card2-unit" class="text-[10px] text-amber-600 font-bold"></span></div>
+                    <span id="card2-sub" class="text-[8.5px] font-bold text-slate-500 block truncate">--</span>
+                </div>
+            </div>
+            <div class="telemetry-card shrink-0 p-2"><div id="live-grid" class="grid grid-cols-2 gap-1.5"></div></div>
+            <div class="telemetry-card shrink-0 bg-gradient-to-b from-white to-slate-50/50 p-2">
+                <div class="flex justify-between items-center mb-1"><span class="text-[9.5px] font-bold uppercase tracking-wider text-slate-700">Synchronized Graph</span><span class="text-[8.5px] font-mono font-bold text-sky-600">Tracker Live</span></div>
+                <svg id="mini-svg" viewBox="0 0 260 135" class="w-full h-[112px] block"></svg>
+            </div>
+            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 text-slate-700 mt-auto">
+                <h3 class="text-[9.5px] font-extrabold text-slate-800 uppercase tracking-wider border-b border-slate-200 pb-1 mb-1">NCERT Theory Note</h3>
+                <div id="insight-body" class="text-[10px] leading-relaxed space-y-1"></div>
+            </div>
+        </aside>
+    </main>
+
+    <div id="guide-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs hidden">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-2xl w-full p-5 sm:p-6 space-y-3 max-h-[88vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                <h3 class="font-bold text-base text-slate-900">📖 NCERT Class 12 Physics Ch 4: Moving Charges &amp; Magnetism</h3>
+                <button onclick="lab.closeGuideModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold cursor-pointer">✕ Close</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-slate-700">
+                <div class="p-3 rounded-xl bg-sky-50 border border-sky-200"><b>1–2. Lorentz Force &amp; Helical Orbit:</b> $\mathbf{F}=q(\mathbf{E}+\mathbf{v}\times\mathbf{B})$, wire $\mathbf{F}=I\mathbf{l}\times\mathbf{B}$. Radius $r=mv/(qB)$ and cyclotron frequency $\nu = qB/(2\pi m)$ independent of speed!</div>
+                <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200"><b>3–4. Biot–Savart &amp; Ampere’s Law:</b> Circular loop axis $B = \frac{\mu_0 I R^2}{2(x^2+R^2)^{3/2}}$. Long wire $B=\mu_0 I/(2\pi r)$ ($r>a$) and $B\propto r$ ($r<a$).</div>
+                <div class="p-3 rounded-xl bg-amber-50 border border-amber-200"><b>5–6. Solenoid, Parallel Wires &amp; Torque:</b> $B=\mu_0 nI$; parallel currents attract with $f = \frac{\mu_0 I_a I_b}{2\pi d}$; loop torque $\tau = NIAB\sin\theta$.</div>
+                <div class="p-3 rounded-xl bg-rose-50 border border-rose-200"><b>7. Moving Coil Galvanometer:</b> Equilibrium $k\phi = NIAB$. Converts to Ammeter via tiny parallel shunt $r_s$ and Voltmeter via large series $R$.</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const MU0 = 4 * Math.PI * 1e-7;
+    function svgEl(t, a = {}, txt = null) {
+        const e = document.createElementNS(SVG_NS, t);
+        for (const [k, v] of Object.entries(a)) e.setAttribute(k, v);
+        if (txt !== null) e.textContent = txt;
+        return e;
+    }
+
+    class Ch4PhysicsLab {
+        constructor() {
+            this.topic = 'lorentz'; this.playing = true; this.soundOn = true; this.time = 0; this.audioCtx = null;
+            this.state = {
+                lorentz: { currentA: 2.0, lengthM: 1.5, B_mT: 650, reverseI: false },
+                helical: { speedM7: 3.0, B_mT: 0.6, angleDeg: 90, isElectron: true },
+                biotsavart: { turnsN: 100, currentA: 1.0, radiusCm: 10, xCm: 0 },
+                ampere: { currentA: 35, rCm: 12, wireRadiusCm: 8 },
+                solenoid: { nTurnsM: 1000, I1: 5.0, I2: 5.0, sepCm: 10, parallelSame: true },
+                torque: { turnsN: 100, currentA: 3.2, B_T: 2.0, angleDeg: 60 },
+                mcg: { mode: 2, I_A: 1.0, RG: 60, shuntR: 0.02, seriesR: 2000 }
+            };
+            this.lastTs = performance.now();
+            this.svg = document.getElementById('sim-svg'); this.miniSvg = document.getElementById('mini-svg');
+            window.addEventListener('resize', () => this.handleResize());
+            this.handleResize(); this.selectTopic('lorentz');
+            requestAnimationFrame(t => this.loop(t));
+        }
+        handleResize() {
+            const lp = document.getElementById('left-panel'), cp = document.getElementById('center-panel'), rp = document.getElementById('right-panel');
+            if (window.innerWidth >= 1024) { lp.classList.remove('hidden'); cp.classList.remove('hidden'); rp.classList.remove('hidden'); }
+            else this.setMobileTab(this.mobTab || 'sim');
+        }
+        setMobileTab(t) { this.mobTab = t; if (window.innerWidth >= 1024) return; document.getElementById('center-panel').classList.toggle('hidden', t !== 'sim'); document.getElementById('left-panel').classList.toggle('hidden', t !== 'ctrl'); document.getElementById('right-panel').classList.toggle('hidden', t !== 'data'); }
+        toggleSound() { this.soundOn = !this.soundOn; document.getElementById('sound-icon').textContent = this.soundOn ? '🔊' : '🔇'; document.getElementById('sound-label').textContent = this.soundOn ? 'Sound' : 'Muted'; }
+        openGuideModal() { document.getElementById('guide-modal').classList.remove('hidden'); }
+        closeGuideModal() { document.getElementById('guide-modal').classList.add('hidden'); }
+        triggerAction() { this.playing = !this.playing; document.getElementById('btn-hit-icon').textContent = this.playing ? '❚❚' : '▶'; document.getElementById('btn-hit-label').textContent = this.playing ? 'RUNNING (PAUSE)' : 'PAUSED (RESUME)'; document.getElementById('status-text-desktop').textContent = this.playing ? 'LIVE SVG' : 'PAUSED'; }
+        reset() { this.time = 0; this.playing = true; this.selectTopic(this.topic); }
+        selectTopic(t) {
+            this.topic = t; this.time = 0; this.playing = true;
+            document.querySelectorAll('.topic-pill').forEach(b => b.classList.remove('active'));
+            const act = document.getElementById('topic-' + t); if (act) act.classList.add('active');
+            this.buildControls(); this.updateTelemetryAndMath(); this.renderMainSVG(); this.renderMiniSVG();
+            if (window.renderMathInElement) renderMathInElement(document.body, { delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}] });
+        }
+        mkSlider(lbl, valTxt, min, max, step, val, cls, onFn) {
+            const w = document.createElement('div');
+            w.innerHTML = `<div class="flex justify-between text-[10px] font-bold text-slate-700 mb-0.5"><span>${lbl}</span><span class="font-mono text-sky-700 bg-sky-50 px-1.5 rounded border border-sky-200">${valTxt}</span></div>`;
+            const inp = document.createElement('input'); inp.type = 'range'; inp.min = min; inp.max = max; inp.step = step; inp.value = val; inp.className = cls;
+            inp.oninput = (e) => { onFn(parseFloat(e.target.value)); w.querySelector('span.font-mono').textContent = String(parseFloat(e.target.value)); this.updateTelemetryAndMath(); this.renderMainSVG(); this.renderMiniSVG(); };
+            w.appendChild(inp); return w;
+        }
+        mkToggle(lbl, chk, fn) {
+            const w = document.createElement('label'); w.className = 'flex items-center justify-between p-1.5 bg-slate-50 rounded-lg border border-slate-200 text-[10px] font-bold text-slate-700 cursor-pointer';
+            w.innerHTML = `<span class="truncate pr-1">${lbl}</span><input type="checkbox" ${chk?'checked':''} class="accent-sky-600 cursor-pointer">`;
+            w.querySelector('input').onchange = (e) => { fn(e.target.checked); this.updateTelemetryAndMath(); this.renderMainSVG(); this.renderMiniSVG(); }; return w;
+        }
+        mkPreset(t, s, fn) {
+            const b = document.createElement('button'); b.className = 'p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-sky-50 text-left cursor-pointer';
+            b.innerHTML = `<div class="text-[10px] font-extrabold text-slate-800">${t}</div><div class="text-[9px] text-slate-500 font-mono truncate">${s}</div>`;
+            b.onclick = () => { fn(); this.buildControls(); this.updateTelemetryAndMath(); this.renderMainSVG(); this.renderMiniSVG(); }; return b;
+        }
+
+        buildControls() {
+            const sc = document.getElementById('sliders-container'), tc = document.getElementById('toggles-container'), pc = document.getElementById('presets-container');
+            sc.innerHTML = ''; tc.innerHTML = ''; pc.innerHTML = '';
+            const t = this.topic, st = this.state[t];
+            if (t === 'lorentz') {
+                sc.appendChild(this.mkSlider('Current I (A)', `${st.currentA} A`, 0.5, 6, 0.5, st.currentA, 'slider-cyan', v => st.currentA = v));
+                sc.appendChild(this.mkSlider('Magnetic Field B (mT)', `${st.B_mT} mT`, 100, 1000, 50, st.B_mT, 'slider-amber', v => st.B_mT = v));
+                tc.appendChild(this.mkToggle('Reverse Current Direction', st.reverseI, v => st.reverseI = v));
+                pc.appendChild(this.mkPreset('NCERT Ex. 4.1 Levitation', 'I=2A, l=1.5m, B=0.65T', () => Object.assign(st, { currentA:2, B_mT:650, reverseI:false })));
+                pc.appendChild(this.mkPreset('Strong Lift (1.0 T)', 'Upward IlB > mg', () => Object.assign(st, { currentA:3, B_mT:850, reverseI:false })));
+            } else if (t === 'helical') {
+                sc.appendChild(this.mkSlider('Speed v (×10⁷ m/s)', `${st.speedM7}`, 1, 6, 0.5, st.speedM7, 'slider-cyan', v => st.speedM7 = v));
+                sc.appendChild(this.mkSlider('Field B (mT)', `${st.B_mT} mT`, 0.2, 2.0, 0.1, st.B_mT, 'slider-amber', v => st.B_mT = v));
+                sc.appendChild(this.mkSlider('Pitch Angle θ (deg)', `${st.angleDeg}°`, 30, 90, 5, st.angleDeg, 'slider-emerald', v => st.angleDeg = v));
+                pc.appendChild(this.mkPreset('NCERT Ex. 4.3 Electron', 'r=28 cm, ν=17 MHz, 2.5keV', () => Object.assign(st, { speedM7:3, B_mT:0.6, angleDeg:90 })));
+                pc.appendChild(this.mkPreset('Helical Drift (60°)', 'Spiral Pitch p = v∥T', () => Object.assign(st, { speedM7:3, B_mT:0.8, angleDeg:60 })));
+            } else if (t === 'biotsavart') {
+                sc.appendChild(this.mkSlider('Coil Turns N', `${st.turnsN}`, 10, 200, 10, st.turnsN, 'slider-amber', v => st.turnsN = v));
+                sc.appendChild(this.mkSlider('Current I (A)', `${st.currentA} A`, 0.5, 5, 0.5, st.currentA, 'slider-cyan', v => st.currentA = v));
+                sc.appendChild(this.mkSlider('Axial Distance x (cm)', `${st.xCm} cm`, -20, 20, 2, st.xCm, 'slider-rose', v => st.xCm = v));
+                pc.appendChild(this.mkPreset('NCERT Ex. 4.6 Coil', 'N=100, R=10cm, I=1A, x=0', () => Object.assign(st, { turnsN:100, currentA:1, radiusCm:10, xCm:0 })));
+                pc.appendChild(this.mkPreset('Axial Probe (x=10cm)', 'Decays as (R²+x²)^-3/2', () => Object.assign(st, { turnsN:100, currentA:2, radiusCm:10, xCm:10 })));
+            } else if (t === 'ampere') {
+                sc.appendChild(this.mkSlider('Current I (A)', `${st.currentA} A`, 5, 60, 5, st.currentA, 'slider-cyan', v => st.currentA = v));
+                sc.appendChild(this.mkSlider('Loop Radius r (cm)', `${st.rCm} cm`, 2, 24, 1, st.rCm, 'slider-amber', v => st.rCm = v));
+                pc.appendChild(this.mkPreset('Inside Wire (r < a)', 'Ex. 4.7 B ∝ r Linear', () => Object.assign(st, { currentA:40, rCm:4, wireRadiusCm:8 })));
+                pc.appendChild(this.mkPreset('Outside Wire (r > a)', 'B = μ₀I/2πr (1/r)', () => Object.assign(st, { currentA:35, rCm:16, wireRadiusCm:8 })));
+            } else if (t === 'solenoid') {
+                sc.appendChild(this.mkSlider('Wire I₁ / Solenoid I (A)', `${st.I1} A`, 1, 10, 0.5, st.I1, 'slider-cyan', v => st.I1 = v));
+                sc.appendChild(this.mkSlider('Wire Sep. d (cm)', `${st.sepCm} cm`, 4, 20, 1, st.sepCm, 'slider-amber', v => st.sepCm = v));
+                tc.appendChild(this.mkToggle('Same Direction (Attract)', st.parallelSame, v => st.parallelSame = v));
+                pc.appendChild(this.mkPreset('Ex. 4.8 Solenoid', '1000 turns/m, 5A → 6.28mT', () => Object.assign(st, { nTurnsM:1000, I1:5, sepCm:10, parallelSame:true })));
+                pc.appendChild(this.mkPreset('Antiparallel Repel', 'Opposite Currents Repel', () => Object.assign(st, { I1:6, I2:6, sepCm:6, parallelSame:false })));
+            } else if (t === 'torque') {
+                sc.appendChild(this.mkSlider('Angle θ (deg)', `${st.angleDeg}°`, 0, 180, 5, st.angleDeg, 'slider-cyan', v => st.angleDeg = v));
+                sc.appendChild(this.mkSlider('Field B (T)', `${st.B_T} T`, 0.5, 4, 0.5, st.B_T, 'slider-amber', v => st.B_T = v));
+                pc.appendChild(this.mkPreset('Ex. 4.10 Coil 90°', 'N=100, I=3.2A, τ=20 Nm', () => Object.assign(st, { turnsN:100, currentA:3.2, B_T:2, angleDeg:90 })));
+                pc.appendChild(this.mkPreset('Stable Equilibrium', 'θ = 0° (Max Flux Φ)', () => Object.assign(st, { angleDeg:0 })));
+            } else {
+                sc.appendChild(this.mkSlider('Mode (1:MCG, 2:Ammeter, 3:Voltmeter)', `${st.mode}`, 1, 3, 1, st.mode, 'slider-cyan', v => st.mode = v));
+                sc.appendChild(this.mkSlider('Source Loop I (A)', `${st.I_A} A`, 0.1, 2.0, 0.1, st.I_A, 'slider-amber', v => st.I_A = v));
+                pc.appendChild(this.mkPreset('Ex. 4.12(a) Raw MCG', 'R_G = 60Ω → I = 0.048 A', () => Object.assign(st, { mode:1, I_A:1.0, RG:60 })));
+                pc.appendChild(this.mkPreset('Ex. 4.12(b) Shunted', 'r_s = 0.02Ω → I = 0.99 A', () => Object.assign(st, { mode:2, I_A:1.0, RG:60, shuntR:0.02 })));
+            }
+        }
+
+        drawDefs(svg) {
+            const defs = svgEl('defs');
+            const pat = svgEl('pattern', { id:'svg-hatch-steel', width:'8', height:'8', patternTransform:'rotate(45 0 0)', patternUnits:'userSpaceOnUse' });
+            pat.appendChild(svgEl('rect', { width:8, height:8, fill:'#f1f5f9' }));
+            pat.appendChild(svgEl('line', { x1:0, y1:0, x2:0, y2:8, stroke:'#94a3b8', 'stroke-width':1.2 }));
+            defs.appendChild(pat);
+            const mkLG = (id, x1, y1, x2, y2, s) => { const g = svgEl('linearGradient', { id, x1, y1, x2, y2 }); s.forEach(([o, c]) => g.appendChild(svgEl('stop', { offset:o, 'stop-color':c }))); defs.appendChild(g); };
+            mkLG('mat-steel', '0%', '0%', '100%', '0%', [['0%','#64748b'],['35%','#cbd5e1'],['55%','#fff'],['85%','#94a3b8'],['100%','#475569']]);
+            mkLG('mat-brass', '0%', '0%', '100%', '0%', [['0%','#92400e'],['30%','#fef08a'],['55%','#fde047'],['85%','#ca8a04'],['100%','#78350f']]);
+            mkLG('mat-copper', '0%', '0%', '0%', '100%', [['0%','#7c2d12'],['35%','#fdba74'],['55%','#ffedd5'],['85%','#c2410c'],['100%','#7c2d12']]);
+            const flt = svgEl('filter', { id:'svg-shadow', x:'-20%', y:'-20%', width:'140%', height:'140%' });
+            flt.appendChild(svgEl('feDropShadow', { dx:'0', dy:'4', stdDeviation:'4', 'flood-color':'#0f172a', 'flood-opacity':'0.14' }));
+            defs.appendChild(flt);
+            svg.appendChild(defs);
+        }
+        drawLeader(svg, x1, y1, x2, y2, text, anchor = 'end') {
+            svg.appendChild(svgEl('circle', { cx:x1, cy:y1, r:2, fill:'#64748b' }));
+            svg.appendChild(svgEl('line', { x1, y1, x2, y2, stroke:'#94a3b8', 'stroke-width':0.85 }));
+            svg.appendChild(svgEl('text', { x:x2 + (anchor === 'end' ? -5 : 5), y:y2 + 3, 'text-anchor':anchor, 'font-family':'Georgia, serif', 'font-size':10, fill:'#475569' }, text));
+        }
+        drawLoupe(svg, sx1, sy1, sx2, sy2, cx, cy, r, cap, fn) {
+            svg.appendChild(svgEl('line', { x1:sx1, y1:sy1, x2:cx - r*0.7, y2:cy - r*0.7, stroke:'#94a3b8', 'stroke-dasharray':'2,3' }));
+            svg.appendChild(svgEl('line', { x1:sx2, y1:sy2, x2:cx - r*0.7, y2:cy + r*0.7, stroke:'#94a3b8', 'stroke-dasharray':'2,3' }));
+            const g = svgEl('g', { transform:`translate(${cx},${cy})` });
+            g.appendChild(svgEl('circle', { cx:0, cy:0, r, fill:'#fff', stroke:'#1e293b', 'stroke-width':1.8, filter:'url(#svg-shadow)' }));
+            fn(g);
+            g.appendChild(svgEl('text', { x:0, y:r + 15, 'text-anchor':'middle', 'font-family':'Georgia, serif', 'font-style':'italic', 'font-size':10, fill:'#475569' }, cap));
+            svg.appendChild(g);
+        }
+
+        renderMainSVG() {
+            const svg = this.svg; svg.innerHTML = ''; this.drawDefs(svg);
+            svg.appendChild(svgEl('rect', { width:900, height:480, fill:'#ffffff' }));
+            const t = this.topic, st = this.state[t], u = (this.time * 0.65) % 1;
+
+            if (t === 'lorentz') {
+                const F = st.currentA * st.lengthM * (st.B_mT / 1000), W = 0.2 * 9.8;
+                const yShift = Math.max(-45, Math.min(45, (W - F) * 28));
+                // Uniform horizontal B field crosses (into paper)
+                for (let x = 140; x <= 540; x += 65) for (let y = 135; y <= 345; y += 55) {
+                    svg.appendChild(svgEl('circle', { cx:x, cy:y, r:7, fill:'none', stroke:'#bae6fd' }));
+                    svg.appendChild(svgEl('text', { x, y:y+4, 'text-anchor':'middle', fill:'#0284c7', 'font-size':10 }, '×'));
+                }
+                const wy = 240 + yShift;
+                svg.appendChild(svgEl('rect', { x:145, y:wy - 8, width:390, height:16, rx:8, fill:'url(#mat-copper)', stroke:'#7c2d12', 'stroke-width':1.5 }));
+                svg.appendChild(svgEl('circle', { cx: st.reverseI ? (525 - u * 370) : (155 + u * 370), cy:wy, r:4, fill:'#fde047', stroke:'#1e293b' }));
+                svg.appendChild(svgEl('line', { x1:340, y1:wy, x2:340, y2:wy + (st.reverseI ? 55 : -55), stroke:'#059669', 'stroke-width':2.8 }));
+                svg.appendChild(svgEl('line', { x1:340, y1:wy, x2:340, y2:wy + 45, stroke:'#e11d48', 'stroke-width':2.4 }));
+                this.drawLeader(svg, 340, wy - 40, 210, 95, 'magnetic force F_B = IlB', 'end');
+                this.drawLeader(svg, 340, wy + 38, 465, 395, 'gravity weight mg = 1.96 N', 'start');
+                this.drawLoupe(svg, 320, wy-12, 360, wy+12, 755, 200, 68, 'Oersted & Lorentz Force v × B', (g) => {
+                    g.appendChild(svgEl('circle', { cx:0, cy:0, r:26, fill:'none', stroke:'#0284c7', 'stroke-dasharray':'3,2' }));
+                    const a = this.time * (st.reverseI ? -2.2 : 2.2);
+                    g.appendChild(svgEl('line', { x1:-16*Math.cos(a), y1:-16*Math.sin(a), x2:16*Math.cos(a), y2:16*Math.sin(a), stroke:'#e11d48', 'stroke-width':3 }));
+                    g.appendChild(svgEl('circle', { cx:0, cy:0, r:4, fill:'#1e293b' }));
+                });
+            } else if (t === 'helical') {
+                const R = Math.min(115, Math.max(35, st.speedM7 * 24 / st.B_mT));
+                const cx = 335, cy = 240, pitch = st.angleDeg < 88 ? 45 : 0;
+                if (pitch === 0) {
+                    svg.appendChild(svgEl('circle', { cx, cy, r:R, fill:'none', stroke:'#0284c7', 'stroke-width':2, 'stroke-dasharray':'5,3' }));
+                    const ang = this.time * 3.2;
+                    const px = cx + R * Math.cos(ang), py = cy + R * Math.sin(ang);
+                    svg.appendChild(svgEl('line', { x1:px, y1:py, x2:cx, y2:cy, stroke:'#e11d48', 'stroke-width':2 }));
+                    svg.appendChild(svgEl('circle', { cx:px, cy:py, r:8, fill:'#0284c7', stroke:'#fff', 'stroke-width':1.5 }));
+                } else {
+                    let d = 'M';
+                    for (let i = 0; i <= 80; i++) {
+                        const th = i * 0.25, x = 135 + i * 5.2, y = cy + R * 0.65 * Math.sin(th);
+                        d += ` ${x.toFixed(1)},${y.toFixed(1)}`;
+                    }
+                    svg.appendChild(svgEl('path', { d, fill:'none', stroke:'#0284c7', 'stroke-width':2.4 }));
+                    const hx = 135 + u * 416, hy = cy + R * 0.65 * Math.sin(u * 20);
+                    svg.appendChild(svgEl('circle', { cx:hx, cy:hy, r:8, fill:'#e11d48', stroke:'#fff', 'stroke-width':1.5 }));
+                }
+                this.drawLeader(svg, cx, cy - R * 0.7, 175, 95, 'centripetal Lorentz qv⊥B = mv⊥²/r', 'end');
+                this.drawLoupe(svg, cx, cy, cx + 40, cy - 30, 755, 200, 68, 'cyclotron ν = qB / (2πm)', (g) => {
+                    g.appendChild(svgEl('path', { d:'M -32 0 A 32 32 0 0 1 32 0 Z', fill:'url(#mat-steel)', stroke:'#1e293b' }));
+                    g.appendChild(svgEl('path', { d:'M -32 6 A 32 32 0 0 0 32 6 Z', fill:'url(#mat-steel)', stroke:'#1e293b' }));
+                    const a = this.time * 4;
+                    g.appendChild(svgEl('circle', { cx:20*Math.cos(a), cy:20*Math.sin(a), r:3.5, fill:'#e11d48' }));
+                });
+            } else if (t === 'biotsavart' || t === 'ampere' || t === 'solenoid') {
+                // Coils / Solenoid windings cutaway + magnetic field streamlines
+                for (let k = 0; k < 7; k++) {
+                    const cx = 195 + k * 46;
+                    svg.appendChild(svgEl('ellipse', { cx, cy:240, rx:18, ry:85, fill:'none', stroke:'url(#mat-copper)', 'stroke-width':5 }));
+                }
+                for (let y = 195; y <= 285; y += 30) {
+                    svg.appendChild(svgEl('line', { x1:120, y1:y, x2:575, y2:y, stroke:'#0284c7', 'stroke-width':1.7 }));
+                    svg.appendChild(svgEl('circle', { cx:120 + u * 455, cy:y, r:3.2, fill:'#fde047', stroke:'#0284c7' }));
+                }
+                svg.appendChild(svgEl('rect', { x:185, y:125, width:295, height:65, fill:'rgba(16,185,129,0.1)', stroke:'#059669', 'stroke-width':1.8, 'stroke-dasharray':'5,4' }));
+                this.drawLeader(svg, 335, 125, 420, 75, 'Amperian / Biot–Savart flux path', 'start');
+                this.drawLoupe(svg, 320, 225, 360, 255, 755, 200, 68, t === 'ampere' ? '∮ B·dl = μ₀ I_enc' : 'B = μ₀ n I inside core', (g) => {
+                    g.appendChild(svgEl('rect', { x:-36, y:-22, width:72, height:44, fill:'url(#svg-hatch-steel)', stroke:'#1e293b' }));
+                    g.appendChild(svgEl('line', { x1:-30, y1:0, x2:30, y2:0, stroke:'#0284c7', 'stroke-width':2.6 }));
+                });
+            } else if (t === 'torque') {
+                const rad = (st.angleDeg * Math.PI) / 180;
+                const w = 160 * Math.cos(rad);
+                for (let y = 140; y <= 340; y += 50) {
+                    svg.appendChild(svgEl('line', { x1:115, y1:y, x2:565, y2:y, stroke:'#bae6fd', 'stroke-width':1.6 }));
+                    svg.appendChild(svgEl('circle', { cx:115 + u * 450, cy:y, r:2.5, fill:'#0284c7' }));
+                }
+                svg.appendChild(svgEl('rect', { x:340 - Math.abs(w)/2, y:155, width:Math.max(12, Math.abs(w)), height:170, fill:'rgba(245,158,11,0.16)', stroke:'#b45309', 'stroke-width':3.5 }));
+                svg.appendChild(svgEl('line', { x1:340, y1:240, x2:340 + 75 * Math.cos(rad), y2:240 - 75 * Math.sin(rad), stroke:'#e11d48', 'stroke-width':2.6 }));
+                this.drawLeader(svg, 340 + 50 * Math.cos(rad), 240 - 50 * Math.sin(rad), 495, 115, 'magnetic moment m = NIA', 'start');
+                this.drawLoupe(svg, 340, 240, 385, 210, 755, 200, 68, 'top view couple: τ = NIAB sinθ', (g) => {
+                    g.appendChild(svgEl('line', { x1:-26*Math.cos(rad), y1:26*Math.sin(rad), x2:26*Math.cos(rad), y2:-26*Math.sin(rad), stroke:'#b45309', 'stroke-width':4 }));
+                    g.appendChild(svgEl('line', { x1:26*Math.cos(rad), y1:-26*Math.sin(rad), x2:26*Math.cos(rad)+24, y2:-26*Math.sin(rad), stroke:'#e11d48', 'stroke-width':2 }));
+                });
+            } else {
+                // Moving Coil Galvanometer + Shunt/Series
+                svg.appendChild(svgEl('path', { d:'M 185 150 A 130 130 0 0 1 185 330 L 220 330 A 90 90 0 0 0 220 150 Z', fill:'url(#mat-steel)', stroke:'#1e293b', 'stroke-width':1.5 }));
+                svg.appendChild(svgEl('path', { d:'M 495 150 A 130 130 0 0 0 495 330 L 460 330 A 90 90 0 0 1 460 150 Z', fill:'url(#mat-steel)', stroke:'#1e293b', 'stroke-width':1.5 }));
+                svg.appendChild(svgEl('circle', { cx:340, cy:240, r:55, fill:'url(#svg-hatch-steel)', stroke:'#334155', 'stroke-width':1.5 }));
+                const phi = (st.I_A * 22 * Math.PI) / 180;
+                svg.appendChild(svgEl('line', { x1:340, y1:240, x2:340 + 115 * Math.sin(phi), y2:240 - 115 * Math.cos(phi), stroke:'#e11d48', 'stroke-width':3 }));
+                this.drawLeader(svg, 340, 185, 195, 95, 'radial soft-iron core & coil', 'end');
+                this.drawLoupe(svg, 340, 240, 385, 220, 755, 200, 68, st.mode === 2 ? `Ammeter shunt r_s = ${st.shuntR} Ω` : (st.mode === 3 ? `Voltmeter series R = ${st.seriesR} Ω` : 'Torsion spring kφ = NIAB'), (g) => {
+                    g.appendChild(svgEl('rect', { x:-34, y:-12, width:68, height:24, rx:4, fill:'#fef3c7', stroke:'#b45309' }));
+                    g.appendChild(svgEl('text', { x:0, y:4, 'text-anchor':'middle', 'font-size':10, 'font-weight':'800' }, st.mode === 2 ? 'Parallel r_s' : (st.mode === 3 ? 'Series R' : 'Spiral k')));
+                });
+            }
+        }
+
+        updateTelemetryAndMath() {
+            const t = this.topic, st = this.state[t];
+            const eq = document.getElementById('editorial-question'), ep = document.getElementById('editorial-params');
+            const mm = document.getElementById('live-math-main'), me = document.getElementById('live-math-english');
+            const c1l = document.getElementById('card1-label'), c1v = document.getElementById('card1-val'), c1u = document.getElementById('card1-unit'), c1s = document.getElementById('card1-sub');
+            const c2l = document.getElementById('card2-label'), c2v = document.getElementById('card2-val'), c2u = document.getElementById('card2-unit'), c2s = document.getElementById('card2-sub');
+            const lg = document.getElementById('live-grid'), adv = document.getElementById('coach-advice-text'), ins = document.getElementById('insight-body');
+            document.getElementById('tel-time').textContent = `t = ${this.time.toFixed(2)} s`;
+
+            if (t === 'lorentz') {
+                const F = st.currentA * st.lengthM * (st.B_mT / 1000);
+                eq.textContent = 'How can a horizontal magnetic field suspend a 200 g copper rod in mid-air against gravity?';
+                ep.textContent = `I = ${st.currentA} A  •  l = ${st.lengthM} m  •  B = ${(st.B_mT/1000).toFixed(2)} T  •  mg = 1.96 N`;
+                mm.innerHTML = `F_mag = I · l · B = ${st.currentA} × ${st.lengthM} × ${(st.B_mT/1000).toFixed(2)} = <span class="text-sky-600">${F.toFixed(2)} N</span>`;
+                me.textContent = 'moving conduction electrons experience upward Lorentz force q(v_d × B) that transfers to the lattice';
+                c1l.textContent = 'Magnetic Force'; c1v.textContent = F.toFixed(2); c1u.textContent = 'N'; c1s.textContent = F >= 1.95 ? 'Balances 1.96 N weight!' : 'Less than mg (sags)';
+                c2l.textContent = 'Required B (Ex 4.1)'; c2v.textContent = '0.65'; c2u.textContent = 'T'; c2s.textContent = 'For 200g, 1.5m, 2A';
+                lg.innerHTML = `<div class="bg-slate-50 p-1.5 rounded text-[10px]"><b>Rule:</b> v × B</div><div class="bg-slate-50 p-1.5 rounded text-[10px]"><b>Net Force:</b> ${(F - 1.96).toFixed(2)} N</div>`;
+                adv.textContent = 'Reversing current direction flips Il×B downward, adding to gravity instead of balancing it.';
+                ins.innerHTML = '<p>Work done by pure magnetic force $q(\\mathbf{v}\\times\\mathbf{B})$ on a point charge is always zero because $\\mathbf{F}\\perp\\mathbf{v}$.</p>';
+            } else if (t === 'helical') {
+                const v = st.speedM7 * 1e7, B = st.B_mT * 1e-3, vPerp = v * Math.sin(st.angleDeg * Math.PI / 180);
+                const rCm = ((9.11e-31 * vPerp) / (1.6e-19 * B)) * 100, freqMHz = (1.6e-19 * B) / (2 * Math.PI * 9.11e-31 * 1e6);
+                eq.textContent = 'Why is cyclotron frequency independent of a particle’s speed and orbital radius?';
+                ep.textContent = `v = ${st.speedM7}×10⁷ m/s  •  B = ${st.B_mT} mT  •  θ = ${st.angleDeg}°`;
+                mm.innerHTML = `r = mv⊥ / (qB) = <span class="text-sky-600">${rCm.toFixed(1)} cm</span>  |  ν_c = qB / (2πm) = <span class="text-emerald-700">${freqMHz.toFixed(1)} MHz</span>`;
+                me.textContent = 'faster particles sweep a proportionally wider circle r ∝ v, leaving revolution period T constant';
+                c1l.textContent = 'Orbit Radius r'; c1v.textContent = rCm.toFixed(1); c1u.textContent = 'cm'; c1s.textContent = 'Ex. 4.3 = 28 cm';
+                c2l.textContent = 'Cyclotron Freq ν'; c2v.textContent = freqMHz.toFixed(1); c2u.textContent = 'MHz'; c2s.textContent = 'Independent of speed v';
+                lg.innerHTML = `<div class="bg-slate-50 p-1.5 rounded text-[10px]"><b>Path:</b> ${st.angleDeg===90?'Circle':'Helix'}</div><div class="bg-slate-50 p-1.5 rounded text-[10px]"><b>KE Change:</b> 0 J</div>`;
+                adv.textContent = 'Example 4.3: 3×10⁷ m/s electron in 0.6 mT field orbits at 28 cm radius and 17 MHz (2.5 keV).';
+                ins.innerHTML = '<p>If velocity has a component $v_\\parallel$ along $\\mathbf{B}$, the path becomes a helix of pitch $p = 2\\pi m v_\\parallel / qB$.</p>';
+            } else if (t === 'biotsavart') {
+                const R = st.radiusCm * 0.01, x = st.xCm * 0.01;
+                const B = (MU0 * st.turnsN * st.currentA * R * R) / (2 * Math.pow(R * R + x * x, 1.5));
+                eq.textContent = 'Why do perpendicular field components cancel along the axis of a circular current loop?';
+                ep.textContent = `N = ${st.turnsN} turns  •  I = ${st.currentA} A  •  R = ${st.radiusCm} cm  •  x = ${st.xCm} cm`;
+                mm.innerHTML = `B_x = μ₀ N I R² / [2(x²+R²)^(3/2)] = <span class="text-sky-600">${(B * 1e4).toFixed(2)}×10⁻⁴ T</span>`;
+                me.textContent = 'diametrically opposite elements dl cancel dB⊥ radially while reinforcing axial dB_x symmetrically';
+                c1l.textContent = 'Axial Field B_x'; c1v.textContent = (B * 1e3).toFixed(3); c1u.textContent = 'mT'; c1s.textContent = 'Max at centre (x=0)';
+                c2l.textContent = 'Peak B (x = 0)'; c2v.textContent = ((MU0*st.turnsN*st.currentA/(2*R))*1e3).toFixed(3); c2u.textContent = 'mT'; c2s.textContent = 'Ex. 4.6 = 0.628 mT';
+                lg.innerHTML = `<div class="bg-slate-50 p-1.5 rounded text-[10px]"><b>Rule:</b> Right-Hand Curl</div><div class="bg-slate-50 p-1.5 rounded text-[10px]"><b>Closed Loops:</b> Yes</div>`;
+                adv.textContent = 'At x = 0 with N=100, R=10 cm, I=1 A, coil centre field matches Example 4.6 (6.28×10⁻⁴ T).';
+                ins.innerHTML = '<p>Every circular loop acts like an elementary magnetic dipole with $m = NIA$ at large axial distances $x\\gg R$.</p>';
+            } else if (t === 'ampere') {
+                const a = st.wireRadiusCm * 0.01, r = st.rCm * 0.01;
+                const B = r < a ? (MU0 * st.currentA * r) / (2 * Math.PI * a * a) : (MU0 * st.currentA) / (2 * Math.PI * r);
+                eq.textContent = 'How does magnetic field B vary inside versus outside a thick uniform current-carrying wire?';
+                ep.textContent = `I = ${st.currentA} A  •  wire a = ${st.wireRadiusCm} cm  •  loop r = ${st.rCm} cm`;
+                mm.innerHTML = r < a ? `r &lt; a: B = μ₀Ir/(2πa²) ∝ r ⇒ <span class="text-sky-600">${(B*1e4).toFixed(2)} G</span>` : `r &gt; a: B = μ₀I/(2πr) ∝ 1/r ⇒ <span class="text-rose-600">${(B*1e4).toFixed(2)} G</span>`;
+                me.textContent = 'enclosed current grows as r² inside the wire before becoming fixed I outside, switching r to 1/r';
+                c1l.textContent = 'Field B(r)'; c1v.textContent = (B * 1e4).toFixed(2); c1u.textContent = 'Gauss'; c1s.textContent = r < a ? 'Interior Region (B ∝ r)' : 'Exterior Region (B ∝ 1/r)';
+                c2l.textContent = 'Enclosed I_enc'; c2v.textContent = (r < a ? st.currentA * (r / a) ** 2 : st.currentA).toFixed(1); c2u.textContent = 'A'; c2s.textContent = '∮ B·dl = μ₀ I_enc';
+                lg.innerHTML = `<div class="bg-slate-50 p-1.5 rounded text-[10px]"><b>Peak r=a:</b> Surface</div><div class="bg-slate-50 p-1.5 rounded text-[10px]"><b>r=0 Axis:</b> B = 0</div>`;
+                adv.textContent = 'Look at the synchronized graph: B rises linearly to surface r=a, then decays smoothly as 1/r.';
+                ins.innerHTML = '<p>Ampere’s circuital law relates peripheral line integral $\\oint\\mathbf{B}\\cdot d\\mathbf{l}$ directly to interior enclosed current $I_e$.</p>';
+            } else if (t === 'solenoid') {
+                const B = MU0 * st.nTurnsM * st.I1;
+                const f = (MU0 * st.I1 * st.I2) / (2 * Math.PI * (st.sepCm * 0.01));
+                eq.textContent = 'Why do parallel currents attract each other whereas like electric charges repel?';
+                ep.textContent = `Solenoid B = ${(B*1e3).toFixed(2)} mT  •  Wires: I₁=${st.I1}A, d=${st.sepCm}cm`;
+                mm.innerHTML = `Solenoid B = μ₀nI = <span class="text-sky-600">${(B*1e3).toFixed(2)} mT</span>  |  Wire Force f = <span class="text-emerald-700">${(f*1e4).toFixed(2)}×10⁻⁴ N/m</span>`;
+                me.textContent = 'right-hand magnetic field of wire A interacts with moving charges in wire B via Lorentz force Il_B × B_A';
+                c1l.textContent = 'Solenoid B'; c1v.textContent = (B * 1e3).toFixed(2); c1u.textContent = 'mT'; c1s.textContent = 'Ex. 4.8 = 6.28 mT';
+                c2l.textContent = 'Force / Length'; c2v.textContent = (f * 1e5).toFixed(2); c2u.textContent = '×10⁻⁵ N/m'; c2s.textContent = st.parallelSame ? 'Attract F_ba = −F_ab' : 'Repel (Opposite)';
+                lg.innerHTML = `<div class="bg-slate-50 p-1.5 rounded text-[10px]"><b>1 A Def:</b> 2×10⁻⁷ N/m</div><div class="bg-slate-50 p-1.5 rounded text-[10px]"><b>Exterior B:</b> ≈ 0 T</div>`;
+                adv.textContent = 'One ampere produces exactly 2×10⁻⁷ N/m attraction between infinite parallel wires 1 m apart!';
+                ins.innerHTML = '<p>Between adjacent solenoid windings, transverse fields cancel while interior axial fields add to uniform $\\mu_0 n I$.</p>';
+            } else if (t === 'torque') {
+                const m = st.turnsN * st.currentA * Math.PI * 0.01, tau = m * st.B_T * Math.sin(st.angleDeg * Math.PI / 180);
+                eq.textContent = 'When does a current-carrying coil rotate in a magnetic field without translating linearly?';
+                ep.textContent = `N=${st.turnsN}, I=${st.currentA}A, R=10cm ⇒ m=${m.toFixed(1)} A·m², B=${st.B_T}T, θ=${st.angleDeg}°`;
+                mm.innerHTML = `τ = m · B · sin(${st.angleDeg}°) = ${m.toFixed(1)} × ${st.B_T} × sin(${st.angleDeg}°) = <span class="text-sky-600">${tau.toFixed(2)} N·m</span>`;
+                me.textContent = 'equal opposite forces ±IbB form a rotating couple with lever arm a sinθ while net force sums to zero';
+                c1l.textContent = 'Torque τ'; c1v.textContent = tau.toFixed(2); c1u.textContent = 'N·m'; c1s.textContent = 'Ex. 4.10 max = 20 Nm';
+                c2l.textContent = 'Mag. Moment m'; c2v.textContent = m.toFixed(1); c2u.textContent = 'A·m²'; c2s.textContent = 'm = N I A';
+                lg.innerHTML = `<div class="bg-slate-50 p-1.5 rounded text-[10px]"><b>Net Force:</b> 0 N</div><div class="bg-slate-50 p-1.5 rounded text-[10px]"><b>Stable θ:</b> 0°</div>`;
+                adv.textContent = 'Flexible loops automatically expand into circles normal to B to maximize enclosed magnetic flux.';
+                ins.innerHTML = '<p>Magnetic dipole equations $\\boldsymbol{\\tau}=\\mathbf{m}\\times\\mathbf{B}$ mirror electrostatic dipole torque $\\mathbf{p}\\times\\mathbf{E}$.</p>';
+            } else {
+                const Imeas = st.mode === 1 ? (3 / (st.RG + 3)) : (st.mode === 2 ? (3 / (3 + (st.RG * st.shuntR) / (st.RG + st.shuntR))) : (3 / (st.RG + st.seriesR)));
+                eq.textContent = 'Why must a galvanometer use a tiny parallel shunt to work as an ammeter, yet a huge series R for a voltmeter?';
+                ep.textContent = `R_G = ${st.RG} Ω  •  Loop 3V/3Ω (Ideal 1.00 A)  •  Mode: ${['','Raw MCG','Ammeter','Voltmeter'][st.mode]}`;
+                mm.innerHTML = `Circuit Current I = <span class="text-sky-600">${Imeas.toFixed(3)} A</span>  (Ideal 1.000 A)  |  φ = (NAB/k) I`;
+                me.textContent = 'shunt bypasses large currents keeping series resistance tiny (~0.02 Ω), whereas voltmeter needs high R to avoid loading';
+                c1l.textContent = 'Measured I'; c1v.textContent = Imeas.toFixed(3); c1u.textContent = 'A'; c1s.textContent = st.mode===2?'Ex. 4.12(b) = 0.99 A':(st.mode===1?'Ex. 4.12(a) = 0.048 A':'Tiny sense current');
+                c2l.textContent = 'Meter Resistance'; c2v.textContent = st.mode===2 ? '0.02' : (st.mode===3 ? String(st.RG+st.seriesR) : String(st.RG)); c2u.textContent = 'Ω'; c2s.textContent = 'Effective terminal R';
+                lg.innerHTML = `<div class="bg-slate-50 p-1.5 rounded text-[10px]"><b>Ammeter:</b> Parallel r_s</div><div class="bg-slate-50 p-1.5 rounded text-[10px]"><b>Voltmeter:</b> Series R</div>`;
+                adv.textContent = 'Doubling coil turns N doubles current sensitivity φ/I, but also doubles R leaving voltage sensitivity unchanged!';
+                ins.innerHTML = '<p>A soft-iron core and concave poles keep $\\mathbf{B}$ radial so $\\phi \\propto I$ remains strictly linear over the scale.</p>';
+            }
+        }
+
+        renderMiniSVG() {
+            const m = this.miniSvg; m.innerHTML = '';
+            m.appendChild(svgEl('rect', { width:260, height:135, rx:8, fill:'#ffffff' }));
+            m.appendChild(svgEl('line', { x1:28, y1:112, x2:245, y2:112, stroke:'#cbd5e1', 'stroke-width':1.1 }));
+            m.appendChild(svgEl('line', { x1:28, y1:16, x2:28, y2:112, stroke:'#cbd5e1', 'stroke-width':1.1 }));
+            let d = 'M', tx = 100, ty = 60, u = (this.time * 0.35) % 1;
+            if (this.topic === 'ampere') {
+                for (let i = 0; i <= 24; i++) {
+                    const f = i / 24, r = 0.05 + f * 2.4;
+                    const b = r < 1 ? r : 1 / r, x = 30 + f * 208, y = 110 - b * 82;
+                    d += ` ${x.toFixed(1)},${y.toFixed(1)}`;
+                }
+                const ratio = Math.min(2.45, Math.max(0.05, this.state.ampere.rCm / this.state.ampere.wireRadiusCm));
+                tx = 30 + ((ratio - 0.05) / 2.4) * 208; ty = 110 - (ratio < 1 ? ratio : 1 / ratio) * 82;
+                m.appendChild(svgEl('text', { x:140, y:126, 'text-anchor':'middle', 'font-size':9, fill:'#475569', 'font-weight':'700' }, 'Fig. 4.14: B ∝ r (r<a) & B ∝ 1/r (r>a)'));
+            } else {
+                for (let i = 0; i <= 24; i++) {
+                    const f = i / 24, x = 30 + f * 208, y = 108 - 76 * Math.sin(f * Math.PI);
+                    d += ` ${x.toFixed(1)},${y.toFixed(1)}`;
+                }
+                const f = this.topic === 'torque' ? (this.state.torque.angleDeg / 180) : u;
+                tx = 30 + f * 208; ty = 108 - 76 * Math.sin(f * Math.PI);
+                m.appendChild(svgEl('text', { x:140, y:126, 'text-anchor':'middle', 'font-size':9, fill:'#475569', 'font-weight':'700' }, 'Magnetic Torque / Flux Phase Curve'));
+            }
+            m.appendChild(svgEl('path', { d, fill:'none', stroke:'#0284c7', 'stroke-width':2.2 }));
+            m.appendChild(svgEl('circle', { id:'graph-tracker', cx:tx, cy:ty, r:4.5, fill:'#e11d48', stroke:'#ffffff', 'stroke-width':1.5 }));
+        }
+
+        loop(ts) {
+            const dt = Math.min(0.05, (ts - this.lastTs) / 1000); this.lastTs = ts;
+            if (this.playing) { this.time += dt; this.renderMainSVG(); this.renderMiniSVG(); if (Math.floor(this.time * 10) !== Math.floor((this.time - dt) * 10)) this.updateTelemetryAndMath(); }
+            requestAnimationFrame(t => this.loop(t));
+        }
+    }
+
+    const lab = window.lab = window.sim = new Ch4PhysicsLab();
+    window.addEventListener('DOMContentLoaded', () => { if (window.renderMathInElement) renderMathInElement(document.body, { delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}] }); });
+    </script>
+
+    <script id="vls-audio-voice-engine">
+    (function() {
+      const synth = window.speechSynthesis || null;
+      let audioCtx = null, voiceEnabled = false, lastTick = 0;
+      function getInst() { return window.sim || window.lab || null; }
+      function isSoundActive() { const i = getInst(); return i ? !!i.soundOn : true; }
+      function ensureCtx() {
+        try {
+          if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
+          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+          return audioCtx;
+        } catch (e) { return null; }
+      }
+      function playNote(freq, dur, vol, type, delay) {
+        if (!isSoundActive()) return;
+        const ctx = ensureCtx(); if (!ctx) return;
+        const t0 = ctx.currentTime + (delay || 0), o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = type || 'sine'; o.frequency.setValueAtTime(Math.max(60, Math.min(2400, freq)), t0);
+        g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(vol || 0.08, t0 + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + (dur || 0.09));
+        o.connect(g); g.connect(ctx.destination); o.start(t0); o.stop(t0 + (dur || 0.09) + 0.015);
+      }
+      function updateVoiceBtn(speaking) {
+        const btn = document.getElementById('btn-voice-toggle'), icon = document.getElementById('voice-icon'), lbl = document.getElementById('voice-label');
+        if (!btn) return;
+        if (voiceEnabled) {
+          btn.className = 'px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold rounded-lg border border-emerald-400 flex items-center gap-1 cursor-pointer';
+          if (icon) icon.textContent = speaking ? '🔊' : '🎙️'; if (lbl) lbl.textContent = speaking ? 'Speaking...' : 'Voice ON';
+        } else {
+          btn.className = 'px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold rounded-lg border border-slate-300 flex items-center gap-1 cursor-pointer';
+          if (icon) icon.textContent = '🎙️'; if (lbl) lbl.textContent = 'Voice';
+        }
+      }
+      function speakText(text) {
+        if (!voiceEnabled || !synth || !text) return;
+        try { synth.cancel(); const u = new SpeechSynthesisUtterance(text); u.rate = 1.02; u.onstart = () => updateVoiceBtn(true); u.onend = () => updateVoiceBtn(false); synth.speak(u); } catch (e) {}
+      }
+      function buildNarration() {
+        const act = document.querySelector('#topic-bar .topic-pill.active');
+        const q = document.getElementById('editorial-question')?.textContent?.trim() || '';
+        const e = document.getElementById('live-math-english')?.textContent?.trim() || '';
+        return [act ? act.textContent.trim() + '.' : '', q, e].filter(Boolean).join(' ');
+      }
+      window.VLS_AUDIO = {
+        toggleVoice() { voiceEnabled = !voiceEnabled; ensureCtx(); if (voiceEnabled) { playNote(523,0.1,0.07,'triangle',0); updateVoiceBtn(false); speakText(buildNarration()); } else { if (synth) synth.cancel(); updateVoiceBtn(false); } },
+        playChime() { playNote(523.25, 0.11, 0.07, 'triangle', 0); playNote(659.25, 0.12, 0.07, 'triangle', 0.06); },
+        playSliderTick(r) { const now = performance.now(); if (now - lastTick < 65) return; lastTick = now; playNote(300 + (isFinite(r) ? r : 0.5) * 480, 0.04, 0.045, 'triangle', 0); }
+      };
+      window.addEventListener('pointerdown', ensureCtx, { once: true });
+      document.addEventListener('input', (e) => { if (e.target && e.target.type === 'range') { const min = +e.target.min||0, max = +e.target.max||100, val = +e.target.value||0; window.VLS_AUDIO.playSliderTick(max>min?(val-min)/(max-min):0.5); } });
+      document.addEventListener('change', (e) => { if (e.target && e.target.type === 'checkbox') playNote(e.target.checked?620:420, 0.07, 0.06, 'sine', 0); });
+      const inst = getInst();
+      if (inst) { const os = inst.selectTopic.bind(inst); inst.selectTopic = function(t) { os(t); window.VLS_AUDIO.playChime(); if (voiceEnabled) setTimeout(() => speakText(buildNarration()), 60); }; }
+    })();
+    </script>
+</body>
+</html>

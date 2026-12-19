@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Virtual Lab Simulator | Class 12 Ch 8: Electromagnetic Waves</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700;800&family=Orbitron:wght@600;700;800&display=swap');
+        :root { --bg: #f8fafc; --panel-bg: rgba(255, 255, 255, 0.94); --panel-border: #e2e8f0; }
+        html, body { height: 100%; height: 100dvh; overflow: hidden; margin: 0; background-color: var(--bg); color: #1e293b; font-family: 'Inter', system-ui, sans-serif; }
+        .math-font, .font-mono { font-family: 'JetBrains Mono', monospace; }
+        .digital-font { font-family: 'Orbitron', monospace; }
+        .font-serif-editorial { font-family: Georgia, Charter, 'Times New Roman', serif; }
+        .glass-panel { background: var(--panel-bg); backdrop-filter: blur(16px); border: 1px solid var(--panel-border); border-radius: 1.25rem; box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.05); }
+        .ambient-bg { background: radial-gradient(circle at 90% 10%, rgba(16, 185, 129, 0.05), transparent 45%), radial-gradient(circle at 10% 90%, rgba(2, 132, 199, 0.05), transparent 45%), #f8fafc; }
+        input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; background: #e2e8f0; border-radius: 4px; outline: none; cursor: pointer; }
+        input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 17px; height: 17px; background: #fff; border-radius: 50%; border: 2.5px solid #0284c7; margin-top: -5px; cursor: pointer; }
+        #reaction-canvas-container { background-color: #ffffff; border-radius: 14px; border: 1px solid #cbd5e1; position: relative; overflow: hidden; }
+        .telemetry-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 10px 14px; }
+        .topic-pill { white-space: nowrap; transition: all 0.15s ease; }
+        .topic-pill.active { background: #0284c7; color: #ffffff; border-color: #0369a1; }
+    </style>
+</head>
+<body class="h-full flex flex-col p-2 sm:p-3 gap-2 relative ambient-bg select-none">
+
+    <header class="glass-panel p-2 sm:p-2.5 px-3 sm:px-4 flex flex-col gap-1.5 shrink-0 z-20">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-sky-700 flex items-center justify-center shadow-sm shrink-0 p-1.5">
+                    <svg viewBox="0 0 36 36" class="w-full h-full text-white" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M4 18c4-10 8-10 12 0s8 10 12 0" stroke="#fff"/>
+                        <path d="M4 18c4-5 8-5 12 0s8 5 12 0" stroke="#fde047" stroke-dasharray="2,2"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xs sm:text-base lg:text-lg font-black text-slate-900 tracking-tight leading-tight">
+                        PHYSICS LAB <span class="text-sky-600 font-semibold">• Class 12 Ch 8: Electromagnetic Waves</span>
+                    </h1>
+                    <p class="text-[9px] sm:text-[10px] text-slate-500 uppercase tracking-widest font-semibold leading-none mt-0.5">
+                        NCERT leph108 • Technical Cutaway SVG + Magnifier Loupes + Live Equations
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5 sm:gap-2 w-full sm:w-auto justify-end">
+                <button onclick="lab.openGuideModal()" class="flex-1 sm:flex-initial px-2.5 sm:px-3 py-1.5 bg-gradient-to-r from-amber-500 to-orange-600 text-white text-[11px] sm:text-xs font-black rounded-lg uppercase tracking-wider shadow-sm flex items-center justify-center gap-1 cursor-pointer"><span>📖</span> <span>Ch 8 Guide</span></button>
+                <button id="btn-voice-toggle" onclick="window.VLS_AUDIO && window.VLS_AUDIO.toggleVoice()" class="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold rounded-lg border border-slate-300 flex items-center gap-1 cursor-pointer"><span id="voice-icon">🎙️</span><span id="voice-label" class="hidden md:inline">Voice</span></button>
+                <button id="btn-sound" onclick="lab.toggleSound()" class="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold rounded-lg border border-slate-300 flex items-center gap-1 cursor-pointer"><span id="sound-icon">🔊</span> <span id="sound-label" class="hidden md:inline">Sound</span></button>
+                <div class="hidden sm:flex px-2.5 py-1 rounded-lg text-xs font-bold border border-emerald-300 bg-emerald-50 text-emerald-700 items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span id="status-text-desktop">READY</span></div>
+                <button onclick="lab.reset()" class="px-2.5 py-1 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold rounded-lg uppercase tracking-wider border border-slate-300 cursor-pointer">Reset</button>
+            </div>
+        </div>
+        <div id="topic-bar" class="flex items-center gap-1.5 overflow-x-auto pb-0.5 pt-0.5 border-t border-slate-200/70">
+            <button onclick="lab.selectTopic('dispcurrent')" id="topic-dispcurrent" class="topic-pill active px-2.5 py-1 rounded-lg text-[10.5px] font-bold border border-slate-200 bg-white text-slate-700 cursor-pointer">1. Displacement Current</button>
+            <button onclick="lab.selectTopic('emwave')" id="topic-emwave" class="topic-pill px-2.5 py-1 rounded-lg text-[10.5px] font-bold border border-slate-200 bg-white text-slate-700 cursor-pointer">2. Orthogonal E ⊥ B Wave</button>
+            <button onclick="lab.selectTopic('energy')" id="topic-energy" class="topic-pill px-2.5 py-1 rounded-lg text-[10.5px] font-bold border border-slate-200 bg-white text-slate-700 cursor-pointer">3. Dipole Source &amp; u_E = u_B</button>
+            <button onclick="lab.selectTopic('spectrum')" id="topic-spectrum" class="topic-pill px-2.5 py-1 rounded-lg text-[10.5px] font-bold border border-slate-200 bg-white text-slate-700 cursor-pointer">4. Full EM Spectrum</button>
+        </div>
+    </header>
+
+    <div class="flex lg:hidden bg-slate-200/90 p-1 rounded-xl text-xs font-bold shrink-0">
+        <button id="tab-btn-sim" onclick="lab.setMobileTab('sim')" class="flex-1 py-1.5 rounded-lg bg-white text-sky-700 shadow-sm cursor-pointer">⚡ Apparatus</button>
+        <button id="tab-btn-ctrl" onclick="lab.setMobileTab('ctrl')" class="flex-1 py-1.5 rounded-lg text-slate-600 cursor-pointer">🎛️ Controls</button>
+        <button id="tab-btn-data" onclick="lab.setMobileTab('data')" class="flex-1 py-1.5 rounded-lg text-slate-600 cursor-pointer">📊 Telemetry</button>
+    </div>
+
+    <main class="flex-1 flex flex-col lg:flex-row gap-2.5 z-20 min-h-0 overflow-hidden">
+        <aside id="left-panel" class="glass-panel w-full lg:w-[310px] xl:w-[330px] p-3 flex flex-col gap-2 shrink-0 h-full overflow-y-auto hidden lg:flex">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-1"><h2 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-800">1. Wave Parameters</h2><span class="text-[9.5px] font-mono font-bold text-sky-700 bg-sky-50 px-1.5 py-0.5 rounded border border-sky-200">SEC 8.2–8.4</span></div>
+            <div id="sliders-container" class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 space-y-2"></div>
+            <div id="toggles-container" class="grid grid-cols-2 gap-1.5"></div>
+            <div id="coach-card" class="p-2.5 rounded-xl border bg-sky-50/80 border-sky-200">
+                <div class="flex justify-between items-center mb-0.5"><span class="text-[10px] font-black uppercase tracking-wider text-sky-900">📡 Maxwell Coach</span><span class="text-[9px] font-bold font-mono px-1.5 py-0.5 rounded bg-white border border-sky-200 text-sky-800">ACTIVE</span></div>
+                <p id="coach-advice-text" class="text-[10px] leading-tight font-medium text-slate-700"></p>
+            </div>
+            <div id="presets-container" class="grid grid-cols-2 gap-1.5"></div>
+            <button id="btn-hit" onclick="lab.triggerAction()" class="w-full mt-auto py-2.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl font-extrabold uppercase tracking-wider text-xs shadow-sm cursor-pointer flex items-center justify-center gap-1.5"><span id="btn-hit-icon">❚❚</span> <span id="btn-hit-label">RUNNING (PAUSE)</span></button>
+        </aside>
+
+        <section id="center-panel" class="flex flex-col gap-1.5 relative h-full min-h-0 flex-1">
+            <div class="bg-white/95 border border-slate-200 rounded-xl px-4 py-2 text-center shadow-2xs shrink-0">
+                <h2 id="editorial-question" class="font-serif-editorial text-sm sm:text-base lg:text-lg font-bold text-slate-900 tracking-tight leading-snug">Loading physics investigation...</h2>
+                <p id="editorial-params" class="font-mono text-[10px] text-slate-500 mt-0.5"></p>
+            </div>
+            <div id="reaction-canvas-container" class="flex-1 w-full min-h-0 relative">
+                <div class="absolute top-2 left-2.5 z-10 bg-white/92 px-2 py-0.5 rounded-md border border-slate-200 text-[9.5px] font-bold uppercase tracking-wider text-slate-700 pointer-events-none flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-sky-500"></span><span>TECHNICAL CUTAWAY SVG</span></div>
+                <svg id="sim-svg" viewBox="0 0 900 480" preserveAspectRatio="xMidYMid meet" class="w-full h-full block select-none"></svg>
+            </div>
+            <div class="bg-white/95 border border-slate-200 rounded-xl px-4 py-1.5 text-center shadow-2xs shrink-0">
+                <div id="live-math-main" class="font-serif-editorial text-sm sm:text-base font-bold text-slate-900 tracking-wide"></div>
+                <p id="live-math-english" class="font-serif-editorial italic text-[11px] text-slate-500 mt-0.5"></p>
+            </div>
+            <div id="mobile-quick-strip" class="lg:hidden flex items-center gap-1.5 shrink-0"></div>
+        </section>
+
+        <aside id="right-panel" class="glass-panel w-full lg:w-[310px] xl:w-[330px] p-3 flex flex-col gap-2 shrink-0 h-full overflow-y-auto hidden lg:flex">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-1"><h2 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-800">Model Telemetry</h2><span id="tel-time" class="math-font text-[10px] font-extrabold text-sky-700 bg-sky-50 px-1.5 py-0.5 rounded border border-sky-200">t = 0.0 s</span></div>
+            <div class="grid grid-cols-2 gap-2 shrink-0">
+                <div class="telemetry-card border-l-4 border-l-sky-500 p-2"><span id="card1-label" class="text-[9px] font-bold uppercase text-sky-700 block">Metric A</span><div class="flex items-baseline gap-1 mt-0.5"><span id="card1-val" class="digital-font text-base font-black text-sky-950 truncate">0</span><span id="card1-unit" class="text-[10px] text-sky-600 font-bold"></span></div><span id="card1-sub" class="text-[8.5px] font-bold text-slate-500 block truncate">--</span></div>
+                <div class="telemetry-card border-l-4 border-l-amber-500 p-2"><span id="card2-label" class="text-[9px] font-bold uppercase text-amber-700 block">Metric B</span><div class="flex items-baseline gap-1 mt-0.5"><span id="card2-val" class="digital-font text-base font-black text-amber-950 truncate">0</span><span id="card2-unit" class="text-[10px] text-amber-600 font-bold"></span></div><span id="card2-sub" class="text-[8.5px] font-bold text-slate-500 block truncate">--</span></div>
+            </div>
+            <div class="telemetry-card shrink-0 p-2"><div id="live-grid" class="grid grid-cols-2 gap-1.5"></div></div>
+            <div class="telemetry-card shrink-0 bg-gradient-to-b from-white to-slate-50/50 p-2"><div class="flex justify-between items-center mb-1"><span class="text-[9.5px] font-bold uppercase tracking-wider text-slate-700">Synchronized Graph</span><span class="text-[8.5px] font-mono font-bold text-sky-600">Tracker Live</span></div><svg id="mini-svg" viewBox="0 0 260 135" class="w-full h-[112px] block"></svg></div>
+            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 text-slate-700 mt-auto"><h3 class="text-[9.5px] font-extrabold text-slate-800 uppercase tracking-wider border-b border-slate-200 pb-1 mb-1">NCERT Theory Note</h3><div id="insight-body" class="text-[10px] leading-relaxed space-y-1"></div></div>
+        </aside>
+    </main>
+
+    <div id="guide-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs hidden">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-2xl w-full p-5 sm:p-6 space-y-3 max-h-[88vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-2"><h3 class="font-bold text-base text-slate-900">📖 NCERT Class 12 Physics Ch 8: Electromagnetic Waves</h3><button onclick="lab.closeGuideModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold cursor-pointer">✕ Close</button></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-slate-700">
+                <div class="p-3 rounded-xl bg-sky-50 border border-sky-200"><b>1. Displacement Current:</b> Ampere–Maxwell law $\oint \mathbf{B}\cdot d\mathbf{l} = \mu_0(i_c + \varepsilon_0 \frac{d\Phi_E}{dt})$ resolves the charging capacitor inconsistency (Fig. 8.1).</div>
+                <div class="p-3 rounded-xl bg-rose-50 border border-rose-200"><b>2. Transverse EM Wave:</b> $E_x$ and $B_y$ oscillate perpendicular to propagation $z$ and in phase: $E_0/B_0 = c = 1/\sqrt{\mu_0\varepsilon_0} \approx 3\times 10^8\text{ m/s}$.</div>
+                <div class="p-3 rounded-xl bg-amber-50 border border-amber-200"><b>3. Sources &amp; Energy Partition:</b> Only accelerating/oscillating charges radiate; $u_E = \frac{1}{2}\varepsilon_0 E^2$ equals $u_B = B^2/2\mu_0$ identically!</div>
+                <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200"><b>4. Electromagnetic Spectrum:</b> Radio (&gt;0.1m) → Microwave → IR (heat) → Visible (700–400nm) → UV (ozone shield) → X-rays → Gamma (&lt;10⁻³ nm).</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    function svgEl(t, a = {}, txt = null) { const e = document.createElementNS(SVG_NS, t); for (const [k, v] of Object.entries(a)) e.setAttribute(k, v); if (txt !== null) e.textContent = txt; return e; }
+    const SPEC_BANDS = [
+        { name:'Radio Waves', lam:'> 0.1 m', freq:'< 3 GHz', src:'Accelerated charges in aerials', det:'Receiver aerials', col:'#0284c7' },
+        { name:'Microwaves', lam:'0.1 m – 1 mm', freq:'3 – 300 GHz', src:'Klystron / Magnetron / Gunn', det:'Point-contact diodes', col:'#0ea5e9' },
+        { name:'Infrared (Heat)', lam:'1 mm – 700 nm', freq:'0.3 – 430 THz', src:'Vibrating hot atoms/molecules', det:'Thermopiles / Bolometer', col:'#e11d48' },
+        { name:'Visible Light', lam:'700 – 400 nm', freq:'4×10¹⁴ – 7.5×10¹⁴ Hz', src:'Valence electron transitions', det:'Human eye / Photocells', col:'#10b981' },
+        { name:'Ultraviolet (UV)', lam:'400 – 1 nm', freq:'7.5×10¹⁴ – 3×10¹⁷ Hz', src:'Inner shell / Arc lamps / Sun', det:'Photocells / Film', col:'#7c3aed' },
+        { name:'X-Rays', lam:'1 – 10⁻³ nm', freq:'3×10¹⁷ – 3×10²⁰ Hz', src:'Electron bombardment on metal', det:'Geiger / Ionisation chamber', col:'#475569' },
+        { name:'Gamma Rays', lam:'< 10⁻³ nm', freq:'> 3×10²⁰ Hz', src:'Radioactive nuclear decay', det:'Geiger / Scintillation', col:'#0f172a' }
+    ];
+
+    class Ch8PhysicsLab {
+        constructor() {
+            this.topic = 'dispcurrent'; this.playing = true; this.soundOn = true; this.time = 0;
+            this.state = {
+                dispcurrent: { icA: 0.15, tiffinMode: true },
+                emwave: { E0: 48, freqMHz: 25, refractiveN: 1.0 },
+                energy: { E0: 48, oscFreq: 1.5 },
+                spectrum: { bandIdx: 3 }
+            };
+            this.lastTs = performance.now();
+            this.svg = document.getElementById('sim-svg'); this.miniSvg = document.getElementById('mini-svg');
+            window.addEventListener('resize', () => this.handleResize());
+            this.handleResize(); this.selectTopic('dispcurrent');
+            requestAnimationFrame(t => this.loop(t));
+        }
+        handleResize(){const lp=document.getElementById('left-panel'),cp=document.getElementById('center-panel'),rp=document.getElementById('right-panel');if(window.innerWidth>=1024){lp.classList.remove('hidden');cp.classList.remove('hidden');rp.classList.remove('hidden');}else this.setMobileTab(this.mobTab||'sim');}
+        setMobileTab(t){this.mobTab=t;if(window.innerWidth>=1024)return;document.getElementById('center-panel').classList.toggle('hidden',t!=='sim');document.getElementById('left-panel').classList.toggle('hidden',t!=='ctrl');document.getElementById('right-panel').classList.toggle('hidden',t!=='data');}
+        toggleSound(){this.soundOn=!this.soundOn;document.getElementById('sound-icon').textContent=this.soundOn?'🔊':'🔇';document.getElementById('sound-label').textContent=this.soundOn?'Sound':'Muted';}
+        openGuideModal(){document.getElementById('guide-modal').classList.remove('hidden');}
+        closeGuideModal(){document.getElementById('guide-modal').classList.add('hidden');}
+        triggerAction(){this.playing=!this.playing;document.getElementById('btn-hit-icon').textContent=this.playing?'❚❚':'▶';document.getElementById('btn-hit-label').textContent=this.playing?'RUNNING (PAUSE)':'PAUSED (RESUME)';document.getElementById('status-text-desktop').textContent=this.playing?'LIVE SVG':'PAUSED';}
+        reset(){this.time=0;this.playing=true;this.selectTopic(this.topic);}
+        selectTopic(t){this.topic=t;this.time=0;this.playing=true;document.querySelectorAll('.topic-pill').forEach(b=>b.classList.remove('active'));const a=document.getElementById('topic-'+t);if(a)a.classList.add('active');this.buildControls();this.updateTelemetryAndMath();this.renderMainSVG();this.renderMiniSVG();if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});}
+        mkSlider(lbl,valTxt,min,max,step,val,onFn){const w=document.createElement('div');w.innerHTML=`<div class="flex justify-between text-[10px] font-bold text-slate-700 mb-0.5"><span>${lbl}</span><span class="font-mono text-sky-700 bg-sky-50 px-1.5 rounded border border-sky-200">${valTxt}</span></div>`;const i=document.createElement('input');i.type='range';i.min=min;i.max=max;i.step=step;i.value=val;i.oninput=e=>{onFn(parseFloat(e.target.value));w.querySelector('span.font-mono').textContent=String(parseFloat(e.target.value));this.updateTelemetryAndMath();this.renderMainSVG();this.renderMiniSVG();};w.appendChild(i);return w;}
+        mkToggle(lbl,chk,fn){const w=document.createElement('label');w.className='flex items-center justify-between p-1.5 bg-slate-50 rounded-lg border border-slate-200 text-[10px] font-bold text-slate-700 cursor-pointer';w.innerHTML=`<span class="truncate pr-1">${lbl}</span><input type="checkbox" ${chk?'checked':''} class="accent-sky-600 cursor-pointer">`;w.querySelector('input').onchange=e=>{fn(e.target.checked);this.updateTelemetryAndMath();this.renderMainSVG();this.renderMiniSVG();};return w;}
+        mkPreset(t,s,fn){const b=document.createElement('button');b.className='p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-sky-50 text-left cursor-pointer';b.innerHTML=`<div class="text-[10px] font-extrabold text-slate-800">${t}</div><div class="text-[9px] text-slate-500 font-mono truncate">${s}</div>`;b.onclick=()=>{fn();this.buildControls();this.updateTelemetryAndMath();this.renderMainSVG();this.renderMiniSVG();};return b;}
+
+        buildControls(){
+            const sc=document.getElementById('sliders-container'),tc=document.getElementById('toggles-container'),pc=document.getElementById('presets-container');
+            sc.innerHTML='';tc.innerHTML='';pc.innerHTML='';const t=this.topic,st=this.state[t];
+            if(t==='dispcurrent'){sc.appendChild(this.mkSlider('Charging Current i_c (A)',`${st.icA} A`,0.05,0.5,0.05,st.icA,v=>st.icA=v));tc.appendChild(this.mkToggle('Show Tiffin-Box Surface S',st.tiffinMode,v=>st.tiffinMode=v));pc.appendChild(this.mkPreset('Exercise 8.1 Cap','I = 0.15 A ⇒ i_d = 0.15 A',()=>Object.assign(st,{icA:0.15,tiffinMode:true})));pc.appendChild(this.mkPreset('High Surge 0.45 A','Stronger dΦ_E/dt inside gap',()=>Object.assign(st,{icA:0.45,tiffinMode:true})));}
+            else if(t==='emwave'){sc.appendChild(this.mkSlider('E₀ Amplitude (V/m)',`${st.E0} V/m`,10,120,2,st.E0,v=>st.E0=v));sc.appendChild(this.mkSlider('Frequency ν (MHz)',`${st.freqMHz} MHz`,5,100,5,st.freqMHz,v=>st.freqMHz=v));sc.appendChild(this.mkSlider('Medium Index √(ε_r μ_r)',`${st.refractiveN}`,1.0,2.5,0.1,st.refractiveN,v=>st.refractiveN=v));pc.appendChild(this.mkPreset('Example 8.1 (25 MHz)','E=6.3 V/m → B=21 nT',()=>Object.assign(st,{E0:6,freqMHz:25,refractiveN:1.0})));pc.appendChild(this.mkPreset('Exercise 8.10 (48 V/m)','B₀ = 160 nT, u_E = u_B',()=>Object.assign(st,{E0:48,freqMHz:50,refractiveN:1.0})));}
+            else if(t==='energy'){sc.appendChild(this.mkSlider('Oscillation Speed ω',`${st.oscFreq}×`,0.5,3,0.5,st.oscFreq,v=>st.oscFreq=v));sc.appendChild(this.mkSlider('Field E₀ (V/m)',`${st.E0}`,10,120,5,st.E0,v=>st.E0=v));pc.appendChild(this.mkPreset('Oscillating Dipole','Accelerating Charges Radiate',()=>Object.assign(st,{oscFreq:1.5,E0:48})));pc.appendChild(this.mkPreset('High Field 120 V/m','Ex. 8.8 Equal Energy Split',()=>Object.assign(st,{oscFreq:2,E0:120})));}
+            else{sc.appendChild(this.mkSlider('Spectrum Band (0:Radio → 6:Gamma)',`${st.bandIdx}`,0,6,1,st.bandIdx,v=>st.bandIdx=v));pc.appendChild(this.mkPreset('Visible (400–700 nm)','Human Eye Peak Response',()=>st.bandIdx=3));pc.appendChild(this.mkPreset('Gamma Rays (<10⁻³ nm)','Highest E = hν Photon',()=>st.bandIdx=6));}
+        }
+        drawDefs(svg){const defs=svgEl('defs');const pat=svgEl('pattern',{id:'svg-hatch-steel',width:'8',height:'8',patternTransform:'rotate(45 0 0)',patternUnits:'userSpaceOnUse'});pat.appendChild(svgEl('rect',{width:8,height:8,fill:'#f1f5f9'}));pat.appendChild(svgEl('line',{x1:0,y1:0,x2:0,y2:8,stroke:'#94a3b8','stroke-width':1.2}));defs.appendChild(pat);const mkLG=(id,s)=>{const g=svgEl('linearGradient',{id,x1:'0%',y1:'0%',x2:'100%',y2:'0%'});s.forEach(([o,c])=>g.appendChild(svgEl('stop',{offset:o,'stop-color':c})));defs.appendChild(g);};mkLG('mat-steel',[['0%','#64748b'],['35%','#cbd5e1'],['55%','#ffffff'],['85%','#94a3b8'],['100%','#475569']]);const flt=svgEl('filter',{id:'svg-shadow',x:'-20%',y:'-20%',width:'140%',height:'140%'});flt.appendChild(svgEl('feDropShadow',{dx:'0',dy:'4',stdDeviation:'4','flood-color':'#0f172a','flood-opacity':'0.14'}));defs.appendChild(flt);svg.appendChild(defs);}
+        drawLeader(svg,x1,y1,x2,y2,text,anchor='end'){svg.appendChild(svgEl('circle',{cx:x1,cy:y1,r:2,fill:'#64748b'}));svg.appendChild(svgEl('line',{x1,y1,x2,y2,stroke:'#94a3b8','stroke-width':0.85}));svg.appendChild(svgEl('text',{x:x2+(anchor==='end'?-5:5),y:y2+3,'text-anchor':anchor,'font-family':'Georgia, serif','font-size':10,fill:'#475569'},text));}
+        drawLoupe(svg,sx1,sy1,sx2,sy2,cx,cy,r,cap,fn){svg.appendChild(svgEl('line',{x1:sx1,y1:sy1,x2:cx-r*0.7,y2:cy-r*0.7,stroke:'#94a3b8','stroke-dasharray':'2,3'}));svg.appendChild(svgEl('line',{x1:sx2,y1:sy2,x2:cx-r*0.7,y2:cy+r*0.7,stroke:'#94a3b8','stroke-dasharray':'2,3'}));const g=svgEl('g',{transform:`translate(${cx},${cy})`});g.appendChild(svgEl('circle',{cx:0,cy:0,r,fill:'#fff',stroke:'#1e293b','stroke-width':1.8,filter:'url(#svg-shadow)'}));fn(g);g.appendChild(svgEl('text',{x:0,y:r+15,'text-anchor':'middle','font-family':'Georgia, serif','font-style':'italic','font-size':10,fill:'#475569'},cap));svg.appendChild(g);}
+
+        renderMainSVG(){
+            const svg=this.svg; svg.innerHTML=''; this.drawDefs(svg);
+            svg.appendChild(svgEl('rect',{width:900,height:480,fill:'#ffffff'}));
+            const t=this.topic, st=this.state[t], u=(this.time*0.6)%1;
+
+            if(t==='dispcurrent'){
+                svg.appendChild(svgEl('line',{x1:85,y1:240,x2:265,y2:240,stroke:'#1e293b','stroke-width':4}));
+                svg.appendChild(svgEl('line',{x1:395,y1:240,x2:585,y2:240,stroke:'#1e293b','stroke-width':4}));
+                svg.appendChild(svgEl('rect',{x:260,y:135,width:14,height:210,fill:'url(#mat-steel)',stroke:'#1e293b'}));
+                svg.appendChild(svgEl('rect',{x:385,y:135,width:14,height:210,fill:'url(#mat-steel)',stroke:'#1e293b'}));
+                const wave=(Math.sin(this.time*2.5)+1)*0.5;
+                for(let y=160;y<=320;y+=40){
+                    svg.appendChild(svgEl('line',{x1:276,y1:y,x2:384,y2:y,stroke:'#0284c7','stroke-width':1.4+wave*1.5,'stroke-dasharray':'4,3'}));
+                    svg.appendChild(svgEl('circle',{cx:276+u*108,cy:y,r:3,fill:'#fde047',stroke:'#0284c7'}));
+                }
+                svg.appendChild(svgEl('circle',{cx:175+u*85,cy:240,r:4.5,fill:'#e11d48'}));
+                if(st.tiffinMode) svg.appendChild(svgEl('path',{d:'M 195 155 L 330 155 L 330 325 L 195 325',fill:'rgba(16,185,129,0.08)',stroke:'#059669','stroke-width':2,'stroke-dasharray':'5,4'}));
+                this.drawLeader(svg,195,240,145,105,'Amperian loop C (conduction i_c)','end');
+                this.drawLeader(svg,330,220,455,105,'inside gap: i_d = ε₀ dΦ_E/dt = i_c','start');
+                this.drawLoupe(svg,315,205,345,255,755,200,68,'Induced Circular B Between Plates',g=>{g.appendChild(svgEl('circle',{cx:0,cy:0,r:28,fill:'none',stroke:'#e11d48','stroke-width':2.2,'stroke-dasharray':'4,2'}));g.appendChild(svgEl('text',{x:0,y:4,'text-anchor':'middle','font-size':10,'font-weight':'800',fill:'#0284c7'},'E → B'));});
+            } else if(t==='emwave'||t==='energy'){
+                // Fig. 8.3 Orthogonal Transverse EM Wave propagating along +z (horizontal)
+                svg.appendChild(svgEl('line',{x1:85,y1:240,x2:595,y2:240,stroke:'#334155','stroke-width':2}));
+                const k = 0.045, w = (t==='energy'?st.oscFreq:1.5) * 2.8;
+                let de='M', db='M';
+                for(let x=95;x<=575;x+=8){
+                    const s=Math.sin(k*(x-95) - w*this.time);
+                    de+=` ${x},${(240 - 95*s).toFixed(1)}`;
+                    db+=` ${(x + 35*s).toFixed(1)},${(240 + 48*s).toFixed(1)}`;
+                    if(x%32===31){
+                        svg.appendChild(svgEl('line',{x1:x,y1:240,x2:x,y2:240-95*s,stroke:'#e11d48','stroke-width':1.5}));
+                        svg.appendChild(svgEl('line',{x1:x,y1:240,x2:x+35*s,y2:240+48*s,stroke:'#0284c7','stroke-width':1.5}));
+                    }
+                }
+                svg.appendChild(svgEl('path',{d:de,fill:'none',stroke:'#e11d48','stroke-width':2.8}));
+                svg.appendChild(svgEl('path',{d:db,fill:'none',stroke:'#0284c7','stroke-width':2.6,'stroke-dasharray':'5,3'}));
+                this.drawLeader(svg,250,155,155,85,'electric E_x (vertical plane)','end');
+                this.drawLeader(svg,345,280,465,375,'magnetic B_y (horizontal ⊥ plane)','start');
+                this.drawLoupe(svg,240,210,290,260,755,200,68,'c = E₀ / B₀ = 1 / √(μ₀ ε₀)',g=>{g.appendChild(svgEl('line',{x1:0,y1:0,x2:0,y2:-32,stroke:'#e11d48','stroke-width':2.5}));g.appendChild(svgEl('line',{x1:0,y1:0,x2:-24,y2:22,stroke:'#0284c7','stroke-width':2.5}));g.appendChild(svgEl('line',{x1:0,y1:0,x2:34,y2:0,stroke:'#059669','stroke-width':2.5}));g.appendChild(svgEl('text',{x:28,y:-6,'font-size':9,'font-weight':'800',fill:'#059669'},'c'));});
+            } else {
+                // Full Electromagnetic Spectrum interactive band bar (Fig 8.4)
+                SPEC_BANDS.forEach((b, i) => {
+                    const bx = 75 + i * 74, active = i === st.bandIdx;
+                    svg.appendChild(svgEl('rect',{x:bx,y:active?135:155,width:68,height:active?180:140,rx:8,fill:b.col,opacity:active?0.95:0.55,stroke:active?'#0f172a':'#cbd5e1','stroke-width':active?2.4:1}));
+                    svg.appendChild(svgEl('text',{x:bx+34,y:225,'text-anchor':'middle',fill:'#fff','font-size':9.5,'font-weight':'800'},b.name.split(' ')[0]));
+                });
+                const sel = SPEC_BANDS[st.bandIdx];
+                this.drawLeader(svg,75+st.bandIdx*74+34,135,340,75,`${sel.name} (λ: ${sel.lam})`,'start');
+                this.drawLoupe(svg,75+st.bandIdx*74+34,240,125+st.bandIdx*74,265,755,200,68,`Source: ${sel.src}`,g=>{let d='M -38 0';const f=0.06+st.bandIdx*0.05;for(let x=-38;x<=38;x+=2)d+=` L ${x} ${(18*Math.sin(x*f*5-this.time*5)).toFixed(1)}`;g.appendChild(svgEl('path',{d,fill:'none',stroke:sel.col,'stroke-width':2.2}));});
+            }
+        }
+
+        updateTelemetryAndMath(){
+            const t=this.topic,st=this.state[t];
+            const eq=document.getElementById('editorial-question'),ep=document.getElementById('editorial-params'),mm=document.getElementById('live-math-main'),me=document.getElementById('live-math-english');
+            const c1l=document.getElementById('card1-label'),c1v=document.getElementById('card1-val'),c1u=document.getElementById('card1-unit'),c1s=document.getElementById('card1-sub');
+            const c2l=document.getElementById('card2-label'),c2v=document.getElementById('card2-val'),c2u=document.getElementById('card2-unit'),c2s=document.getElementById('card2-sub');
+            const lg=document.getElementById('live-grid'),adv=document.getElementById('coach-advice-text'),ins=document.getElementById('insight-body');
+            document.getElementById('tel-time').textContent=`t = ${this.time.toFixed(2)} s`;
+
+            if(t==='dispcurrent'){
+                eq.textContent='How did Maxwell resolve the capacitor paradox in Ampere’s law using displacement current?';
+                ep.textContent=`Conduction i_c = ${st.icA.toFixed(2)} A  •  Inside Cap Gap i_d = ${st.icA.toFixed(2)} A`;
+                mm.innerHTML=`∮ B · dl = μ₀ (i_c + ε₀ dΦ_E/dt)  ⇒  i_d = <span class="text-sky-600">${st.icA.toFixed(2)} A</span>`;
+                me.textContent='time-varying electric flux between plates produces the exact same magnetic field as conduction wire current';
+                c1l.textContent='Displacement i_d';c1v.textContent=st.icA.toFixed(2);c1u.textContent='A';c1s.textContent='Equals conduction i_c';
+                c2l.textContent='Gap Wire i_c';c2v.textContent='0.00';c2u.textContent='A';c2s.textContent='Kirchhoff stays valid!';
+                lg.innerHTML='<div class="bg-slate-50 p-1.5 rounded text-[10px]"><b>Rule:</b> Σ(i_c+i_d) conserved</div><div class="bg-slate-50 p-1.5 rounded text-[10px]"><b>Result:</b> B_P = B_M</div>';
+                adv.textContent='Changing E creates B (Ampere-Maxwell) symmetrically to changing B creating E (Faraday)!';
+                ins.innerHTML='<p>Ex. 8.1: Constant $0.15\\text{ A}$ charging current equals $0.15\\text{ A}$ displacement current inside the plates.</p>';
+            } else if(t==='emwave'){
+                const B0 = st.E0 / 3e8, v = 3e8 / st.refractiveN, lam = v / (st.freqMHz * 1e6);
+                eq.textContent='Why are E and B fields mutually perpendicular AND in phase inside every electromagnetic wave?';
+                ep.textContent=`E₀ = ${st.E0} V/m  •  ν = ${st.freqMHz} MHz  •  n = ${st.refractiveN.toFixed(1)}  •  λ = ${lam.toFixed(2)} m`;
+                mm.innerHTML=`B₀ = E₀ / c = <span class="text-sky-600">${(B0*1e9).toFixed(1)} nT</span>  |  c = 1 / √(μ₀ε₀) = <span class="text-emerald-700">${(v/1e8).toFixed(2)}×10⁸ m/s</span>`;
+                me.textContent='self-sustaining oscillating electric and magnetic fields regenerate each other through vacuum without a medium';
+                c1l.textContent='Magnetic B₀';c1v.textContent=(B0*1e9).toFixed(1);c1u.textContent='nT';c1s.textContent='B₀ = E₀ / c';
+                c2l.textContent='Wavelength λ';c2v.textContent=lam.toFixed(2);c2u.textContent='m';c2s.textContent='λ = v / ν';
+                lg.innerHTML='<div class="bg-slate-50 p-1.5 rounded text-[10px]"><b>Polarisation:</b> Along E</div><div class="bg-slate-50 p-1.5 rounded text-[10px]"><b>Prop Dir:</b> E × B</div>';
+                adv.textContent='All EM bands travel identically at c ≈ 3×10⁸ m/s in vacuum regardless of frequency!';
+                ins.innerHTML='<p>Maxwell unified electricity, magnetism, and optics via $c = 1/\\sqrt{\\mu_0\\varepsilon_0}$.</p>';
+            } else if(t==='energy'){
+                const uE = 0.25 * 8.854e-12 * st.E0 * st.E0;
+                eq.textContent='How is total energy density split between electric and magnetic fields in a plane EM wave?';
+                ep.textContent=`E₀ = ${st.E0} V/m  •  u_E = ${(uE*1e9).toFixed(2)} nJ/m³  •  u_B = ${(uE*1e9).toFixed(2)} nJ/m³`;
+                mm.innerHTML=`u_E = ¼ ε₀ E₀² = <span class="text-rose-600">${(uE*1e9).toFixed(2)} nJ/m³</span> = u_B (¼ B₀²/μ₀)`;
+                me.textContent='because E₀ = cB₀ and c² = 1/(μ₀ε₀), electric and magnetic waves carry 50/50 equal energy densities';
+                c1l.textContent='Electric Density';c1v.textContent=(uE*1e9).toFixed(2);c1u.textContent='nJ/m³';c1s.textContent='Exact 50% share';
+                c2l.textContent='Magnetic Density';c2v.textContent=(uE*1e9).toFixed(2);c2u.textContent='nJ/m³';c2s.textContent='Exact 50% share';
+                lg.innerHTML='<div class="bg-slate-50 p-1.5 rounded text-[10px]"><b>Source:</b> Accelerating q</div><div class="bg-slate-50 p-1.5 rounded text-[10px]"><b>Wave Freq:</b> Dipole ν</div>';
+                adv.textContent='Ex. 8.10 proves mathematically that u_E = u_B identically for any vacuum harmonic wave.';
+                ins.innerHTML='<p>Stationary or steady-velocity charges never radiate; only accelerating charges emit EM waves.</p>';
+            } else {
+                const b = SPEC_BANDS[st.bandIdx];
+                eq.textContent='Why do gamma rays and radio waves behave so differently with matter despite sharing the same speed c?';
+                ep.textContent=`Selected Band: ${b.name}  •  λ: ${b.lam}  •  ν: ${b.freq}`;
+                mm.innerHTML=`<span class="text-sky-600">${b.name}</span>: νλ = c  |  Produced by: ${b.src}`;
+                me.textContent='photon energy hν and characteristic wavelength λ determine nuclear, atomic, molecular, or aerial interaction';
+                c1l.textContent='Wavelength λ';c1v.textContent=b.lam;c1u.textContent='';c1s.textContent='Band index '+(st.bandIdx+1)+'/7';
+                c2l.textContent='Detector';c2v.textContent=b.det.split('/')[0].trim();c2u.textContent='';c2s.textContent='Table 8.1 NCERT';
+                lg.innerHTML=`<div class="bg-slate-50 p-1.5 rounded text-[10px]"><b>Freq Range:</b> ${b.freq}</div><div class="bg-slate-50 p-1.5 rounded text-[10px]"><b>Vac Speed:</b> 3×10⁸ m/s</div>`;
+                adv.textContent='Human eyes evolved peak sensitivity right inside the brightest solar visible wavelengths (400–700 nm).';
+                ins.innerHTML='<p>Ozone ($O_3$) at $40\\text{–}50\\text{ km}$ absorbs harmful solar UV; greenhouse gases trap outgoing infrared heat.</p>';
+            }
+        }
+        renderMiniSVG(){
+            const m=this.miniSvg; m.innerHTML=''; m.appendChild(svgEl('rect',{width:260,height:135,rx:8,fill:'#fff'}));
+            m.appendChild(svgEl('line',{x1:28,y1:68,x2:245,y2:68,stroke:'#cbd5e1','stroke-dasharray':'3,3'}));
+            m.appendChild(svgEl('line',{x1:28,y1:16,x2:28,y2:118,stroke:'#cbd5e1'}));
+            let d='M', u=(this.time*0.4)%1;
+            for(let i=0;i<=28;i++){const f=i/28, x=30+f*208, y=68-40*Math.sin(f*Math.PI*2); d+=` ${x.toFixed(1)},${y.toFixed(1)}`;}
+            m.appendChild(svgEl('path',{d,fill:'none',stroke:'#e11d48','stroke-width':2.2}));
+            m.appendChild(svgEl('circle',{id:'graph-tracker',cx:30+u*208,cy:68-40*Math.sin(u*Math.PI*2),r:4.5,fill:'#0284c7',stroke:'#fff','stroke-width':1.5}));
+            m.appendChild(svgEl('text',{x:140,y:128,'text-anchor':'middle','font-size':9,fill:'#475569','font-weight':'700'},'Coupled E & B In-Phase Propagation'));
+        }
+        loop(ts){const dt=Math.min(0.05,(ts-this.lastTs)/1000);this.lastTs=ts;if(this.playing){this.time+=dt;this.renderMainSVG();this.renderMiniSVG();if(Math.floor(this.time*10)!==Math.floor((this.time-dt)*10))this.updateTelemetryAndMath();}requestAnimationFrame(t=>this.loop(t));}
+    }
+    const lab=window.lab=window.sim=new Ch8PhysicsLab();
+    window.addEventListener('DOMContentLoaded',()=>{if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});});
+    </script>
+
+    <script id="vls-audio-voice-engine">
+    (function(){
+      const synth=window.speechSynthesis||null;let audioCtx=null,voiceEnabled=false,lastTick=0;
+      function getInst(){return window.sim||window.lab||null;}
+      function isSoundActive(){const i=getInst();return i?!!i.soundOn:true;}
+      function ensureCtx(){try{if(!audioCtx){const AC=window.AudioContext||window.webkitAudioContext;if(AC)audioCtx=new AC();}if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume();return audioCtx;}catch(e){return null;}}
+      function playNote(f,d,v,t,dl){if(!isSoundActive())return;const ctx=ensureCtx();if(!ctx)return;const t0=ctx.currentTime+(dl||0),o=ctx.createOscillator(),g=ctx.createGain();o.type=t||'sine';o.frequency.setValueAtTime(Math.max(60,Math.min(2400,f)),t0);g.gain.setValueAtTime(0.0001,t0);g.gain.linearRampToValueAtTime(v||0.08,t0+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t0+(d||0.09));o.connect(g);g.connect(ctx.destination);o.start(t0);o.stop(t0+(d||0.09)+0.015);}
+      function updateVoiceBtn(s){const b=document.getElementById('btn-voice-toggle'),i=document.getElementById('voice-icon'),l=document.getElementById('voice-label');if(!b)return;if(voiceEnabled){b.className='px-2.5 py-1.5 bg-emerald-50 text-emerald-800 text-xs font-bold rounded-lg border border-emerald-400 flex items-center gap-1 cursor-pointer';if(i)i.textContent=s?'🔊':'🎙️';if(l)l.textContent=s?'Speaking...':'Voice ON';}else{b.className='px-2.5 py-1.5 bg-white text-slate-700 text-xs font-bold rounded-lg border border-slate-300 flex items-center gap-1 cursor-pointer';if(i)i.textContent='🎙️';if(l)l.textContent='Voice';}}
+      function speakText(txt){if(!voiceEnabled||!synth||!txt)return;try{synth.cancel();const u=new SpeechSynthesisUtterance(txt);u.rate=1.02;u.onstart=()=>updateVoiceBtn(true);u.onend=()=>updateVoiceBtn(false);synth.speak(u);}catch(e){}}
+      function buildNarration(){const a=document.querySelector('#topic-bar .topic-pill.active'),q=document.getElementById('editorial-question')?.textContent?.trim()||'',e=document.getElementById('live-math-english')?.textContent?.trim()||'';return [a?a.textContent.trim()+'.':'',q,e].filter(Boolean).join(' ');}
+      window.VLS_AUDIO={toggleVoice(){voiceEnabled=!voiceEnabled;ensureCtx();if(voiceEnabled){playNote(523,0.1,0.07,'triangle',0);updateVoiceBtn(false);speakText(buildNarration());}else{if(synth)synth.cancel();updateVoiceBtn(false);}},playChime(){playNote(523,0.11,0.07,'triangle',0);playNote(659,0.12,0.07,'triangle',0.06);},playSliderTick(r){const n=performance.now();if(n-lastTick<65)return;lastTick=n;playNote(300+(isFinite(r)?r:0.5)*480,0.04,0.045,'triangle',0);}};
+      window.addEventListener('pointerdown',ensureCtx,{once:true});
+      document.addEventListener('input',e=>{if(e.target&&e.target.type==='range'){const min=+e.target.min||0,max=+e.target.max||100,val=+e.target.value||0;window.VLS_AUDIO.playSliderTick(max>min?(val-min)/(max-min):0.5);}});
+      document.addEventListener('change',e=>{if(e.target&&e.target.type==='checkbox')playNote(e.target.checked?620:420,0.07,0.06,'sine',0);});
+      const inst=getInst();if(inst){const os=inst.selectTopic.bind(inst);inst.selectTopic=function(t){os(t);window.VLS_AUDIO.playChime();if(voiceEnabled)setTimeout(()=>speakText(buildNarration()),60);};}
+    })();
+    </script>
+</body>
+</html>
