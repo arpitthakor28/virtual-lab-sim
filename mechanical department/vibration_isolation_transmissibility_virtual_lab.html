@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-white">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vibration Isolation & Transmissibility Virtual Lab</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #FFFFFF;
+            color: #0F172A;
+        }
+        .mono {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        }
+        input[type="range"] {
+            accent-color: #0284C7;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #F8FAFC; }
+        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+    </style>
+</head>
+<body class="min-h-full bg-white text-slate-900 flex flex-col antialiased selection:bg-sky-100 selection:text-sky-900">
+
+    <!-- ================= TOP ACADEMIC HEADER ================= -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-[1480px] mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+            <!-- Brand & Title -->
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-sky-600 flex items-center justify-center text-white font-bold shadow-xs shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 18h16M7 18V6l3 2 2-2 2 2 3-2v12"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 6h8"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center space-x-2 flex-wrap">
+                        <h1 class="text-sm sm:text-base md:text-lg font-bold text-slate-900 tracking-tight">Vibration Isolation &amp; Transmissibility Virtual Lab</h1>
+                        <span class="hidden sm:inline-block bg-sky-50 text-sky-700 text-[11px] px-2.5 py-0.5 rounded-full font-semibold border border-sky-200">Mechanical Vibrations &amp; Dynamics Lab</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500">Force &amp; Base-Excitation Isolation, Damping Ratio (ζ), Frequency Ratio (r = ω/ωₙ) &amp; the √2 Crossover Criterion</p>
+                </div>
+            </div>
+
+            <!-- Live Status Pills -->
+            <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
+                <span id="pill-regime" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Regime: Isolation Zone (r &gt; √2)</span>
+                <span id="pill-ratio" class="px-2.5 py-1 rounded-full bg-sky-50 text-sky-800 border border-sky-200 mono">r = ω/ωₙ = 2.00</span>
+                <span id="pill-tr" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200 mono">T_R = 0.36 (64% Isolated)</span>
+            </div>
+
+            <!-- Header Action Buttons -->
+            <div class="flex items-center space-x-2">
+                <button onclick="openModal('theory')" class="bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold px-3 py-2 rounded-xl transition">
+                    Theory &amp; Viva-Voce
+                </button>
+                <button onclick="openModal('obs')" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition shadow-2xs">
+                    Observation Table (<span id="hdr-obs-count">0</span>)
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ================= MAIN WORKSPACE ================= -->
+    <main class="max-w-[1480px] mx-auto px-4 sm:px-6 py-4 flex-1 w-full grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- LEFT COLUMN: ANIMATED SVG ISOLATION SYSTEM + PLOTS (8 COLS) -->
+        <div class="lg:col-span-8 flex flex-col space-y-4">
+
+            <!-- APPARATUS VISUALIZER CARD -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden flex flex-col">
+                <!-- Excitation Mode Switcher -->
+                <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div class="flex items-center bg-white p-1 rounded-xl border border-slate-200 font-bold">
+                        <button id="btn-mode-force" onclick="setExcitationMode('force')" class="px-3 py-1 rounded-lg bg-sky-600 text-white transition">
+                            1. Force Isolation (Rotating Machine on Mounts)
+                        </button>
+                        <button id="btn-mode-base" onclick="setExcitationMode('base')" class="px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition">
+                            2. Base Excitation (Precision Instrument / Vehicle)
+                        </button>
+                    </div>
+                    <span id="stage-hint" class="text-[11px] font-semibold text-slate-600">
+                        Effective isolation requires frequency ratio r = ω / ωₙ &gt; √2 (1.414)
+                    </span>
+                </div>
+
+                <!-- REALISTIC VECTOR SVG SPRING-DAMPER-MASS SYSTEM -->
+                <div class="relative w-full bg-white select-none overflow-hidden">
+                    <svg id="iso-svg" viewBox="0 0 1040 370" preserveAspectRatio="xMidYMid meet" class="w-full h-auto block">
+                        <defs>
+                            <pattern id="labGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+                                <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#F8FAFC" stroke-width="1"/>
+                            </pattern>
+                            <linearGradient id="machineGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#334155"/>
+                                <stop offset="50%" stop-color="#475569"/>
+                                <stop offset="100%" stop-color="#1E293B"/>
+                            </linearGradient>
+                            <linearGradient id="baseSlabGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#CBD5E1"/>
+                                <stop offset="100%" stop-color="#64748B"/>
+                            </linearGradient>
+                            <linearGradient id="damperTubeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#0369A1"/>
+                                <stop offset="45%" stop-color="#38BDF8"/>
+                                <stop offset="100%" stop-color="#0284C7"/>
+                            </linearGradient>
+                            <filter id="softShadow" x="-12%" y="-12%" width="124%" height="124%">
+                                <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.14"/>
+                            </filter>
+                        </defs>
+
+                        <rect width="1040" height="370" fill="#FFFFFF"/>
+                        <rect width="1040" height="370" fill="url(#labGrid)"/>
+
+                        <!-- Equilibrium Reference Line -->
+                        <line x1="70" y1="145" x2="490" y2="145" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="4 4"/>
+                        <text x="74" y="139" class="mono" font-size="9.5" font-weight="700" fill="#94A3B8">Static Equilibrium (x = 0)</text>
+
+                        <!-- Dynamic System Layer (Rendered by JS each frame) -->
+                        <g id="iso-dynamic-layer"></g>
+
+                        <!-- RIGHT SIDE: LIVE OSCILLOSCOPE TIME-DOMAIN WAVEFORMS (Excitation vs Response) -->
+                        <g transform="translate(520, 26)" filter="url(#softShadow)">
+                            <rect x="0" y="0" width="490" height="316" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+                            <rect x="0" y="0" width="490" height="30" rx="12" fill="#0F172A"/>
+                            <circle cx="16" cy="15" r="4" fill="#38BDF8"/>
+                            <text x="28" y="19" font-size="10" font-weight="800" fill="#F8FAFC" letter-spacing="0.4">LIVE TIME-DOMAIN WAVEFORM: INPUT VS. TRANSMITTED</text>
+
+                            <!-- Waveform Legend -->
+                            <g transform="translate(18, 46)" font-size="9.5" font-weight="700">
+                                <line x1="0" y1="-3" x2="18" y2="-3" stroke="#94A3B8" stroke-width="2" stroke-dasharray="4 2"/>
+                                <text id="osc-leg-in" x="24" y="0" fill="#475569">Input Force F₀ sin(ωt)</text>
+
+                                <line x1="210" y1="-3" x2="228" y2="-3" stroke="#0284C7" stroke-width="2.5"/>
+                                <text id="osc-leg-out" x="234" y="0" fill="#0369A1">Transmitted Force Fₜ(t)</text>
+                            </g>
+
+                            <!-- Waveform Grid -->
+                            <rect x="18" y="60" width="454" height="205" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+                            <line x1="18" y1="162.5" x2="472" y2="162.5" stroke="#CBD5E1" stroke-width="1.1"/>
+                            <line x1="18" y1="111" x2="472" y2="111" stroke="#E2E8F0" stroke-width="1"/>
+                            <line x1="18" y1="214" x2="472" y2="214" stroke="#E2E8F0" stroke-width="1"/>
+
+                            <!-- Dynamic SVG Polylines -->
+                            <polyline id="osc-path-in" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="5 3"/>
+                            <polyline id="osc-path-out" fill="none" stroke="#0284C7" stroke-width="2.6"/>
+
+                            <!-- Live Attenuation Banner inside Scope -->
+                            <rect x="18" y="274" width="454" height="30" rx="8" fill="#F0F9FF" stroke="#BAE6FD"/>
+                            <text id="osc-summary-txt" x="245" y="293" text-anchor="middle" class="mono" font-size="10.5" font-weight="800" fill="#0369A1">
+                                Transmissibility T_R = 0.36  |  Phase Lag φ = 152.3°  |  Isolation = 64.0%
+                            </text>
+                        </g>
+                    </svg>
+                </div>
+
+                <!-- PLAYBACK & QUICK PRESET BAR -->
+                <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button id="btn-run-toggle" onclick="toggleRun()" class="px-4 py-2 rounded-xl font-bold bg-sky-600 hover:bg-sky-700 text-white transition shadow-2xs">
+                            ⏸ Pause
+                        </button>
+                        <button onclick="applyRatioPreset(0.6)" class="px-2.5 py-2 rounded-xl font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition">
+                            Low Speed (r = 0.6)
+                        </button>
+                        <button onclick="applyRatioPreset(1.0)" class="px-2.5 py-2 rounded-xl font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition">
+                            Resonance (r = 1.0)
+                        </button>
+                        <button onclick="applyRatioPreset(1.414)" class="px-2.5 py-2 rounded-xl font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition">
+                            Crossover (r = √2)
+                        </button>
+                        <button onclick="applyRatioPreset(3.0)" class="px-2.5 py-2 rounded-xl font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition">
+                            Good Isolation (r = 3.0)
+                        </button>
+                    </div>
+
+                    <button onclick="recordObservation()" class="px-3.5 py-2 rounded-xl font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition shadow-2xs">
+                        + Record Point
+                    </button>
+                </div>
+            </div>
+
+            <!-- REAL-TIME TRANSMISSIBILITY CURVE (T_R vs. r) -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+                <div class="flex flex-wrap items-center justify-between mb-2 gap-2">
+                    <div>
+                        <h3 class="text-xs font-bold text-slate-900">Transmissibility Ratio (T_R) vs. Frequency Ratio (r = ω / ωₙ)</h3>
+                        <p class="text-[11px] text-slate-500">All curves cross at (r = √2, T_R = 1.0). For r &gt; √2, <strong>lower damping ζ gives BETTER vibration isolation</strong>!</p>
+                    </div>
+                    <div class="flex items-center space-x-3 text-[10.5px] font-bold">
+                        <span class="flex items-center text-sky-700"><span class="w-3 h-0.5 bg-sky-600 mr-1.5"></span>Current ζ</span>
+                        <span class="flex items-center text-slate-500"><span class="w-3 h-0.5 bg-slate-400 mr-1.5"></span>ζ = 0.05, 0.25, 0.70</span>
+                        <span class="flex items-center text-rose-700"><span class="w-2.5 h-2.5 rounded-full bg-rose-600 mr-1.5"></span>Operating Pt</span>
+                    </div>
+                </div>
+                <canvas id="trCanvas" class="w-full h-[205px] bg-slate-50 rounded-xl border border-slate-100"></canvas>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: SYSTEM PARAMETERS & TELEMETRY (4 COLS) -->
+        <aside class="lg:col-span-4 flex flex-col space-y-4">
+
+            <!-- PARAMETERS CARD -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 space-y-4">
+                <div class="border-b border-slate-100 pb-2.5">
+                    <h3 class="text-sm font-bold text-slate-900">Isolator Design Parameters</h3>
+                    <p class="text-[11px] text-slate-500">Adjust mass m, spring stiffness k, damping ratio ζ &amp; excitation ω</p>
+                </div>
+
+                <!-- Machine / Equipment Mass (m) -->
+                <div>
+                    <div class="flex justify-between items-center text-xs mb-1">
+                        <label class="font-semibold text-slate-700">Isolated Mass (m)</label>
+                        <span id="val-mass" class="mono font-bold text-slate-900 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">50 kg</span>
+                    </div>
+                    <input type="range" id="slider-mass" min="10" max="200" step="5" value="50" oninput="onParamChange()" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer">
+                </div>
+
+                <!-- Mount Stiffness (k) -->
+                <div>
+                    <div class="flex justify-between items-center text-xs mb-1">
+                        <label class="font-semibold text-slate-700">Isolator Stiffness (k)</label>
+                        <span id="val-k" class="mono font-bold text-slate-900 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">12.5 kN/m</span>
+                    </div>
+                    <input type="range" id="slider-k" min="2" max="50" step="0.5" value="12.5" oninput="onParamChange()" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer">
+                </div>
+
+                <!-- Damping Ratio (zeta) -->
+                <div>
+                    <div class="flex justify-between items-center text-xs mb-1">
+                        <label class="font-semibold text-slate-700">Damping Ratio (ζ = c / c_c)</label>
+                        <span id="val-zeta" class="mono font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded border border-sky-200">ζ = 0.15</span>
+                    </div>
+                    <input type="range" id="slider-zeta" min="0.02" max="1.00" step="0.01" value="0.15" oninput="onParamChange()" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer">
+                    <div class="flex justify-between text-[10px] text-slate-400 mt-0.5">
+                        <span>0.02 (Light Steel)</span>
+                        <span>0.15 (Rubber)</span>
+                        <span>1.00 (Critical)</span>
+                    </div>
+                </div>
+
+                <!-- Excitation Frequency (f) -->
+                <div class="p-3.5 rounded-xl bg-sky-50/70 border border-sky-200 space-y-1.5">
+                    <div class="flex justify-between items-center text-xs">
+                        <label class="font-bold text-slate-900">Excitation Frequency (ω / f)</label>
+                        <span id="val-freq" class="mono font-bold text-sky-800 bg-white px-2.5 py-0.5 rounded border border-sky-300">5.0 Hz (300 RPM)</span>
+                    </div>
+                    <input type="range" id="slider-freq" min="0.5" max="12.0" step="0.1" value="5.0" oninput="onParamChange()" class="w-full h-2 bg-sky-200 rounded-lg appearance-none cursor-pointer">
+                </div>
+
+                <!-- Input Force / Base Amplitude -->
+                <div>
+                    <div class="flex justify-between items-center text-xs mb-1">
+                        <label id="lbl-amp" class="font-semibold text-slate-700">Harmonic Force Amplitude (F₀)</label>
+                        <span id="val-amp" class="mono font-bold text-slate-900">100 N</span>
+                    </div>
+                    <input type="range" id="slider-amp" min="20" max="300" step="10" value="100" oninput="onParamChange()" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer">
+                </div>
+            </div>
+
+            <!-- LIVE TELEMETRY CARDS (2x3 GRID) -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 space-y-3">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                    <h3 class="text-sm font-bold text-slate-900">Live Isolation Performance</h3>
+                    <span class="mono text-[10px] font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded">1-DOF</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5 text-xs">
+                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                        <span class="text-[10px] font-bold uppercase text-slate-400 block">Natural Freq (ωₙ / fₙ)</span>
+                        <span id="met-wn" class="mono font-bold text-slate-900 text-sm">2.52 Hz</span>
+                        <span id="met-wn-rad" class="text-[10px] mono text-slate-500 block">15.81 rad/s</span>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-sky-50/70 border border-sky-200">
+                        <span class="text-[10px] font-bold uppercase text-sky-700 block">Frequency Ratio (r)</span>
+                        <span id="met-r" class="mono font-bold text-sky-800 text-sm">1.99</span>
+                        <span class="text-[10px] text-slate-500 block">Crossover: √2 ≈ 1.41</span>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                        <span class="text-[10px] font-bold uppercase text-emerald-700 block">Transmissibility (T_R)</span>
+                        <span id="met-tr" class="mono font-bold text-emerald-800 text-sm">0.382</span>
+                        <span id="met-tr-db" class="text-[10px] mono text-slate-500 block">−8.4 dB</span>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                        <span class="text-[10px] font-bold uppercase text-emerald-700 block">Isolation Efficiency</span>
+                        <span id="met-iso-pct" class="mono font-bold text-emerald-800 text-sm">61.8%</span>
+                        <span class="text-[10px] text-slate-500 block">(1 − T_R) × 100%</span>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                        <span id="met-out-lbl" class="text-[10px] font-bold uppercase text-slate-400 block">Transmitted Force (Fₜ)</span>
+                        <span id="met-out-val" class="mono font-bold text-slate-900">38.2 N</span>
+                        <span class="text-[10px] text-slate-500 block">To floor / foundation</span>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                        <span class="text-[10px] font-bold uppercase text-slate-400 block">Damping Coeff. (c)</span>
+                        <span id="met-c" class="mono font-bold text-slate-900">237 N·s/m</span>
+                        <span id="met-sag" class="text-[10px] mono text-slate-500 block">Static sag: 39.2 mm</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- ================= MODALS: OBSERVATION TABLE & THEORY/VIVA ================= -->
+    <div id="modal-overlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden"></div>
+    <div id="modal" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[95vw] max-w-5xl max-h-[88vh] bg-white rounded-2xl border border-slate-200 shadow-2xl z-50 hidden flex flex-col overflow-hidden">
+        <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex justify-between items-center">
+            <div>
+                <h2 class="text-base font-bold text-slate-900">Vibration Isolation &amp; Transmissibility — Lab Record &amp; Theory</h2>
+                <p class="text-xs text-slate-500">1-DOF Isolator Governing Equations, Observation Log &amp; Viva-Voce Questions</p>
+            </div>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 text-lg font-bold px-2">✕</button>
+        </div>
+
+        <div class="px-6 border-b border-slate-200 flex space-x-6 text-xs font-bold bg-white">
+            <button id="m-tab-obs" onclick="switchModalTab('obs')" class="py-3 text-sky-600 border-b-2 border-sky-600">Observation Table (CSV)</button>
+            <button id="m-tab-theory" onclick="switchModalTab('theory')" class="py-3 text-slate-500 hover:text-slate-800 border-b-2 border-transparent">Isolation Theory &amp; Formulas</button>
+            <button id="m-tab-viva" onclick="switchModalTab('viva')" class="py-3 text-slate-500 hover:text-slate-800 border-b-2 border-transparent">Viva-Voce Quiz (5 Questions)</button>
+        </div>
+
+        <div class="p-6 overflow-y-auto flex-1 text-xs text-slate-700 space-y-4 leading-relaxed">
+            <!-- TAB 1: OBSERVATION TABLE -->
+            <div id="m-sec-obs" class="space-y-4">
+                <div class="flex flex-wrap justify-between items-center gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                    <span class="text-xs font-semibold text-slate-700">Log operating points across frequency ratio r and damping ratio ζ to map the transmissibility curve.</span>
+                    <div class="flex items-center space-x-2">
+                        <button onclick="recordObservation()" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition">+ Record Current Point</button>
+                        <button onclick="exportObservationsCSV()" class="px-3.5 py-2 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold transition">Export CSV</button>
+                        <button onclick="clearObservations()" class="px-3 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold transition">Clear</button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-50 text-slate-600 uppercase font-bold text-[10px] border-b border-slate-200">
+                            <tr>
+                                <th class="py-2.5 px-3">Sl. No.</th>
+                                <th class="py-2.5 px-3">Mode</th>
+                                <th class="py-2.5 px-3">Mass m (kg)</th>
+                                <th class="py-2.5 px-3">Stiffness k (kN/m)</th>
+                                <th class="py-2.5 px-3">Damping ζ</th>
+                                <th class="py-2.5 px-3">Ratio r = ω/ωₙ</th>
+                                <th class="py-2.5 px-3">T_R</th>
+                                <th class="py-2.5 px-3">Isolation %</th>
+                                <th class="py-2.5 px-3">Regime</th>
+                            </tr>
+                        </thead>
+                        <tbody id="obs-tbody" class="divide-y divide-slate-100 mono text-slate-800">
+                            <tr><td colspan="9" class="py-6 text-center text-slate-400 font-sans">No points logged yet. Click "+ Record Point" to save measurements.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAB 2: THEORY -->
+            <div id="m-sec-theory" class="hidden space-y-4">
+                <div class="p-4 bg-sky-50/70 rounded-xl border border-sky-200 space-y-1.5">
+                    <h3 class="text-sm font-bold text-slate-900">1. Force &amp; Displacement Transmissibility Equation (1-DOF)</h3>
+                    <div class="p-2.5 bg-white rounded-lg border border-sky-200 mono font-bold text-slate-900">
+                        T_R = Fₜ / F₀ = X / Y = √[ (1 + (2ζr)²) / ((1 − r²)² + (2ζr)²) ]
+                    </div>
+                    <p>Where natural circular frequency <strong>ωₙ = √(k / m)</strong>, frequency ratio <strong>r = ω / ωₙ</strong>, and damping ratio <strong>ζ = c / (2√km)</strong>.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+                        <h3 class="font-bold text-slate-900">2. The √2 Crossover Rule (r &gt; 1.414)</h3>
+                        <p>• For <strong>r &lt; √2</strong>: T_R &gt; 1 (Amplification zone). Damping <em>helps</em> limit peak amplitude at resonance (r = 1).<br>
+                           • For <strong>r = √2</strong>: T_R = 1.0 for <em>every</em> value of ζ.<br>
+                           • For <strong>r &gt; √2</strong>: T_R &lt; 1 (Isolation zone). Lower damping ζ produces better high-frequency isolation.</p>
+                    </div>
+                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+                        <h3 class="font-bold text-slate-900">3. Static Deflection &amp; Isolation Design</h3>
+                        <p>Because natural frequency fₙ = (1/2π)√(g/δ_st), achieving a low natural frequency (so r = f/fₙ ≫ √2) requires a softer mount with larger static deflection δ_st = mg/k.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: VIVA-VOCE -->
+            <div id="m-sec-viva" class="hidden space-y-4">
+                <div class="flex justify-between items-center bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                    <div>
+                        <h4 class="font-bold text-slate-900 text-sm">Mechanical Vibrations Viva-Voce</h4>
+                        <p class="text-xs text-slate-500">Test your conceptual understanding of vibration isolation</p>
+                    </div>
+                    <span id="viva-score-pill" class="mono font-bold text-xs bg-white px-3 py-1.5 rounded-lg border border-slate-300 text-sky-700">Score: — / 5</span>
+                </div>
+                <div id="viva-list" class="space-y-3"></div>
+                <button onclick="submitViva()" class="bg-sky-600 hover:bg-sky-700 text-white font-semibold text-xs px-5 py-2.5 rounded-lg transition">
+                    Check Answers
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast-box" class="fixed bottom-5 right-5 bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg border border-slate-700 transition-all duration-300 translate-y-16 opacity-0 z-50">
+        <span id="toast-text">Notification</span>
+    </div>
+
+    <script>
+        const STATE = {
+            mode: 'force',      // 'force' or 'base'
+            massKg: 50,
+            stiffnessKNm: 12.5,
+            zeta: 0.15,
+            freqHz: 5.0,
+            inputAmp: 100,      // N (force mode) or mm (scaled in base mode)
+            running: true,
+            simTime: 0,
+            lastTs: 0,
+            observations: []
+        };
+
+        // ================= 1-DOF VIBRATION ISOLATION PHYSICS =================
+        function computePhysics() {
+            const m = STATE.massKg;
+            const k = STATE.stiffnessKNm * 1000; // N/m
+            const zeta = STATE.zeta;
+            const omega = 2 * Math.PI * STATE.freqHz;
+            const omegaN = Math.sqrt(k / m);
+            const fN = omegaN / (2 * Math.PI);
+            const r = omega / omegaN;
+            const cCrit = 2 * Math.sqrt(k * m);
+            const c = zeta * cCrit;
+            const staticSagMm = ((m * 9.81) / k) * 1000;
+
+            const tr = calcTR(r, zeta);
+            const trDb = 20 * Math.log10(Math.max(1e-4, tr));
+            const isoPct = (1 - tr) * 100;
+
+            // Phase angle between input and transmitted output
+            const phiNum = Math.atan2(2 * zeta * r, 1);
+            const phiDen = Math.atan2(2 * zeta * r, 1 - r * r);
+            const phaseRad = phiDen - phiNum;
+            const phaseDeg = ((phaseRad * 180) / Math.PI + 360) % 360;
+
+            let regime = 'Isolation Zone (r > √2)';
+            if (Math.abs(r - 1.414) < 0.06) regime = 'Crossover Point (r ≈ √2, T_R = 1)';
+            else if (r < 1.414) regime = r > 0.85 && r < 1.15 ? 'Resonance Peak (r ≈ 1)' : 'Amplification Zone (r < √2)';
+
+            return { m, k, zeta, omega, omegaN, fN, r, c, staticSagMm, tr, trDb, isoPct, phaseRad, phaseDeg, regime };
+        }
+
+        function calcTR(r, zeta) {
+            const num = 1 + Math.pow(2 * zeta * r, 2);
+            const den = Math.pow(1 - r * r, 2) + Math.pow(2 * zeta * r, 2);
+            return Math.sqrt(num / Math.max(1e-9, den));
+        }
+
+        // ================= DRAW HELICAL SPRING SVG PATH =================
+        function buildSpringPath(x, yTop, yBot, width, coils) {
+            const totalH = Math.max(24, yBot - yTop);
+            const lead = 10;
+            const bodyH = Math.max(8, totalH - 2 * lead);
+            const step = bodyH / coils;
+            let d = `M ${x} ${yTop} L ${x} ${yTop + lead}`;
+            for (let i = 0; i < coils; i++) {
+                const y1 = yTop + lead + i * step + step * 0.25;
+                const y2 = yTop + lead + i * step + step * 0.75;
+                const y3 = yTop + lead + (i + 1) * step;
+                d += ` L ${x - width} ${y1.toFixed(1)} L ${x + width} ${y2.toFixed(1)} L ${x} ${y3.toFixed(1)}`;
+            }
+            d += ` L ${x} ${yBot}`;
+            return d;
+        }
+
+        // ================= RENDER SVG SYSTEM & OSCILLOSCOPE =================
+        function renderSVG(phys) {
+            const layer = document.getElementById('iso-dynamic-layer');
+            const visualOmega = Math.min(14, Math.max(2.5, phys.omega * 0.16));
+            const phase = STATE.simTime * visualOmega;
+
+            const inWave = Math.sin(phase);
+            const outWave = Math.sin(phase - phys.phaseRad);
+
+            const baseAmpPx = STATE.mode === 'base' ? 18 : 0;
+            const baseY = 290 - baseAmpPx * inWave;
+
+            const massRespAmp = Math.min(34, Math.max(5, 16 * phys.tr));
+            const massY = 145 - massRespAmp * outWave;
+            const massTop = massY - 38;
+            const massBot = massY + 38;
+
+            const springX = 225;
+            const damperX = 335;
+            const dTop = massBot;
+            const dBot = baseY - 12;
+            const dMid = (dTop + dBot) / 2;
+
+            layer.innerHTML = `
+                <!-- Foundation / Moving Base Slab -->
+                <rect x="95" y="${baseY.toFixed(1)}" width="370" height="24" rx="5" fill="url(#baseSlabGrad)" stroke="#334155" stroke-width="1.6"/>
+                <g stroke="#475569" stroke-width="1.2">
+                    ${[120, 155, 190, 225, 260, 295, 330, 365, 400, 435].map(hx =>
+                        `<line x1="${hx}" y1="${(baseY + 24).toFixed(1)}" x2="${hx - 10}" y2="${(baseY + 36).toFixed(1)}"/>`
+                    ).join('')}
+                </g>
+                <text x="280" y="${(baseY + 16).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0F172A">
+                    ${STATE.mode === 'force' ? 'RIGID FOUNDATION / FLOOR' : 'VIBRATING BASE y(t) = Y sin(ωt)'}
+                </text>
+
+                <!-- Left: Helical Coil Spring (k) -->
+                <path d="${buildSpringPath(springX, massBot, baseY, 18, 6)}" fill="none" stroke="#334155" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/>
+                <text x="${springX - 28}" y="${dMid.toFixed(1)}" text-anchor="end" class="mono" font-size="10.5" font-weight="800" fill="#0F172A">k = ${STATE.stiffnessKNm.toFixed(1)} kN/m</text>
+
+                <!-- Right: Viscous Dashpot Damper (c) -->
+                <line x1="${damperX}" y1="${massBot.toFixed(1)}" x2="${damperX}" y2="${(dMid - 6).toFixed(1)}" stroke="#475569" stroke-width="4"/>
+                <line x1="${damperX - 15}" y1="${(dMid - 6).toFixed(1)}" x2="${damperX + 15}" y2="${(dMid - 6).toFixed(1)}" stroke="#0F172A" stroke-width="4" stroke-linecap="round"/>
+                <!-- Damper Cylinder -->
+                <path d="M ${damperX - 20} ${(dMid - 20).toFixed(1)} L ${damperX - 20} ${(dBot - 8).toFixed(1)} L ${damperX + 20} ${(dBot - 8).toFixed(1)} L ${damperX + 20} ${(dMid - 20).toFixed(1)}"
+                      fill="url(#damperTubeGrad)" fill-opacity="0.25" stroke="#0369A1" stroke-width="2.5"/>
+                <line x1="${damperX}" y1="${(dBot - 8).toFixed(1)}" x2="${damperX}" y2="${baseY.toFixed(1)}" stroke="#334155" stroke-width="4"/>
+                <text x="${damperX + 28}" y="${dMid.toFixed(1)}" class="mono" font-size="10.5" font-weight="800" fill="#0369A1">ζ = ${STATE.zeta.toFixed(2)}</text>
+
+                <!-- Isolated Mass / Machine Block -->
+                <g filter="url(#softShadow)">
+                    <rect x="170" y="${massTop.toFixed(1)}" width="220" height="76" rx="12" fill="url(#machineGrad)" stroke="#0F172A" stroke-width="2"/>
+                    <text x="280" y="${(massY - 8).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF">
+                        ${STATE.mode === 'force' ? 'ROTATING MACHINE (m)' : 'ISOLATED INSTRUMENT (m)'}
+                    </text>
+                    <text x="280" y="${(massY + 12).toFixed(1)}" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#38BDF8">
+                        m = ${STATE.massKg} kg  |  fₙ = ${phys.fN.toFixed(2)} Hz
+                    </text>
+
+                    ${STATE.mode === 'force' ? `
+                        <!-- Rotating Unbalance Disc -->
+                        <circle cx="280" cy="${(massTop - 22).toFixed(1)}" r="18" fill="#E2E8F0" stroke="#0F172A" stroke-width="1.8"/>
+                        <circle cx="${(280 + 11 * Math.cos(phase)).toFixed(1)}" cy="${(massTop - 22 + 11 * Math.sin(phase)).toFixed(1)}" r="4.5" fill="#DC2626"/>
+                        <!-- Input Harmonic Force Arrow -->
+                        <line x1="415" y1="${massY.toFixed(1)}" x2="415" y2="${(massY - 36 * inWave).toFixed(1)}" stroke="#DC2626" stroke-width="3"/>
+                        <text x="424" y="${(massY - 12).toFixed(1)}" class="mono" font-size="9.5" font-weight="800" fill="#DC2626">F₀</text>
+                    ` : ''}
+                </g>
+            `;
+
+            // Update Live SVG Oscilloscope Polylines
+            const inPts = [], outPts = [];
+            for (let i = 0; i <= 120; i++) {
+                const frac = i / 120;
+                const px = 22 + frac * 446;
+                const theta = phase - (1 - frac) * Math.PI * 4.5;
+                const yIn = 162.5 - Math.sin(theta) * 58;
+                const yOut = 162.5 - Math.sin(theta - phys.phaseRad) * Math.min(88, 58 * phys.tr);
+                inPts.push(`${px.toFixed(1)},${yIn.toFixed(1)}`);
+                outPts.push(`${px.toFixed(1)},${yOut.toFixed(1)}`);
+            }
+            document.getElementById('osc-path-in').setAttribute('points', inPts.join(' '));
+            document.getElementById('osc-path-out').setAttribute('points', outPts.join(' '));
+
+            document.getElementById('osc-summary-txt').textContent =
+                `T_R = ${phys.tr.toFixed(3)} (${phys.trDb.toFixed(1)} dB)  |  Phase Lag φ = ${phys.phaseDeg.toFixed(1)}°  |  ${phys.isoPct >= 0 ? `Isolated: ${phys.isoPct.toFixed(1)}%` : `Amplified: ${Math.abs(phys.isoPct).toFixed(1)}%`}`;
+        }
+
+        // ================= TRANSMISSIBILITY CURVE CANVAS =================
+        function drawTRCurve(phys) {
+            const canvas = document.getElementById('trCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = canvas.clientWidth * dpr;
+            canvas.height = canvas.clientHeight * dpr;
+            ctx.scale(dpr, dpr);
+
+            const cw = canvas.clientWidth;
+            const ch = canvas.clientHeight;
+            ctx.clearRect(0, 0, cw, ch);
+
+            const padL = 44, padR = 18, padT = 16, padB = 26;
+            const pw = cw - padL - padR;
+            const ph = ch - padT - padB;
+            const maxR = 4.0, maxTR = 4.0;
+
+            const toX = (r) => padL + (r / maxR) * pw;
+            const toY = (tr) => padT + ph - (Math.min(maxTR, tr) / maxTR) * ph;
+
+            // Shaded Isolation Zone (r > sqrt(2))
+            const xSqrt2 = toX(Math.SQRT2);
+            ctx.fillStyle = 'rgba(16, 185, 129, 0.08)';
+            ctx.fillRect(xSqrt2, padT, cw - padR - xSqrt2, ph);
+
+            // Grid
+            ctx.strokeStyle = '#E2E8F0';
+            ctx.lineWidth = 1;
+            for (let v = 0; v <= 4; v++) {
+                const y = toY(v);
+                ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(cw - padR, y); ctx.stroke();
+                ctx.fillStyle = '#64748B'; ctx.font = '9.5px monospace';
+                ctx.fillText(v.toFixed(1), 16, y + 3);
+            }
+            for (let r = 0; r <= 4; r++) {
+                const x = toX(r);
+                ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + ph); ctx.stroke();
+                ctx.fillStyle = '#64748B'; ctx.font = '9.5px monospace';
+                ctx.fillText(`r=${r}`, x - 10, ch - 6);
+            }
+
+            // √2 Vertical Crossover Line & T_R = 1.0 Horizontal Line
+            ctx.strokeStyle = '#059669';
+            ctx.setLineDash([4, 3]);
+            ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.moveTo(xSqrt2, padT); ctx.lineTo(xSqrt2, padT + ph); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(padL, toY(1.0)); ctx.lineTo(cw - padR, toY(1.0)); ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = '#047857'; ctx.font = 'bold 9.5px monospace';
+            ctx.fillText('√2 (1.41)', xSqrt2 + 4, padT + 11);
+            ctx.fillText('ISOLATION ZONE', xSqrt2 + 60, padT + 11);
+
+            // Reference Damping Curves
+            [0.05, 0.25, 0.70].forEach(zRef => {
+                ctx.strokeStyle = '#CBD5E1';
+                ctx.lineWidth = 1.3;
+                ctx.beginPath();
+                for (let i = 0; i <= 120; i++) {
+                    const r = (i / 120) * maxR;
+                    const x = toX(r), y = toY(calcTR(r, zRef));
+                    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+            });
+
+            // Active Damping Curve (Sky Blue)
+            ctx.strokeStyle = '#0284C7';
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            for (let i = 0; i <= 160; i++) {
+                const r = (i / 160) * maxR;
+                const x = toX(r), y = toY(calcTR(r, phys.zeta));
+                if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+
+            // Active Operating Point Dot
+            const opX = toX(Math.min(maxR, phys.r));
+            const opY = toY(phys.tr);
+            ctx.fillStyle = '#E11D48';
+            ctx.beginPath(); ctx.arc(opX, opY, 6, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.8; ctx.stroke();
+        }
+
+        // ================= UI UPDATES & CONTROLS =================
+        function updateAll() {
+            const phys = computePhysics();
+
+            // Header Pills
+            const pillReg = document.getElementById('pill-regime');
+            pillReg.innerText = `Regime: ${phys.regime}`;
+            pillReg.className = phys.r > Math.SQRT2
+                ? 'px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200'
+                : (phys.r > 0.85 && phys.r < 1.15
+                    ? 'px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200'
+                    : 'px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200');
+            document.getElementById('pill-ratio').innerText = `r = ω/ωₙ = ${phys.r.toFixed(2)}`;
+            document.getElementById('pill-tr').innerText = phys.isoPct >= 0
+                ? `T_R = ${phys.tr.toFixed(2)} (${phys.isoPct.toFixed(0)}% Isolated)`
+                : `T_R = ${phys.tr.toFixed(2)} (${Math.abs(phys.isoPct).toFixed(0)}% Amplified)`;
+
+            // Slider Labels
+            document.getElementById('val-mass').innerText = `${STATE.massKg} kg`;
+            document.getElementById('val-k').innerText = `${STATE.stiffnessKNm.toFixed(1)} kN/m`;
+            document.getElementById('val-zeta').innerText = `ζ = ${STATE.zeta.toFixed(2)}`;
+            document.getElementById('val-freq').innerText = `${STATE.freqHz.toFixed(1)} Hz (${Math.round(STATE.freqHz * 60)} RPM)`;
+            document.getElementById('val-amp').innerText = STATE.mode === 'force' ? `${STATE.inputAmp} N` : `${(STATE.inputAmp / 10).toFixed(1)} mm`;
+
+            // Telemetry Cards
+            document.getElementById('met-wn').innerText = `${phys.fN.toFixed(2)} Hz`;
+            document.getElementById('met-wn-rad').innerText = `${phys.omegaN.toFixed(2)} rad/s`;
+            document.getElementById('met-r').innerText = phys.r.toFixed(2);
+            document.getElementById('met-tr').innerText = phys.tr.toFixed(3);
+            document.getElementById('met-tr-db').innerText = `${phys.trDb >= 0 ? '+' : ''}${phys.trDb.toFixed(1)} dB`;
+            document.getElementById('met-iso-pct').innerText = `${phys.isoPct >= 0 ? '' : '−'}${Math.abs(phys.isoPct).toFixed(1)}%`;
+            document.getElementById('met-out-val').innerText = STATE.mode === 'force'
+                ? `${(STATE.inputAmp * phys.tr).toFixed(1)} N`
+                : `${((STATE.inputAmp / 10) * phys.tr).toFixed(2)} mm`;
+            document.getElementById('met-c').innerText = `${Math.round(phys.c)} N·s/m`;
+            document.getElementById('met-sag').innerText = `Static sag: ${phys.staticSagMm.toFixed(1)} mm`;
+
+            renderSVG(phys);
+            drawTRCurve(phys);
+        }
+
+        function setExcitationMode(mode) {
+            STATE.mode = mode;
+            const bF = document.getElementById('btn-mode-force');
+            const bB = document.getElementById('btn-mode-base');
+            if (mode === 'force') {
+                bF.className = 'px-3 py-1 rounded-lg bg-sky-600 text-white transition';
+                bB.className = 'px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition';
+                document.getElementById('lbl-amp').innerText = 'Harmonic Force Amplitude (F₀)';
+                document.getElementById('met-out-lbl').innerText = 'Transmitted Force (Fₜ)';
+                document.getElementById('osc-leg-in').textContent = 'Input Force F₀ sin(ωt)';
+                document.getElementById('osc-leg-out').textContent = 'Transmitted Force Fₜ(t)';
+            } else {
+                bB.className = 'px-3 py-1 rounded-lg bg-sky-600 text-white transition';
+                bF.className = 'px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition';
+                document.getElementById('lbl-amp').innerText = 'Base Displacement Amp. (Y)';
+                document.getElementById('met-out-lbl').innerText = 'Mass Displacement (X)';
+                document.getElementById('osc-leg-in').textContent = 'Base Motion y(t) = Y sin(ωt)';
+                document.getElementById('osc-leg-out').textContent = 'Mass Motion x(t)';
+            }
+            updateAll();
+        }
+
+        function onParamChange() {
+            STATE.massKg = parseFloat(document.getElementById('slider-mass').value);
+            STATE.stiffnessKNm = parseFloat(document.getElementById('slider-k').value);
+            STATE.zeta = parseFloat(document.getElementById('slider-zeta').value);
+            STATE.freqHz = parseFloat(document.getElementById('slider-freq').value);
+            STATE.inputAmp = parseFloat(document.getElementById('slider-amp').value);
+            updateAll();
+        }
+
+        function applyRatioPreset(targetR) {
+            const phys = computePhysics();
+            const targetF = Math.min(12.0, Math.max(0.5, +(targetR * phys.fN).toFixed(1)));
+            STATE.freqHz = targetF;
+            document.getElementById('slider-freq').value = targetF;
+            updateAll();
+        }
+
+        function toggleRun() {
+            STATE.running = !STATE.running;
+            document.getElementById('btn-run-toggle').innerText = STATE.running ? '⏸ Pause' : '▶ Resume';
+        }
+
+        function animLoop(ts) {
+            if (!STATE.lastTs) STATE.lastTs = ts;
+            const dt = Math.min(0.05, (ts - STATE.lastTs) / 1000);
+            STATE.lastTs = ts;
+            if (STATE.running) {
+                STATE.simTime += dt;
+                updateAll();
+            }
+            requestAnimationFrame(animLoop);
+        }
+
+        // ================= OBSERVATION TABLE & CSV EXPORT =================
+        function recordObservation() {
+            const phys = computePhysics();
+            STATE.observations.push({
+                id: STATE.observations.length + 1,
+                mode: STATE.mode === 'force' ? 'Force Iso.' : 'Base Exc.',
+                m: STATE.massKg,
+                k: STATE.stiffnessKNm.toFixed(1),
+                zeta: STATE.zeta.toFixed(2),
+                r: phys.r.toFixed(2),
+                tr: phys.tr.toFixed(3),
+                iso: `${phys.isoPct.toFixed(1)}%`,
+                regime: phys.regime.split(' (')[0]
+            });
+            renderObsTable();
+            showToast(`Operating point #${STATE.observations.length} logged`);
+        }
+
+        function renderObsTable() {
+            document.getElementById('hdr-obs-count').innerText = STATE.observations.length;
+            const tbody = document.getElementById('obs-tbody');
+            if (STATE.observations.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9" class="py-6 text-center text-slate-400 font-sans">No points logged yet. Click "+ Record Point" to save measurements.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = STATE.observations.map(r => `
+                <tr>
+                    <td class="py-2 px-3 font-bold">${r.id}</td>
+                    <td class="py-2 px-3 font-sans">${r.mode}</td>
+                    <td class="py-2 px-3">${r.m}</td>
+                    <td class="py-2 px-3">${r.k}</td>
+                    <td class="py-2 px-3">${r.zeta}</td>
+                    <td class="py-2 px-3 font-bold text-sky-700">${r.r}</td>
+                    <td class="py-2 px-3 font-bold">${r.tr}</td>
+                    <td class="py-2 px-3 font-bold text-emerald-700">${r.iso}</td>
+                    <td class="py-2 px-3 font-sans">${r.regime}</td>
+                </tr>
+            `).join('');
+        }
+
+        function clearObservations() {
+            STATE.observations = [];
+            renderObsTable();
+        }
+
+        function exportObservationsCSV() {
+            if (STATE.observations.length === 0) {
+                showToast('Record at least one point before exporting CSV');
+                return;
+            }
+            let csv = 'Sl_No,Mode,Mass_kg,Stiffness_kNm,Damping_Zeta,Freq_Ratio_r,Transmissibility_TR,Isolation_Pct,Regime\n';
+            STATE.observations.forEach(r => {
+                csv += `${r.id},"${r.mode}",${r.m},${r.k},${r.zeta},${r.r},${r.tr},"${r.iso}","${r.regime}"\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'Vibration_Isolation_Transmissibility_Observations.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // ================= MODALS & VIVA-VOCE =================
+        function openModal(tab) {
+            document.getElementById('modal').classList.remove('hidden');
+            document.getElementById('modal-overlay').classList.remove('hidden');
+            switchModalTab(tab);
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.add('hidden');
+            document.getElementById('modal-overlay').classList.add('hidden');
+        }
+
+        function switchModalTab(tab) {
+            ['obs', 'theory', 'viva'].forEach(t => {
+                document.getElementById(`m-sec-${t}`).classList.add('hidden');
+                document.getElementById(`m-tab-${t}`).className = 'py-3 text-slate-500 hover:text-slate-800 border-b-2 border-transparent';
+            });
+            document.getElementById(`m-sec-${tab}`).classList.remove('hidden');
+            document.getElementById(`m-tab-${tab}`).className = 'py-3 text-sky-600 border-b-2 border-sky-600';
+        }
+
+        const VIVA_QUESTIONS = [
+            {
+                q: "Above what frequency ratio (r = ω / ωₙ) does vibration isolation (T_R < 1) begin for any damping ratio ζ?",
+                opts: ["r > 0.5", "r > 1.0", "r > √2 (≈ 1.414)", "r > 5.0"],
+                ans: 2,
+                exp: "All transmissibility curves intersect at (r = √2, T_R = 1.0). Only when r > √2 is the transmitted force/displacement smaller than the excitation."
+            },
+            {
+                q: "In the high-frequency isolation region (r > √2), how does increasing the damping ratio ζ affect transmissibility T_R?",
+                opts: ["It decreases T_R (better isolation)", "It increases T_R (worse isolation)", "It has zero effect", "It stops the machine"],
+                ans: 1,
+                exp: "While damping reduces resonance peaks at r = 1, it transmits extra force proportional to c·ω at high frequencies (r > √2), slightly worsening isolation."
+            },
+            {
+                q: "What is the transmissibility T_R exactly at r = √2 for any value of ζ?",
+                opts: ["0.0", "0.5", "1.0", "2.0"],
+                ans: 2,
+                exp: "Substituting r² = 2 into T_R gives √[(1 + 8ζ²) / ((1 − 2)² + 8ζ²)] = √[(1 + 8ζ²)/(1 + 8ζ²)] = 1.0."
+            },
+            {
+                q: "To lower the natural frequency ωₙ of a machine mount so that isolation starts earlier, what should you do?",
+                opts: ["Use a stiffer spring (increase k)", "Use a softer spring (decrease k) or add inertia mass (increase m)", "Remove the spring", "Double the excitation frequency"],
+                ans: 1,
+                exp: "Since ωₙ = √(k / m), decreasing mount stiffness k or increasing base mass m lowers ωₙ and increases r = ω / ωₙ."
+            },
+            {
+                q: "What is the relationship between Force Transmissibility (Fₜ/F₀) and Displacement Transmissibility (X/Y) for a linear 1-DOF isolator?",
+                opts: ["They are completely unrelated", "They have the exact same mathematical expression T_R(r, ζ)", "One is the inverse of the other", "Displacement transmissibility ignores damping"],
+                ans: 1,
+                exp: "By linear system reciprocity, both force isolation and base-excitation isolation are governed by the identical T_R(r, ζ) formula."
+            }
+        ];
+
+        function initViva() {
+            const container = document.getElementById('viva-list');
+            container.innerHTML = VIVA_QUESTIONS.map((item, idx) => `
+                <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+                    <p class="font-bold text-slate-900 text-xs">${idx + 1}. ${item.q}</p>
+                    <div class="space-y-1">
+                        ${item.opts.map((opt, oIdx) => `
+                            <label class="flex items-center space-x-2 text-xs text-slate-700 cursor-pointer">
+                                <input type="radio" name="viva-q-${idx}" value="${oIdx}" class="accent-sky-600">
+                                <span>${opt}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                    <div id="viva-exp-${idx}" class="hidden mt-2 p-2.5 rounded-lg text-[11px] border"></div>
+                </div>
+            `).join('');
+        }
+
+        function submitViva() {
+            let score = 0;
+            VIVA_QUESTIONS.forEach((item, idx) => {
+                const chosen = document.querySelector(`input[name="viva-q-${idx}"]:checked`);
+                const expBox = document.getElementById(`viva-exp-${idx}`);
+                expBox.classList.remove('hidden');
+                if (chosen && parseInt(chosen.value) === item.ans) {
+                    score++;
+                    expBox.className = 'mt-2 p-2.5 rounded-lg text-[11px] bg-emerald-50 text-emerald-800 border border-emerald-200';
+                    expBox.innerHTML = `<strong>✓ Correct:</strong> ${item.exp}`;
+                } else {
+                    expBox.className = 'mt-2 p-2.5 rounded-lg text-[11px] bg-rose-50 text-rose-800 border border-rose-200';
+                    expBox.innerHTML = `<strong>✗ Incorrect:</strong> Correct answer is <em>${item.opts[item.ans]}</em>. ${item.exp}`;
+                }
+            });
+            document.getElementById('viva-score-pill').innerText = `Score: ${score} / 5`;
+        }
+
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-text').innerText = msg;
+            box.classList.remove('translate-y-16', 'opacity-0');
+            setTimeout(() => box.classList.add('translate-y-16', 'opacity-0'), 2800);
+        }
+
+        document.getElementById('modal-overlay').addEventListener('click', closeModal);
+        window.addEventListener('resize', updateAll);
+
+        // Boot Simulation
+        initViva();
+        updateAll();
+        requestAnimationFrame(animLoop);
+    </script>
+</body>
+</html>
