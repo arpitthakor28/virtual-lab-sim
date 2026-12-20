@@ -1,0 +1,101 @@
+name: CI/CD — Validate & Deploy Virtual Lab Sim
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: CI — Bug Catch & Runtime Smoke Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js (for inline JS syntax checks)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Verify automation Python scripts compile
+        run: python -m py_compile scripts/*.py
+
+      - name: Run static HTML, CSS, link & JS syntax audit
+        run: python scripts/validate_labs.py
+
+      - name: Deep HTML5 lint report (advisory)
+        continue-on-error: true
+        run: npx --yes html-validate "**/*.html"
+
+      - name: Install Playwright & Chromium
+        run: |
+          pip install --quiet playwright
+          playwright install chromium
+          playwright install-deps chromium
+
+      - name: Run headless Chromium runtime smoke test
+        run: python scripts/smoke_test.py
+
+  deploy:
+    name: CD — Deploy to GitHub Pages
+    needs: validate
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Refresh catalog before deploying
+        run: python scripts/update_catalog.py
+
+      - name: Prepare static site artifact
+        run: |
+          mkdir -p _site
+          rsync -a \
+            --exclude='.git' \
+            --exclude='.github' \
+            --exclude='scripts' \
+            --exclude='templates' \
+            --exclude='_site' \
+            --exclude='*.md' \
+            ./ _site/
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
